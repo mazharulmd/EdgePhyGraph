@@ -1,0 +1,66 @@
+{
+  "mode": "full_paper",
+  "cases": [
+    "ieee39",
+    "ieee118"
+  ],
+  "n_repeats": 8,
+  "train_reps": 5,
+  "val_reps": 1,
+  "test_reps": 2,
+  "steps_per_ep": 100,
+  "zeroday_repeats": 2,
+  "window_len": 15,
+  "window_stride": 2,
+  "snr_db": 35.0,
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "gnn_hidden": 128,
+  "gnn_heads": 4,
+  "gnn_layers": 2,
+  "gnn_dropout": 0.2,
+  "top_k_nodes": 8,
+  "topk_sweep": [
+    4,
+    8,
+    12,
+    16
+  ],
+  "gnn_epochs": 36,
+  "proj_align_epochs": 15,
+  "gnn_batch_size": 64,
+  "gnn_lr": 0.0012,
+  "lambda_align": 0.25,
+  "beta_node": 1.5,
+  "node_focal_alpha": 0.88,
+  "snr_sweep": [
+    40.0,
+    35.0,
+    30.0,
+    25.0,
+    20.0
+  ],
+  "obs_sweep": [
+    1.0,
+    0.7,
+    0.5
+  ],
+  "slm_models": [
+    "Qwen/Qwen2.5-7B-Instruct",
+    "Qwen/Qwen2.5-3B-Instruct"
+  ],
+  "slm_epochs": 2,
+  "slm_batch_size": 2,
+  "slm_grad_accum": 4,
+  "slm_lr": 0.0002,
+  "proj_lr": 0.0005,
+  "slm_max_train": 660,
+  "slm_eval_n": 44,
+  "slm_max_new_tokens": 180,
+  "entity_token_weight": 2.0,
+  "run_bertscore": true,
+  "bdd_eval_cap": 350
+}

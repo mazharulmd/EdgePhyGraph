@@ -1,0 +1,9 @@
+Grid,Split,Total_Windows,Attack_Windows,Benign_Windows,Attack_Ratio_pct
+IEEE39,train,2365,690,1675,29.2
+IEEE39,val,473,138,335,29.2
+IEEE39,test,946,276,670,29.2
+IEEE39,zeroday,516,138,378,26.7
+IEEE118,train,2365,690,1675,29.2
+IEEE118,val,473,138,335,29.2
+IEEE118,test,946,276,670,29.2
+IEEE118,zeroday,516,138,378,26.7

@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+title: "EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT"
+message: "If you use this codebase, co-simulation testbed, checkpoints, or results in your research, please cite this repository and associated manuscript."
+type: software
+authors:
+  - alias: "mazharulmd"
+    affiliation: "EdgePhyGraph Research Team"
+repository-code: "https://github.com/mazharulmd/EdgePhyGraph"
+url: "https://github.com/mazharulmd/EdgePhyGraph"
+abstract: >-
+  EdgePhyGraph-SLM is a dual-timescale, physics-grounded graph-language framework
+  for stealthy AC False Data Injection Attack (FDIA) detection, bus-level cut-set
+  localization, and closed-loop AC-OPF-verified Root-Cause Analysis (RCA) in Smart
+  Grid Industrial Internet of Things (SG-IIoT) infrastructures. It couples a
+  pure-Python Pandapower + SimPy co-simulation testbed (zero-leakage IEEE C37.118
+  UDP and DNP3 TCP framing on IEEE 39-bus and 118-bus grids), a Physics-Weighted
+  Heterogeneous Spatio-Temporal GNN (PH-STGNN), a contrastively aligned SwiGLU
+  projector, and 4-bit NF4 QLoRA Small Language Models (Qwen2.5-7B and 3B).
+keywords:
+  - smart grid security
+  - false data injection attack
+  - heterogeneous graph neural network
+  - small language model
+  - root-cause analysis
+  - industrial internet of things
+  - edge intelligence
+  - physics-grounded AI
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-28"

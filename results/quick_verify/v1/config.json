@@ -1,0 +1,59 @@
+{
+  "mode": "quick_verify",
+  "cases": [
+    "ieee39"
+  ],
+  "n_repeats": 5,
+  "train_reps": 3,
+  "val_reps": 1,
+  "test_reps": 1,
+  "steps_per_ep": 75,
+  "zeroday_repeats": 1,
+  "window_len": 15,
+  "window_stride": 4,
+  "snr_db": 35.0,
+  "seeds": [
+    42
+  ],
+  "gnn_hidden": 128,
+  "gnn_heads": 4,
+  "gnn_layers": 2,
+  "gnn_dropout": 0.2,
+  "top_k_nodes": 8,
+  "topk_sweep": [
+    4,
+    8,
+    12
+  ],
+  "gnn_epochs": 26,
+  "proj_align_epochs": 12,
+  "gnn_batch_size": 32,
+  "gnn_lr": 0.0015,
+  "lambda_align": 0.25,
+  "beta_node": 1.5,
+  "node_focal_alpha": 0.88,
+  "snr_sweep": [
+    40.0,
+    35.0,
+    30.0,
+    25.0
+  ],
+  "obs_sweep": [
+    1.0,
+    0.7,
+    0.5
+  ],
+  "slm_models": [
+    "Qwen/Qwen2.5-7B-Instruct"
+  ],
+  "slm_epochs": 1,
+  "slm_batch_size": 2,
+  "slm_grad_accum": 8,
+  "slm_lr": 0.0002,
+  "slm_max_train": 220,
+  "slm_eval_n": 22,
+  "slm_max_new_tokens": 135,
+  "entity_token_weight": 2.0,
+  "run_bertscore": true,
+  "bdd_eval_cap": 180
+}

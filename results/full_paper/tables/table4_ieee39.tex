@@ -1,0 +1,19 @@
+\begin{table*}[!t]
+\centering
+\caption{RCA Generation Quality, Closed-Loop AC-OPF Physics-Consistency (PCS), Hallucination Rate (EG-HR), and NVIDIA L4 Profiling on IEEE39.}
+\label{tab:rca_ieee39}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{SLM Variant} & \textbf{Det-F1} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{PCS $\uparrow$} & \textbf{EG-HR $\downarrow$} & \textbf{Topo-HR} & \textbf{TTFT (ms)} & \textbf{RCA (ms)} & \textbf{VRAM (GB)} & \textbf{Power (W)} \\
+\midrule
+Zero-Shot Qwen2.5-7B & 70.59 & 9.32 & 75.00 & 50.00 & 44.03 & 0.00 & 252 & 9852 & 9.28 & 63.0 \\
+Text-Only QLoRA (7B) & 70.27 & 48.81 & 90.44 & 65.55 & 30.33 & 25.00 & 280 & 10314 & 9.50 & 57.2 \\
+Ours w/o InfoNCE (7B) & 100.00 & 75.73 & 95.72 & 95.71 & 1.22 & 0.97 & 307 & 12672 & 9.56 & 56.8 \\
+Ours Linear-Proj (7B) & 100.00 & 77.39 & 96.08 & 95.61 & 1.08 & 0.45 & 307 & 12646 & 9.56 & 57.1 \\
+EdgePhyGraph-SLM (Ours, 7B) & 100.00 & 72.99 & 95.24 & 95.43 & 1.31 & 0.97 & 307 & 12664 & 9.56 & 56.5 \\
+EdgePhyGraph-SLM (Qwen2.5-3B) & 100.00 & 77.12 & 95.87 & 96.13 & 0.71 & 0.57 & 164 & 13947 & 4.24 & 46.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}

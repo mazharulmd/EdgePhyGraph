@@ -1,0 +1,145 @@
+{
+  "mode": "full_paper",
+  "gpu_name": "NVIDIA L4",
+  "cases_run": [
+    "ieee39",
+    "ieee118"
+  ],
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "eval_case": "ieee39",
+  "bdd": {
+    "ieee39": {
+      "Det_F1": 26.519337016574585,
+      "Prec": 55.81395348837209,
+      "Rec": 17.391304347826086,
+      "AUC_PR": 33.80825443515029,
+      "FAR": 5.6716417910447765,
+      "FAR_95TPR": 100.0,
+      "Loc_F1": 0.0,
+      "TopK_Rec": 0.0,
+      "Sub_IoU": 0.0,
+      "Lat_ms": 2.9590765433402986,
+      "Stealth_Evasion_pct": 98.26086956521739
+    },
+    "ieee118": {
+      "Det_F1": 45.171849427168574,
+      "Prec": 29.175475687103592,
+      "Rec": 100.0,
+      "AUC_PR": 29.175475687103592,
+      "FAR": 100.0,
+      "FAR_95TPR": 100.0,
+      "Loc_F1": 0.0,
+      "TopK_Rec": 0.0,
+      "Sub_IoU": 0.0,
+      "Lat_ms": 41.06351763213529,
+      "Stealth_Evasion_pct": 0.0
+    }
+  },
+  "ours_eval_case": {
+    "det_f1": 99.0843455566583,
+    "det_f1_std": 0.3994828019635412,
+    "auc_pr": 99.95684317197038,
+    "far": 0.0,
+    "far_95tpr": 0.0,
+    "loc_f1": 94.76085119781659,
+    "loc_f1_std": 0.14803744954625964,
+    "topk_rec": 96.18043758442309,
+    "sub_iou": 92.94911694901039,
+    "lat_ms": 7.004721466666473,
+    "zeroday_det_f1": 92.97634415323945,
+    "zeroday_loc_f1": 88.25897913123246
+  },
+  "rca_headline": {
+    "ours_7b_pcs": 95.43181818181819,
+    "ours_7b_eghr": 1.3122294372294372,
+    "ours_7b_rouge": 72.98847736702155,
+    "ours_7b_bert": 95.23552060127258,
+    "ours_7b_ttft_ms": 306.6482702999565,
+    "ours_7b_rca_ms": 12663.861158227313,
+    "ours_7b_vram_gb": 9.56091594696045,
+    "ours_7b_power_w": 56.49744318181818,
+    "text_only_pcs": 65.54545454545455,
+    "text_only_eghr": 30.33084339902522,
+    "zero_shot_pcs": 50.0,
+    "zero_shot_eghr": 44.03409090909091,
+    "eghr_reduction_vs_text_pct": 95.67361375361027
+  },
+  "dataset_splits": [
+    {
+      "Grid": "IEEE39",
+      "Split": "train",
+      "Total_Windows": 2365,
+      "Attack_Windows": 690,
+      "Benign_Windows": 1675,
+      "Attack_Ratio_pct": 29.2
+    },
+    {
+      "Grid": "IEEE39",
+      "Split": "val",
+      "Total_Windows": 473,
+      "Attack_Windows": 138,
+      "Benign_Windows": 335,
+      "Attack_Ratio_pct": 29.2
+    },
+    {
+      "Grid": "IEEE39",
+      "Split": "test",
+      "Total_Windows": 946,
+      "Attack_Windows": 276,
+      "Benign_Windows": 670,
+      "Attack_Ratio_pct": 29.2
+    },
+    {
+      "Grid": "IEEE39",
+      "Split": "zeroday",
+      "Total_Windows": 516,
+      "Attack_Windows": 138,
+      "Benign_Windows": 378,
+      "Attack_Ratio_pct": 26.7
+    },
+    {
+      "Grid": "IEEE118",
+      "Split": "train",
+      "Total_Windows": 2365,
+      "Attack_Windows": 690,
+      "Benign_Windows": 1675,
+      "Attack_Ratio_pct": 29.2
+    },
+    {
+      "Grid": "IEEE118",
+      "Split": "val",
+      "Total_Windows": 473,
+      "Attack_Windows": 138,
+      "Benign_Windows": 335,
+      "Attack_Ratio_pct": 29.2
+    },
+    {
+      "Grid": "IEEE118",
+      "Split": "test",
+      "Total_Windows": 946,
+      "Attack_Windows": 276,
+      "Benign_Windows": 670,
+      "Attack_Ratio_pct": 29.2
+    },
+    {
+      "Grid": "IEEE118",
+      "Split": "zeroday",
+      "Total_Windows": 516,
+      "Attack_Windows": 138,
+      "Benign_Windows": 378,
+      "Attack_Ratio_pct": 26.7
+    }
+  ],
+  "ours_ieee118": {
+    "det_f1": 98.54917243731954,
+    "auc_pr": 99.87297659532885,
+    "far": 0.5472636815920399,
+    "loc_f1": 94.77993611326944,
+    "lat_ms": 7.058115661109493,
+    "zeroday_det_f1": 99.15327184892402
+  }
+}

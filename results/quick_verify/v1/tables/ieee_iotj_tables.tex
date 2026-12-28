@@ -1,0 +1,68 @@
+\begin{table}[!t]
+\centering
+\caption{Stealthy AC-FDIA Detection and Localization on IEEE39 (Chronological Test Split).}
+\label{tab:det_ieee39}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Det-F1 (\%)} & \textbf{AUC-PR (\%)} & \textbf{FAR (\%)} & \textbf{Loc-F1 (\%)} & \textbf{Lat. (ms)} \\
+\midrule
+WLS + Chi2 BDD & 26.09 & 37.27 & 5.41 & 0.00 & 3.26 \\
+1D-CNN-BiLSTM & 94.12 & 99.93 & 0.00 & 68.68 & 0.72 \\
+ChebNet-FDIA & 69.88 & 82.99 & 0.00 & 49.24 & 1.57 \\
+ST-GATv2 (Phy-Only) & 66.67 & 84.71 & 0.00 & 55.23 & 5.47 \\
+Cross-Attn Transformer & 95.24 & 99.35 & 0.90 & 62.31 & 1.89 \\
+HGT (Hetero, No-Phy) & 97.14 & 99.61 & 0.00 & 78.61 & 2.92 \\
+Abl: Cyber-Only & 89.52 & 96.78 & 3.60 & 46.72 & 4.81 \\
+Abl: Unweighted Edges & 95.24 & 98.98 & 0.90 & 67.79 & 6.48 \\
+\midrule
+\textbf{EdgePhyGraph-SLM (Ours)} & \textbf{97.14} & \textbf{99.77} & \textbf{0.00} & \textbf{77.22} & \textbf{6.82} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{RCA Generation Quality, Closed-Loop AC-OPF Physics-Consistency (PCS), Hallucination Rate (EG-HR), and NVIDIA L4 Profiling on IEEE39.}
+\label{tab:rca_ieee39}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{SLM Variant} & \textbf{Det-F1} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{PCS $\uparrow$} & \textbf{EG-HR $\downarrow$} & \textbf{Topo-HR} & \textbf{TTFT (ms)} & \textbf{RCA (ms)} & \textbf{VRAM (GB)} & \textbf{Power (W)} \\
+\midrule
+Zero-Shot Qwen2.5-7B & 70.59 & 10.68 & 76.85 & 38.64 & 52.27 & 36.36 & 254 & 7273 & 7.44 & 62.9 \\
+Text-Only QLoRA (7B) & 0.00 & 23.78 & 81.13 & 40.86 & 38.40 & 31.58 & 288 & 11228 & 9.44 & 56.9 \\
+Ours w/o InfoNCE (7B) & 90.91 & 36.46 & 87.67 & 65.43 & 21.77 & 18.18 & 310 & 10285 & 9.48 & 58.4 \\
+Ours Linear-Proj (7B) & 95.65 & 38.06 & 87.82 & 62.58 & 26.28 & 24.72 & 309 & 10835 & 9.48 & 60.7 \\
+EdgePhyGraph-SLM (Ours, 7B) & 58.82 & 33.97 & 85.92 & 56.30 & 30.01 & 28.04 & 309 & 9167 & 9.48 & 59.4 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Per-Attack-Mode and Benign Confounder Performance on IEEE39.}
+\label{tab:scenarios_ieee39}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Scenario} & \textbf{Type} & \textbf{N} & \textbf{Acc. (\%)} & \textbf{Loc-F1} & \textbf{FAR (\%)} \\
+\midrule
+nominal & Benign & 51 & 100.0 & -- & 0.0 \\
+wan\_congestion & Benign & 15 & 100.0 & -- & 0.0 \\
+n1\_line\_trip & Benign & 15 & 100.0 & -- & 0.0 \\
+gen\_outage & Benign & 15 & 100.0 & -- & 0.0 \\
+steep\_load\_ramp & Benign & 15 & 100.0 & -- & 0.0 \\
+sparse\_ac & AC-FDIA & 9 & 88.9 & 70.2 & 0.0 \\
+line\_overload & AC-FDIA & 9 & 100.0 & 69.9 & 0.0 \\
+load\_redistribution & AC-FDIA & 9 & 100.0 & 92.3 & 0.0 \\
+slow\_ramp & AC-FDIA & 9 & 77.8 & 26.9 & 0.0 \\
+partial\_knowledge & AC-FDIA & 9 & 100.0 & 77.7 & 0.0 \\
+timing\_mimicry & AC-FDIA & 9 & 100.0 & 100.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

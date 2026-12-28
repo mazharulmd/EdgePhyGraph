@@ -1,0 +1,70 @@
+# Byte-compiled / Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.conda/
+
+# Jupyter runtime checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# Runtime output directories created when executing notebooks locally
+outputs_quick_verify/
+outputs_full_paper/
+huggingface_cache/
+.cache/
+
+# Secrets & environment variables (never commit)
+.env
+.env.*
+*.pem
+*.key
+*secret*
+*token*
+*.credentials
+
+# Bulky backup archives (keep Overleaf submission bundle tracked)
+*.zip
+!paper/EdgePhyGraph_SLM_Overleaf.zip
+*.tar.gz
+*.tgz
+
+# LaTeX auxiliary build artifacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.fdb_latexmk
+paper/*.fls
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+paper/*.toc
+paper/*.lof
+paper/*.lot
+paper/*.nav
+paper/*.snm
+paper/*.vrb
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,94 @@
+\begin{table}[!t]
+\centering
+\caption{Stealthy AC-FDIA Detection and Localization on IEEE39 (Chronological Test Split).}
+\label{tab:det_ieee39}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Det-F1 (\%)} & \textbf{AUC-PR (\%)} & \textbf{FAR (\%)} & \textbf{Loc-F1 (\%)} & \textbf{Lat. (ms)} \\
+\midrule
+WLS + Chi2 BDD & 26.52 & 33.81 & 5.67 & 0.00 & 2.96 \\
+1D-CNN-BiLSTM & 99.21$\pm$0.17 & 99.98$\pm$0.01 & 0.00 & 94.90$\pm$0.68 & 0.71 \\
+ChebNet-FDIA & 98.98$\pm$0.30 & 99.81$\pm$0.16 & 0.45$\pm$0.44 & 94.78$\pm$0.24 & 1.57 \\
+ST-GATv2 (Phy-Only) & 99.70$\pm$0.09 & 100.00$\pm$0.00 & 0.00 & 95.91$\pm$0.14 & 5.61 \\
+Cross-Attn Transformer & 99.09$\pm$0.45 & 99.92$\pm$0.02 & 0.20$\pm$0.19 & 95.18$\pm$0.13 & 1.89 \\
+HGT (Hetero, No-Phy) & 99.27$\pm$0.00 & 99.89$\pm$0.05 & 0.20$\pm$0.07 & 92.80$\pm$1.40 & 2.97 \\
+Abl: Cyber-Only & 94.40$\pm$0.29 & 98.50$\pm$0.20 & 1.49$\pm$0.53 & 54.03$\pm$1.21 & 5.04 \\
+Abl: Unweighted Edges & 99.27$\pm$0.15 & 99.96$\pm$0.02 & 0.25$\pm$0.07 & 94.34$\pm$0.24 & 6.59 \\
+\midrule
+\textbf{EdgePhyGraph-SLM (Ours)} & \textbf{99.08$\pm$0.40} & \textbf{99.96$\pm$0.02} & \textbf{0.00} & \textbf{94.76$\pm$0.15} & \textbf{7.00} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Stealthy AC-FDIA Detection and Localization on IEEE118 (Chronological Test Split).}
+\label{tab:det_ieee118}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Det-F1 (\%)} & \textbf{AUC-PR (\%)} & \textbf{FAR (\%)} & \textbf{Loc-F1 (\%)} & \textbf{Lat. (ms)} \\
+\midrule
+WLS + Chi2 BDD & 45.17 & 29.18 & 100.00 & 0.00 & 41.06 \\
+1D-CNN-BiLSTM & 97.27$\pm$0.44 & 99.76$\pm$0.06 & 0.95$\pm$0.28 & 94.27$\pm$0.22 & 0.73 \\
+ChebNet-FDIA & 97.93$\pm$0.10 & 99.80$\pm$0.08 & 0.45$\pm$0.24 & 93.90$\pm$0.32 & 1.59 \\
+ST-GATv2 (Phy-Only) & 98.31$\pm$0.16 & 99.91$\pm$0.02 & 0.70$\pm$0.37 & 94.14$\pm$0.28 & 5.68 \\
+Cross-Attn Transformer & 98.37$\pm$0.16 & 99.92$\pm$0.02 & 0.65$\pm$0.14 & 94.60$\pm$0.36 & 1.91 \\
+HGT (Hetero, No-Phy) & 97.48$\pm$0.25 & 99.53$\pm$0.11 & 1.24$\pm$0.39 & 94.12$\pm$0.28 & 3.12 \\
+Abl: Cyber-Only & 93.42$\pm$0.71 & 98.85$\pm$0.26 & 1.54$\pm$0.60 & 47.85$\pm$1.11 & 5.01 \\
+Abl: Unweighted Edges & 98.54$\pm$0.30 & 99.92$\pm$0.02 & 0.35$\pm$0.14 & 94.47$\pm$0.21 & 6.75 \\
+\midrule
+\textbf{EdgePhyGraph-SLM (Ours)} & \textbf{98.55$\pm$0.15} & \textbf{99.87$\pm$0.09} & \textbf{0.55$\pm$0.19} & \textbf{94.78$\pm$0.19} & \textbf{7.06} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{RCA Generation Quality, Closed-Loop AC-OPF Physics-Consistency (PCS), Hallucination Rate (EG-HR), and NVIDIA L4 Profiling on IEEE39.}
+\label{tab:rca_ieee39}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{lcccccccccc}
+\toprule
+\textbf{SLM Variant} & \textbf{Det-F1} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{PCS $\uparrow$} & \textbf{EG-HR $\downarrow$} & \textbf{Topo-HR} & \textbf{TTFT (ms)} & \textbf{RCA (ms)} & \textbf{VRAM (GB)} & \textbf{Power (W)} \\
+\midrule
+Zero-Shot Qwen2.5-7B & 70.59 & 9.32 & 75.00 & 50.00 & 44.03 & 0.00 & 252 & 9852 & 9.28 & 63.0 \\
+Text-Only QLoRA (7B) & 70.27 & 48.81 & 90.44 & 65.55 & 30.33 & 25.00 & 280 & 10314 & 9.50 & 57.2 \\
+Ours w/o InfoNCE (7B) & 100.00 & 75.73 & 95.72 & 95.71 & 1.22 & 0.97 & 307 & 12672 & 9.56 & 56.8 \\
+Ours Linear-Proj (7B) & 100.00 & 77.39 & 96.08 & 95.61 & 1.08 & 0.45 & 307 & 12646 & 9.56 & 57.1 \\
+EdgePhyGraph-SLM (Ours, 7B) & 100.00 & 72.99 & 95.24 & 95.43 & 1.31 & 0.97 & 307 & 12664 & 9.56 & 56.5 \\
+EdgePhyGraph-SLM (Qwen2.5-3B) & 100.00 & 77.12 & 95.87 & 96.13 & 0.71 & 0.57 & 164 & 13947 & 4.24 & 46.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Per-Attack-Mode and Benign Confounder Performance on IEEE39.}
+\label{tab:scenarios_ieee39}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Scenario} & \textbf{Type} & \textbf{N} & \textbf{Acc. (\%)} & \textbf{Loc-F1} & \textbf{FAR (\%)} \\
+\midrule
+nominal & Benign & 326 & 100.0 & -- & 0.0 \\
+wan\_congestion & Benign & 86 & 100.0 & -- & 0.0 \\
+n1\_line\_trip & Benign & 86 & 100.0 & -- & 0.0 \\
+gen\_outage & Benign & 86 & 100.0 & -- & 0.0 \\
+steep\_load\_ramp & Benign & 86 & 100.0 & -- & 0.0 \\
+sparse\_ac & AC-FDIA & 46 & 100.0 & 100.0 & 0.0 \\
+line\_overload & AC-FDIA & 46 & 100.0 & 100.0 & 0.0 \\
+load\_redistribution & AC-FDIA & 46 & 100.0 & 99.7 & 0.0 \\
+slow\_ramp & AC-FDIA & 46 & 93.5 & 88.1 & 0.0 \\
+partial\_knowledge & AC-FDIA & 46 & 100.0 & 82.9 & 0.0 \\
+timing\_mimicry & AC-FDIA & 46 & 100.0 & 100.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

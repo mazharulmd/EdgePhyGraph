@@ -1,0 +1,64 @@
+# IEEE Internet of Things Journal (IEEE IoT-J) — Submission Checklist & Portal Guide
+
+This checklist covers every field and step required to submit **`EdgePhyGraph-SLM`** to the ***IEEE Internet of Things Journal*** via the IEEE Author Portal (ScholarOne).
+
+---
+
+## 1. Pre-Upload 30-Second Edits in Overleaf
+
+1. Upload **`paper/EdgePhyGraph_SLM_Overleaf.zip`** to Overleaf (`New Project -> Upload Project`).
+2. Set **Menu -> Compiler** to **`pdfLaTeX`** and **TeX Live** to **2024 or newer**.
+3. Open **`main.tex`** lines **31–38** and replace ONLY the 5 author metadata placeholders:
+   - Author names and IEEE membership grades (`Student Member, IEEE` / `Member, IEEE` / `Senior Member, IEEE`)
+   - Corresponding author name
+   - `[Department]`, `[University]`, `[City, Country]`, `[author@university.edu]`, `[0000-0000-0000-0000]`
+   - Running header surname (`Author` on line 38 -> your first author's surname)
+   - Delete `\newcommand{\tbd}[1]{...}` on line 19 once all 5 author placeholders are filled.
+   - *(Optional)* Uncomment `\section*{Acknowledgment}` if supported by a grant. Leave `\begin{IEEEbiographynophoto}` commented for initial submission (uncomment for camera-ready; ~0.5 page fits within the 8-page limit).
+4. Recompile and verify:
+   - **0 LaTeX/BibTeX errors** and **0 `[?]` / `??`** unresolved citations or cross-references
+   - **Total page count <= 8 pages** (target ~7.3–7.6 pages; complimentary limit is 8 pages on Traditional/Subscription track)
+   - Tables I–VII and Figs. 1–5 sit cleanly with no margin overflow
+5. Download the Overleaf-compiled **`main.pdf`** — upload **that** PDF to IEEE Author Portal (do **not** upload the local Chrome preview PDF).
+6. Fill the same author details at the bottom of **`paper/cover_letter.tex`** (lines 33–35), compile or copy its text into the Cover Letter field.
+
+---
+
+## 2. IEEE Author Portal Copy-Paste Metadata
+
+- **Journal:** *IEEE Internet of Things Journal*
+- **Manuscript Type:** `Regular Paper`
+- **Area / Track:** `IoT Security and Edge Intelligence`
+- **Review Model:** `Single-Blind` (keep author names visible on the manuscript)
+- **Publication Model:** `Traditional (Subscription)` — **\$0 APC** for <= 8 pages (mandatory overlength fee applies from page 9)
+- **Title:**
+  > EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT
+- **Abstract (241 words — within IEEE IoT-J's 150–250 word single-paragraph limit, 0 citations):**
+  > Industrial Internet of Things (IIoT) deployments in modern smart grids interconnect Phasor Measurement Units (PMUs), Remote Terminal Units (RTUs), and substation edge gateways over wide-area networks. However, stealthy False Data Injection Attacks (FDIAs) exploit nonlinear AC power-flow equations to corrupt state estimation while bypassing residual-based Bad Data Detectors (BDD), leaving only subtle side-channel anomalies across IIoT packet streams. Existing deep detectors either inspect physical telemetry alone or emit opaque alarms without diagnostics, whereas standalone Large and Small Language Models (LLMs/SLMs) lack topological and Kirchhoff-law grounding, causing unsafe hallucinations in substation operations. We propose EdgePhyGraph-SLM, a dual-timescale, physics-grounded graph-language framework for stealthy FDIA detection, localization, and Root-Cause Analysis (RCA) in Smart Grid IIoT. First, a pure-Python co-simulation testbed couples Pandapower AC power flow with a SimPy discrete-event IIoT network carrying zero-leakage binary IEEE C37.118 and DNP3 frames across contiguous gateways on IEEE 39-bus and 118-bus grids. Second, a Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight cyber features via admittance-biased multi-head attention to isolate top-K anomalous subgraphs. Third, a contrastively aligned SwiGLU projector injects subgraph tokens into a 4-bit QLoRA SLM (Qwen2.5) for verifiable RCA. On IEEE 39-bus (118-bus), PH-STGNN achieves 99.08% (98.55%) detection F1 and 94.76% (94.78%) localization F1 in 7.00 ms (7.06 ms) on an NVIDIA L4 GPU. For RCA, Qwen2.5-7B (3B) achieves 95.43% (96.13%) closed-loop Physics-Consistency Score in 9.56 GB (4.24 GB) VRAM, cutting entity-grounded hallucinations by 95.7% (97.7%) over an independently fine-tuned text-only SLM.
+- **Keywords (Alphabetical — IEEE IoT-J Style):**
+  `Edge intelligence`, `false data injection attack (FDIA)`, `heterogeneous graph neural network`, `Industrial Internet of Things (IIoT)`, `root-cause analysis (RCA)`, `small language model (SLM)`, `smart grid security`
+
+---
+
+## 3. Verified Suggested Reviewers (5 Active Authors in IEEE IoT-J / IEEE TSG)
+
+*All names, affiliations, and institutional emails below were verified directly from their published IEEE Xplore papers cited in Section II. Verify you have no conflict of interest before listing.*
+
+| # | Name | Affiliation | Email | Expertise Match |
+| :-: | --- | --- | --- | --- |
+| 1 | **Wei Xia** | Univ. of Electronic Science and Technology of China (UESTC), Chengdu, China | `wx@uestc.edu.cn` | GCAT & Hodge-GNN locational FDIA detection (IEEE IoT-J 2024, TSG 2024) |
+| 2 | **Alfan Presekal** | Delft University of Technology (TU Delft), Delft, The Netherlands | `A.Presekal@tudelft.nl` | Cyber-physical power grid co-simulation & GNN attack graphs (IEEE TSG 2023) |
+| 3 | **Alexandru Stefanov** | Delft University of Technology (TU Delft), Delft, The Netherlands | `A.I.Stefanov@tudelft.nl` | Cyber-resilient power grids, OT/SCADA security & CPS testbeds (IEEE TSG 2023) |
+| 4 | **Omar Abdul Wahab** | Polytechnique Montreal, Montreal, QC, Canada | `omar.abdul-wahab@polymtl.ca` | Edge-gateway IoT IDS + LLM semantic intrusion reasoning (IEEE IoT-J 2026) |
+| 5 | **Saeid Jamshidi** | Polytechnique Montreal, Montreal, QC, Canada | `jamshidi.saeid@polymtl.ca` | Real-time IoT intrusion reasoning with ML IDS and LLMs (IEEE IoT-J 2026) |
+
+---
+
+## 4. Final Compliance Pre-Flight
+
+- [ ] All co-authors have registered **ORCID iDs** and linked them in IEEE Author Portal
+- [ ] Plagiarism / similarity check run (e.g., iThenticate/Turnitin; target < 15% overall, < 2% single source)
+- [ ] IEEE generative-AI disclosure policy reviewed and answered truthfully on the submission form
+- [ ] Manuscript PDF checked visually page-by-page after Overleaf `pdfLaTeX` compile
+- [ ] Cover letter attached / pasted
+- [ ] Executed Colab `.ipynb` archived safely in Google Drive for potential Round-1 reviewer questions

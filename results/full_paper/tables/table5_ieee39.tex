@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Per-Attack-Mode and Benign Confounder Performance on IEEE39.}
+\label{tab:scenarios_ieee39}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Scenario} & \textbf{Type} & \textbf{N} & \textbf{Acc. (\%)} & \textbf{Loc-F1} & \textbf{FAR (\%)} \\
+\midrule
+nominal & Benign & 326 & 100.0 & -- & 0.0 \\
+wan\_congestion & Benign & 86 & 100.0 & -- & 0.0 \\
+n1\_line\_trip & Benign & 86 & 100.0 & -- & 0.0 \\
+gen\_outage & Benign & 86 & 100.0 & -- & 0.0 \\
+steep\_load\_ramp & Benign & 86 & 100.0 & -- & 0.0 \\
+sparse\_ac & AC-FDIA & 46 & 100.0 & 100.0 & 0.0 \\
+line\_overload & AC-FDIA & 46 & 100.0 & 100.0 & 0.0 \\
+load\_redistribution & AC-FDIA & 46 & 100.0 & 99.7 & 0.0 \\
+slow\_ramp & AC-FDIA & 46 & 93.5 & 88.1 & 0.0 \\
+partial\_knowledge & AC-FDIA & 46 & 100.0 & 82.9 & 0.0 \\
+timing\_mimicry & AC-FDIA & 46 & 100.0 & 100.0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

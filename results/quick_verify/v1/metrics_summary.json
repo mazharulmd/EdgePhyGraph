@@ -1,0 +1,89 @@
+{
+  "mode": "quick_verify",
+  "gpu_name": "NVIDIA L4",
+  "cases_run": [
+    "ieee39"
+  ],
+  "seeds": [
+    42
+  ],
+  "eval_case": "ieee39",
+  "bdd": {
+    "ieee39": {
+      "Det_F1": 26.08695652173913,
+      "Prec": 60.0,
+      "Rec": 16.666666666666664,
+      "AUC_PR": 37.27272727272727,
+      "FAR": 5.405405405405405,
+      "FAR_95TPR": 100.0,
+      "Loc_F1": 0.0,
+      "TopK_Rec": 0.0,
+      "Sub_IoU": 0.0,
+      "Lat_ms": 3.263469145454592,
+      "Stealth_Evasion_pct": 97.77777777777777
+    }
+  },
+  "ours_eval_case": {
+    "det_f1": 97.14285714285714,
+    "det_f1_std": 0.0,
+    "auc_pr": 99.773829248595,
+    "far": 0.0,
+    "far_95tpr": 0.9009009009009009,
+    "loc_f1": 77.21739130434783,
+    "loc_f1_std": 0.0,
+    "topk_rec": 83.70380391213725,
+    "sub_iou": 64.16045374378707,
+    "lat_ms": 6.819539983333319,
+    "zeroday_det_f1": 80.0,
+    "zeroday_loc_f1": 71.11111111111111
+  },
+  "rca_headline": {
+    "ours_7b_pcs": 56.29924242424242,
+    "ours_7b_eghr": 30.010822510822507,
+    "ours_7b_rouge": 33.97125409977187,
+    "ours_7b_bert": 85.92300415039062,
+    "ours_7b_ttft_ms": 309.3583725000826,
+    "ours_7b_rca_ms": 9167.262758681836,
+    "ours_7b_vram_gb": 9.482734680175781,
+    "ours_7b_power_w": 59.434,
+    "text_only_pcs": 40.855186480186475,
+    "text_only_eghr": 38.40076590076589,
+    "zero_shot_pcs": 38.63636363636363,
+    "zero_shot_eghr": 52.27272727272727,
+    "eghr_reduction_vs_text_pct": 21.848375138205377
+  },
+  "dataset_splits": [
+    {
+      "Grid": "IEEE39",
+      "Split": "train",
+      "Total_Windows": 495,
+      "Attack_Windows": 162,
+      "Benign_Windows": 333,
+      "Attack_Ratio_pct": 32.7
+    },
+    {
+      "Grid": "IEEE39",
+      "Split": "val",
+      "Total_Windows": 165,
+      "Attack_Windows": 54,
+      "Benign_Windows": 111,
+      "Attack_Ratio_pct": 32.7
+    },
+    {
+      "Grid": "IEEE39",
+      "Split": "test",
+      "Total_Windows": 165,
+      "Attack_Windows": 54,
+      "Benign_Windows": 111,
+      "Attack_Ratio_pct": 32.7
+    },
+    {
+      "Grid": "IEEE39",
+      "Split": "zeroday",
+      "Total_Windows": 90,
+      "Attack_Windows": 27,
+      "Benign_Windows": 63,
+      "Attack_Ratio_pct": 30.0
+    }
+  ]
+}

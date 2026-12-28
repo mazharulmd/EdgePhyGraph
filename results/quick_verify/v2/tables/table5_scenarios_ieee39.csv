@@ -1,0 +1,12 @@
+Scenario,Category,Samples,Accuracy_pct,Loc_F1_pct,FAR_pct
+nominal,Benign,51,100.0,,0.0
+wan_congestion,Benign,15,100.0,,0.0
+n1_line_trip,Benign,15,100.0,,0.0
+gen_outage,Benign,15,100.0,,0.0
+steep_load_ramp,Benign,15,100.0,,0.0
+sparse_ac,AC-FDIA,9,88.88888888888889,62.264150943396224,0.0
+line_overload,AC-FDIA,9,55.55555555555556,47.88732394366197,0.0
+load_redistribution,AC-FDIA,9,100.0,80.0,0.0
+slow_ramp,AC-FDIA,9,11.11111111111111,20.0,0.0
+partial_knowledge,AC-FDIA,9,100.0,76.81159420289855,0.0
+timing_mimicry,AC-FDIA,9,100.0,100.0,0.0

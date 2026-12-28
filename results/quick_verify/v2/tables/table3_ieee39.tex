@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Stealthy AC-FDIA Detection and Localization on IEEE39 (Chronological Test Split).}
+\label{tab:det_ieee39}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Det-F1 (\%)} & \textbf{AUC-PR (\%)} & \textbf{FAR (\%)} & \textbf{Loc-F1 (\%)} & \textbf{Lat. (ms)} \\
+\midrule
+WLS + Chi2 BDD & 26.09 & 37.27 & 5.41 & 0.00 & 3.20 \\
+1D-CNN-BiLSTM & 97.14 & 99.97 & 0.00 & 68.64 & 0.72 \\
+ChebNet-FDIA & 72.94 & 82.90 & 0.00 & 48.91 & 1.55 \\
+ST-GATv2 (Phy-Only) & 75.00 & 85.06 & 0.90 & 66.54 & 5.98 \\
+Cross-Attn Transformer & 89.66 & 98.02 & 9.01 & 47.93 & 1.80 \\
+HGT (Hetero, No-Phy) & 97.14 & 99.62 & 0.00 & 75.18 & 2.82 \\
+Abl: Cyber-Only & 85.71 & 97.25 & 5.41 & 50.95 & 5.54 \\
+Abl: Unweighted Edges & 92.59 & 99.26 & 3.60 & 63.78 & 7.17 \\
+\midrule
+\textbf{EdgePhyGraph-SLM (Ours)} & \textbf{86.32} & \textbf{99.33} & \textbf{0.00} & \textbf{69.64} & \textbf{7.48} \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,24 @@
+\begin{table}[!t]
+\centering
+\caption{Stealthy AC-FDIA Detection and Localization on IEEE39 (Chronological Test Split).}
+\label{tab:det_ieee39}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Method} & \textbf{Det-F1 (\%)} & \textbf{AUC-PR (\%)} & \textbf{FAR (\%)} & \textbf{Loc-F1 (\%)} & \textbf{Lat. (ms)} \\
+\midrule
+WLS + Chi2 BDD & 26.52 & 33.81 & 5.67 & 0.00 & 2.96 \\
+1D-CNN-BiLSTM & 99.21$\pm$0.17 & 99.98$\pm$0.01 & 0.00 & 94.90$\pm$0.68 & 0.71 \\
+ChebNet-FDIA & 98.98$\pm$0.30 & 99.81$\pm$0.16 & 0.45$\pm$0.44 & 94.78$\pm$0.24 & 1.57 \\
+ST-GATv2 (Phy-Only) & 99.70$\pm$0.09 & 100.00$\pm$0.00 & 0.00 & 95.91$\pm$0.14 & 5.61 \\
+Cross-Attn Transformer & 99.09$\pm$0.45 & 99.92$\pm$0.02 & 0.20$\pm$0.19 & 95.18$\pm$0.13 & 1.89 \\
+HGT (Hetero, No-Phy) & 99.27$\pm$0.00 & 99.89$\pm$0.05 & 0.20$\pm$0.07 & 92.80$\pm$1.40 & 2.97 \\
+Abl: Cyber-Only & 94.40$\pm$0.29 & 98.50$\pm$0.20 & 1.49$\pm$0.53 & 54.03$\pm$1.21 & 5.04 \\
+Abl: Unweighted Edges & 99.27$\pm$0.15 & 99.96$\pm$0.02 & 0.25$\pm$0.07 & 94.34$\pm$0.24 & 6.59 \\
+\midrule
+\textbf{EdgePhyGraph-SLM (Ours)} & \textbf{99.08$\pm$0.40} & \textbf{99.96$\pm$0.02} & \textbf{0.00} & \textbf{94.76$\pm$0.15} & \textbf{7.00} \\
+\bottomrule
+\end{tabular}}
+\end{table}
