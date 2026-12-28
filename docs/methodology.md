@@ -112,3 +112,26 @@ Pooled normalized graph tokens $\mathbf{u}_i$ are aligned against frozen SLM inp
 | VII. Conclusion & Future Work | 0.25 pp | Honest discussion of SimPy vs. HIL/Mininet & NERC CIP |
 | References (30–32 IEEE-abbreviated entries) | 0.65 pp | Compact IEEEtran style |
 | **Total Initial Submission** | **~7.4–7.7 pp** | Leaves ~0.3–0.6 pp for revisions + camera-ready bios ($\le 8.0$ pp) |
+
+---
+
+## 6. Benchmark v2 and Attack-Manifold Inversion (added after the published run)
+
+Sections 1–5 describe the published pipeline (benchmark v1). Two statements there do not match its code: the graph is static (base-case `Y_bus` buffers), and `load_redistribution` is not zero-sum on the 39-bus grid. Details: [`benchmark_v2_and_ami.md`](benchmark_v2_and_ami.md).
+
+### 6.1 Attacker of benchmark v2
+For 1–3 nearby target buses drawn from the pool of the split, the attacker picks a bias $\mathbf c_F$ on attackable buses $F$ and moves the protected buses $Z$ (zero injection, or generation only) so that their injections stay unchanged:
+$$\mathbf h_Z(\mathbf x+\mathbf c)=\mathbf h_Z(\mathbf x),\qquad \mathbf a=\mathbf h(\mathbf x+\mathbf c)-\mathbf h(\mathbf x)$$
+$\mathbf c$ is scaled so that the largest relative change of any bus's apparent injection equals $\rho\in[0.15,0.50]$.
+
+### 6.2 Inversion
+$$\mathbf S=\mathbf J_{FF}-\mathbf J_{FZ}\mathbf J_{ZZ}^{-1}\mathbf J_{ZF},\quad \hat{\mathbf c}_F=\boldsymbol\Gamma\mathbf S^\top(\mathbf S\boldsymbol\Gamma\mathbf S^\top+\boldsymbol\Sigma)^{-1}(\mathbf s_{rx}-\hat{\mathbf s}),\quad \boldsymbol\Gamma=\operatorname{diag}(s_0^2e^{\mathbf g})$$
+
+| Symbol | Code (`05b_attack_manifold_inversion.py`) |
+|---|---|
+| $\mathbf J$, $\mathbf S$, $\mathbf c_Z=-\mathbf J_{ZZ}^{-1}\mathbf J_{ZF}\mathbf c_F$ | `ACManifoldLayer.jacobian`, `.reduce`, `.expand`, `.refine` |
+| $\hat{\mathbf a}=\mathbf h(\mathbf x_{rx})-\mathbf h(\mathbf x_{rx}-\hat{\mathbf c})$ | `ACManifoldLayer.forged` |
+| Posterior, evidence gradient, likelihood ratio | `sparse_bayes_step` |
+| $\hat{\mathbf s},\boldsymbol\Sigma,\mathbf g$ and unrolled refinement | `AttackManifoldInversionNet.forward`, `._invert` |
+| Cut-set as union of footprints | `attack_footprints`, noisy-OR in `forward` |
+| Loss | `ami_loss` |

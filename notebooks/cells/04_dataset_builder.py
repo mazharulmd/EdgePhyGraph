@@ -237,6 +237,7 @@ def build_window_samples(sim: CyberPhysicalGridSimulator, ep_out: dict,
         phy_seq[s, :, 4] = freq
         phy_seq[s, :, 5] = dp_bal
 
+    ep_id = ep_out.get("episode_id", f"{split_name}-{rep_idx}-{step_meta[0]['base_scenario']}")
     samples = []
     for w_i, end_s in enumerate(range(win_len, n_steps, stride)):
         start_s = end_s - win_len
@@ -246,6 +247,15 @@ def build_window_samples(sim: CyberPhysicalGridSimulator, ep_out: dict,
         mid_s = start_s + win_len // 2
         atk_steps = [step_meta[k] for k in range(mid_s, end_s) if step_meta[k]["atk_on"] == 1]
         is_atk = int(len(atk_steps) >= math.ceil((end_s - mid_s) * 0.6))
+        if sim.v2:
+            # v1 labels a window with up to 4 forged frames as clean. v2 asks "is the grid under
+            # attack at the end of this window?" and drops windows where the answer is ambiguous.
+            n_on = sum(step_meta[k]["atk_on"] for k in range(start_s, end_s))
+            on_now = step_meta[end_s - 1]["atk_on"] == 1
+            if (on_now and n_on < 3) or (not on_now and n_on > 0):
+                continue
+            is_atk = int(on_now)
+            atk_steps = [step_meta[end_s - 1]] if on_now else []
         if is_atk:
             ref = atk_steps[-1]
             win_scenario = ref["scenario"]
@@ -282,7 +292,23 @@ def build_window_samples(sim: CyberPhysicalGridSimulator, ep_out: dict,
             "summary_text": short_summary,
             "rep_idx": rep_idx,
             "split": split_name,
+            "episode_id": ep_id,
         })
+        if sim.v2:
+            last = step_meta[end_s - 1]
+            atk = last["attack"]
+            zero = np.zeros(n_bus)
+            c_v, c_a = (atk["a_vm"], atk["a_va"]) if atk else (zero, zero)
+            y_sup = np.zeros(n_bus, dtype=np.float32)
+            if atk:
+                y_sup[atk["support_buses"]] = 1.0
+            samples[-1].update(
+                topo_line=ref["tripped_line"] if ref["Ybus_changed"] else None,
+                state_bias=np.stack([c_v, c_a], axis=-1).astype(np.float32),        # [N, 2] forged (dV, dtheta)
+                y_support=y_sup,                                                     # buses whose state is biased
+                forged_pq=np.stack([atk["a_p"], atk["a_q"]], axis=-1).astype(np.float32) if atk else np.zeros((n_bus, 2), np.float32),
+                clean_last=np.stack(last["clean_state"], axis=-1).astype(np.float32),  # [N, 4] noise-free truth
+            )
     return samples
 
 
@@ -379,6 +405,78 @@ def generate_case_dataset(case_name: str, cfg: dict, seed: int = 42) -> dict:
     return {"sim": sim, "splits": splits, "stats": stats}
 
 
+def fit_and_apply_scaler(splits: dict) -> dict:
+    """
+    Train-only z-score statistics, applied to every split in place. Physical channels are
+    standardized per bus on clean training windows, so "large" means unusual for this bus
+    rather than a big bus; the operator has this history for every bus, attacked or not.
+    """
+    tr_phy = np.stack([s["x_phy"] for s in splits["train"] if s["y_graph"] == 0], axis=0)
+    tr_cyb = np.stack([s["x_cyber"] for s in splits["train"]], axis=0)
+    stats = {
+        "phy_mean": tr_phy.mean(axis=(0, 2))[:, None, :].astype(np.float32),              # [N, 1, 6]
+        "phy_std": np.maximum(tr_phy.std(axis=(0, 2)), 1e-3)[:, None, :].astype(np.float32),
+        "cyb_mean": tr_cyb.mean(axis=(0, 1, 2)).astype(np.float32),
+        "cyb_std": (tr_cyb.std(axis=(0, 1, 2)) + 1e-3).astype(np.float32),
+    }
+    apply_scaler([s for sp in splits.values() for s in sp], stats)
+    return stats
+
+
+def apply_scaler(samples: list, stats: dict) -> list:
+    for s in samples:
+        s["x_phy_norm"] = ((s["x_phy"] - stats["phy_mean"]) / stats["phy_std"]).astype(np.float32)
+        s["x_cyber_norm"] = ((s["x_cyber"] - stats["cyb_mean"]) / stats["cyb_std"]).astype(np.float32)
+    return samples
+
+
+def episode_plan_v2(cfg: dict, seed: int) -> list:
+    """Every episode of a v2 dataset as an independent (split, scenario, seed) job, so generation parallelizes."""
+    plan = []
+    counts = [("train", cfg["train_reps"]), ("val", cfg["val_reps"]),
+              ("test", cfg["test_reps"]), ("zeroday", cfg["zeroday_repeats"])]
+    offset = 0
+    for split, reps in counts:
+        for rep in range(offset, offset + reps):
+            for sc_i, sc in enumerate(SCENARIO_LIST):
+                plan.append({"split": split, "rep": rep, "scenario": sc,
+                             "ep_seed": int(np.random.SeedSequence([seed, rep, sc_i, len(split)]).generate_state(1)[0])})
+        offset += reps
+    return plan
+
+
+def run_episode_job_v2(sim: CyberPhysicalGridSimulator, job: dict, cfg: dict, **kw) -> list:
+    """Simulates one planned episode and returns its labelled windows."""
+    ep = sim.run_episode(cfg["steps_per_ep"], job["scenario"], [], rep_idx=job["rep"],
+                         ep_seed=job["ep_seed"], heldout=(job["split"] == "zeroday"), **kw)
+    ep["episode_id"] = f"{job['split']}-{job['rep']}-{job['scenario']}"
+    return build_window_samples(sim, ep, win_len=cfg["window_len"], stride=cfg["window_stride"],
+                                rep_idx=job["rep"], split_name=job["split"])
+
+
+def assemble_case_dataset_v2(sim: CyberPhysicalGridSimulator, windows: list) -> dict:
+    splits = {"train": [], "val": [], "test": [], "zeroday": []}
+    for s in windows:
+        splits[s["split"]].append(s)
+    return {"sim": sim, "splits": splits, "stats": fit_and_apply_scaler(splits)}
+
+
+def generate_case_dataset_v2(case_name: str, cfg: dict, seed: int = 42) -> dict:
+    """
+    Hardened dataset (see CyberPhysicalGridSimulator, benchmark="v2"). Splits are by whole
+    episode; "zeroday" uses targets and N-1 lines that no train/val/test episode can draw.
+    """
+    t0 = time.time()
+    sim = CyberPhysicalGridSimulator(case_name=case_name, snr_db=cfg["snr_db"], seed=seed, benchmark="v2")
+    windows = []
+    for job in episode_plan_v2(cfg, seed):
+        windows.extend(run_episode_job_v2(sim, job, cfg))
+    ds = assemble_case_dataset_v2(sim, windows)
+    print(f"[{case_name}] v2 generated in {time.time() - t0:.1f}s | " + ", ".join(
+        f"{k}={len(v)} (atk={100 * np.mean([s['y_graph'] for s in v]):.1f}%)" for k, v in ds["splits"].items()))
+    return ds
+
+
 def serialize_raw_telemetry_text(sample: dict, sim: CyberPhysicalGridSimulator) -> str:
     """
     Fair, UNCONFOUNDED text serialization of raw received physical & cyber telemetry
@@ -413,7 +511,8 @@ def serialize_raw_telemetry_text(sample: dict, sim: CyberPhysicalGridSimulator) 
 DATASETS = {}
 dataset_summary_rows = []
 for cname in CONFIG["cases"]:
-    DATASETS[cname] = generate_case_dataset(cname, CONFIG, seed=BASE_SEED)
+    _gen = generate_case_dataset_v2 if CONFIG.get("benchmark", "v1") == "v2" else generate_case_dataset
+    DATASETS[cname] = _gen(cname, CONFIG, seed=BASE_SEED)
     for sp_name, sp_list in DATASETS[cname]["splits"].items():
         dataset_summary_rows.append({
             "Grid": cname.upper(),

@@ -156,11 +156,39 @@ class TemporalTCNEncoder(nn.Module):
         return self.norm(out)
 
 
-class DenseEdgeGATv2(nn.Module):
+def neighbor_lists(adj: np.ndarray, edge_mat: np.ndarray = None):
     """
-    Multi-head edge-conditioned GATv2 (Brody et al., ICLR 2022) on dense adjacency.
-    Fast & wheel-free on IEEE 39/118-bus graphs (O(B * H * N^2)).
-    Optionally modulates attention with a learned positive physics-admittance gate.
+    Padded neighbor lists (self first) of one [N, N] or several [T, N, N] adjacencies.
+    Returns idx [N, D], mask [T, N, D], attr [T, N, D, E]; D = 1 + max degree of the union graph.
+    """
+    adj = np.asarray(adj)
+    adj_t = adj[None] if adj.ndim == 2 else adj
+    N = adj_t.shape[-1]
+    union = (adj_t > 0).any(axis=0)
+    np.fill_diagonal(union, False)
+    nbrs = [[i] + np.where(union[i])[0].tolist() for i in range(N)]
+    D = max(len(x) for x in nbrs)
+    idx = np.array([x + [i] * (D - len(x)) for i, x in enumerate(nbrs)], dtype=np.int64)
+    real = np.array([[True] * len(x) + [False] * (D - len(x)) for x in nbrs])
+    rows = np.arange(N)[:, None]
+    mask = (adj_t[:, rows, idx] > 0) & real[None]
+    mask[:, :, 0] = True   # self-loop keeps the softmax defined on isolated nodes
+    attr = None
+    if edge_mat is not None:
+        em = np.asarray(edge_mat)
+        em = em[None] if em.ndim == 3 else em
+        attr = (em[:, rows, idx] * mask[..., None]).astype(np.float32)
+    return idx, mask, attr
+
+
+class EdgeGATv2(nn.Module):
+    """
+    Multi-head edge-conditioned GATv2 (Brody et al., ICLR 2022) on padded neighbor lists.
+
+    Cost is O(B * H * N * D) with D = 1 + max degree, instead of the O(B * H * N^2) of the
+    earlier dense implementation; parameters and outputs are unchanged, so published
+    checkpoints load as they are (tests/test_models.py checks both). Neighbor masks and
+    edge attributes may differ per sample, which is how N-1 topologies reach the model.
     """
     def __init__(self, hidden_dim: int, num_heads: int = 4, edge_dim: int = 4,
                  dropout: float = 0.15, use_physics_weights: bool = True):
@@ -190,39 +218,32 @@ class DenseEdgeGATv2(nn.Module):
         self.out_proj = nn.Linear(hidden_dim, hidden_dim)
         self.drop = nn.Dropout(dropout)
 
-    def forward(self, h: torch.Tensor, adj: torch.Tensor, edge_mat: torch.Tensor = None) -> torch.Tensor:
-        # h: [B, N, D], adj: [N, N], edge_mat: [N, N, E] or None
+    def forward(self, h: torch.Tensor, nbr_idx: torch.Tensor, nbr_mask: torch.Tensor,
+                edge_attr: torch.Tensor = None) -> torch.Tensor:
+        # h: [B, N, D]; nbr_idx: [N, K]; nbr_mask: [B|1, N, K]; edge_attr: [B|1, N, K, E] or None
         B, N, D = h.shape
-        hs = self.w_src(h).view(B, N, self.H, self.dh).permute(0, 2, 1, 3)  # [B, H, N, dh]
-        hd = self.w_dst(h).view(B, N, self.H, self.dh).permute(0, 2, 1, 3)  # [B, H, N, dh]
+        K = nbr_idx.shape[1]
+        src = self.w_src(h)[:, nbr_idx].view(B, N, K, self.H, self.dh)      # messages h_j
+        pair = self.w_dst(h).view(B, N, 1, self.H, self.dh) + src
 
         # GATv2 dynamic attention: a^T LeakyReLU(W_dst h_i + W_src h_j + W_e e_ij)
-        pair = hd.unsqueeze(3) + hs.unsqueeze(2)  # [B, H, N_dst, N_src, dh]
-        if self.w_edge is not None and edge_mat is not None and self.use_physics_weights:
-            he = self.w_edge(edge_mat).view(N, N, self.H, self.dh).permute(2, 0, 1, 3)  # [H, N, N, dh]
-            pair = pair + he.unsqueeze(0)
-
-        scores = torch.einsum("bhijd,hd->bhij", F.leaky_relu(pair, 0.2), self.attn_vec)  # [B, H, N, N]
-        if self.phy_bias is not None and edge_mat is not None:
+        if self.w_edge is not None and edge_attr is not None and self.use_physics_weights:
+            pair = pair + self.w_edge(edge_attr).view(-1, N, K, self.H, self.dh)
+        scores = (F.leaky_relu(pair, 0.2) * self.attn_vec).sum(dim=-1)      # [B, N, K, H]
+        if self.phy_bias is not None and edge_attr is not None:
             # Additive admittance structural bias preserves full gradient flow vs multiplicative gating
-            bias = self.phy_bias(edge_mat).permute(2, 0, 1).unsqueeze(0)  # [1, H, N, N]
-            y_term = edge_mat[:, :, 2].unsqueeze(0).unsqueeze(0) * self.y_scale.view(1, self.H, 1, 1)
-            scores = scores + bias + y_term
+            scores = scores + self.phy_bias(edge_attr) + edge_attr[..., 2:3] * self.y_scale
 
-        # Include self-loop so isolated nodes never yield NaN softmax
-        mask = (adj + torch.eye(N, device=h.device)) > 0.0
-        scores = scores.masked_fill(~mask.unsqueeze(0).unsqueeze(0), -1e9)
-        alpha = self.drop(torch.softmax(scores, dim=-1))  # [B, H, N, N]
-
-        agg = torch.einsum("bhij,bhjd->bhid", alpha, hs)  # [B, H, N, dh]
-        agg = agg.permute(0, 2, 1, 3).reshape(B, N, D)
+        scores = scores.masked_fill(~nbr_mask.unsqueeze(-1), -1e9)
+        alpha = self.drop(torch.softmax(scores, dim=2))
+        agg = (alpha.unsqueeze(-1) * src).sum(dim=2).reshape(B, N, D)
         return self.out_proj(agg)
 
 
 class PhysicsWeightedHeteroBlock(nn.Module):
     """
     One heterogeneous spatio-temporal layer fusing:
-      1) Physical transmission graph (E_phy) via DenseEdgeGATv2
+      1) Physical transmission graph (E_phy) via EdgeGATv2
       2) Hierarchical cyber graph (GW <-> PDC <-> WAN Router, E_cyber) via GATv2
       3) Bidirectional cross-layer bipartite edges (E_cross)
     """
@@ -231,8 +252,8 @@ class PhysicsWeightedHeteroBlock(nn.Module):
                  enable_cross_layer: bool = True):
         super().__init__()
         self.enable_cross_layer = enable_cross_layer
-        self.phy_gat = DenseEdgeGATv2(hidden_dim, num_heads, edge_dim, dropout, use_physics_weights)
-        self.cyb_gat = DenseEdgeGATv2(hidden_dim, num_heads, edge_dim=0, dropout=dropout, use_physics_weights=False)
+        self.phy_gat = EdgeGATv2(hidden_dim, num_heads, edge_dim, dropout, use_physics_weights)
+        self.cyb_gat = EdgeGATv2(hidden_dim, num_heads, edge_dim=0, dropout=dropout, use_physics_weights=False)
 
         self.w_p_self = nn.Linear(hidden_dim, hidden_dim)
         self.w_c_self = nn.Linear(hidden_dim, hidden_dim)
@@ -245,10 +266,11 @@ class PhysicsWeightedHeteroBlock(nn.Module):
         self.norm_c = nn.LayerNorm(hidden_dim)
         self.drop = nn.Dropout(dropout)
 
-    def forward(self, h_phy, h_cyb, phy_adj, phy_edge_mat, cyb_adj, b2c_mat):
+    def forward(self, h_phy, h_cyb, phy_nbrs, cyb_nbrs, b2c_mat):
+        # phy_nbrs: (idx, mask, edge_attr); cyb_nbrs: (idx, mask)
         # b2c_mat: [N_bus, N_cyber] (1 where bus is monitored by gateway g)
-        msg_p = self.phy_gat(h_phy, phy_adj, phy_edge_mat)
-        msg_c = self.cyb_gat(h_cyb, cyb_adj, None)
+        msg_p = self.phy_gat(h_phy, *phy_nbrs)
+        msg_c = self.cyb_gat(h_cyb, *cyb_nbrs)
 
         if self.enable_cross_layer:
             raw_c2p = torch.matmul(b2c_mat, self.w_c2p(h_cyb))
@@ -279,12 +301,16 @@ class PH_STGNN(nn.Module):
       - modality: "both" | "phy_only" | "cyber_only"
       - use_physics_weights: True | False
       - use_topk: True | False (False -> whole-graph mean pool replicated K times)
+
+    By default the graph is frozen at the base topology, as in the published runs. Passing
+    topo_bank=build_topology_bank(sim, lines) and per-sample topo_idx to forward() makes the
+    adjacency and admittance features follow the breaker status of each window.
     """
     def __init__(self, n_bus: int, n_cyber: int, phy_adj: np.ndarray, phy_edge_mat: np.ndarray,
                  cyb_adj: np.ndarray, bus_to_gw: np.ndarray, hidden_dim: int = 128,
                  num_heads: int = 4, num_layers: int = 3, dropout: float = 0.15,
                  top_k: int = 8, modality: str = "both", use_physics_weights: bool = True,
-                 use_topk: bool = True):
+                 use_topk: bool = True, topo_bank: dict = None):
         super().__init__()
         self.n_bus = n_bus
         self.n_cyber = n_cyber
@@ -324,9 +350,10 @@ class PH_STGNN(nn.Module):
         nn.init.constant_(self.graph_head[-1].bias, -0.8)
         nn.init.constant_(self.node_head[-1].bias, -2.0)
 
-        # Standardize static edge attributes cleanly
+        # Standardize edge attributes with base-topology statistics
         e_mat = phy_edge_mat.astype(np.float32).copy()
         nz = phy_adj > 0
+        em, es = np.zeros(4, np.float32), np.ones(4, np.float32)
         if np.any(nz):
             em = e_mat[nz].mean(axis=0)
             es = e_mat[nz].std(axis=0) + 1e-6
@@ -341,8 +368,21 @@ class PH_STGNN(nn.Module):
             b2c[b_i, int(g_i)] = 1.0
         self.register_buffer("b2c_mat", b2c)
 
-    def forward(self, x_phy: torch.Tensor, x_cyber: torch.Tensor) -> dict:
+        # Neighbor lists are derived data: not saved, so published checkpoints still load strictly.
+        adj_t, edge_t = phy_adj[None], e_mat[None]
+        if topo_bank is not None:
+            adj_t = topo_bank["adj"]
+            edge_t = np.where(adj_t[..., None] > 0, (topo_bank["edge_mat"] - em) / es, 0.0)
+        for name, val in zip(("nbr_idx", "nbr_mask", "nbr_attr"), neighbor_lists(adj_t, edge_t)):
+            self.register_buffer(name, torch.tensor(val), persistent=False)
+        for name, val in zip(("cyb_idx", "cyb_mask"), neighbor_lists(cyb_adj)):
+            self.register_buffer(name, torch.tensor(val), persistent=False)
+
+    def encode(self, x_phy: torch.Tensor, x_cyber: torch.Tensor, topo_idx: torch.Tensor = None):
+        """Returns bus embeddings, their live-neighborhood mean, gateway context and cyber embeddings."""
         B = x_phy.size(0)
+        t = topo_idx if topo_idx is not None else torch.zeros(1, dtype=torch.long, device=x_phy.device)
+        mask, attr = self.nbr_mask[t], self.nbr_attr[t]
         if self.modality in ("both", "phy_only"):
             h_p = self.tcn_phy(x_phy)
         else:
@@ -354,7 +394,7 @@ class PH_STGNN(nn.Module):
             h_c = torch.zeros((B, self.n_cyber, self.hidden_dim), device=x_cyber.device)
 
         for layer in self.layers:
-            h_p, h_c = layer(h_p, h_c, self.phy_adj, self.phy_edge_mat, self.cyb_adj, self.b2c_mat)
+            h_p, h_c = layer(h_p, h_c, (self.nbr_idx, mask, attr), (self.cyb_idx, self.cyb_mask), self.b2c_mat)
 
         h_gw_bc = torch.matmul(self.b2c_mat, h_c)
         if self.modality == "cyber_only":
@@ -363,8 +403,13 @@ class PH_STGNN(nn.Module):
             h_p_for_loc = h_p
 
         # Local Laplacian contrast against electrically connected physical neighbors
-        deg_p = self.phy_adj.sum(dim=-1, keepdim=True).clamp(min=1.0)
-        h_nbr = torch.matmul(self.phy_adj / deg_p, h_p_for_loc)
+        w = mask[:, :, 1:].to(h_p_for_loc.dtype)
+        h_nbr = (h_p_for_loc[:, self.nbr_idx[:, 1:]] * w.unsqueeze(-1)).sum(dim=2) / w.sum(-1, keepdim=True).clamp(min=1.0)
+        return h_p_for_loc, h_nbr, h_gw_bc, h_c
+
+    def forward(self, x_phy: torch.Tensor, x_cyber: torch.Tensor, topo_idx: torch.Tensor = None) -> dict:
+        B = x_phy.size(0)
+        h_p_for_loc, h_nbr, h_gw_bc, h_c = self.encode(x_phy, x_cyber, topo_idx)
         node_feat = torch.cat([h_p_for_loc, h_p_for_loc - h_nbr, h_gw_bc], dim=-1)
         node_logits = self.node_head(node_feat).squeeze(-1)  # [B, N_bus]
         node_probs = torch.sigmoid(node_logits)
@@ -492,6 +537,45 @@ class BaselineChebNetFDIA(nn.Module):
                 "node_logits": self.n_head(h).squeeze(-1)}
 
 
+class BaselineARMAGNN(nn.Module):
+    """
+    Auto-regressive moving-average graph filter baseline, after the joint detection and
+    localization architecture of Boyaci et al. (IEEE TSG 2022): K parallel stacks of T
+    recursions X <- act(L_hat X W + X0 V), averaged. Re-implemented from the published
+    description with this repository's input encoder; it is not the authors' code.
+    """
+    def __init__(self, n_bus: int, phy_adj: np.ndarray, hidden_dim: int = 128,
+                 num_layers: int = 2, stacks: int = 3, iters: int = 4):
+        super().__init__()
+        self.stacks, self.iters = stacks, iters
+        self.in_enc = TemporalTCNEncoder(6, hidden_dim)
+        self.w = nn.ModuleList([nn.ModuleList([nn.Linear(hidden_dim, hidden_dim, bias=False) for _ in range(stacks)])
+                                for _ in range(num_layers)])
+        self.v = nn.ModuleList([nn.ModuleList([nn.Linear(hidden_dim, hidden_dim) for _ in range(stacks)])
+                                for _ in range(num_layers)])
+        self.norms = nn.ModuleList([nn.LayerNorm(hidden_dim) for _ in range(num_layers)])
+        self.n_head = nn.Linear(hidden_dim, 1)
+        self.g_head = nn.Linear(hidden_dim * 2, 1)
+        nn.init.constant_(self.g_head.bias, -0.8)
+        nn.init.constant_(self.n_head.bias, -2.0)
+        a = phy_adj + np.eye(n_bus)
+        d = 1.0 / np.sqrt(a.sum(axis=-1))
+        self.register_buffer("l_hat", torch.tensor(d[:, None] * a * d[None, :], dtype=torch.float32))
+
+    def forward(self, xp, xc):
+        h = self.in_enc(xp)
+        for ws, vs, norm in zip(self.w, self.v, self.norms):
+            outs = []
+            for w, v in zip(ws, vs):
+                x, x0 = h, v(h)
+                for _ in range(self.iters):
+                    x = F.relu(torch.matmul(self.l_hat, w(x)) + x0)
+                outs.append(x)
+            h = norm(h + torch.stack(outs).mean(dim=0))
+        g = torch.cat([h.mean(dim=1), h.max(dim=1).values], dim=-1)
+        return {"graph_logit": self.g_head(g).squeeze(-1), "node_logits": self.n_head(h).squeeze(-1)}
+
+
 class BaselineCrossAttnTransformer(nn.Module):
     """Baseline 5: Flat Multimodal Cross-Attention Transformer (Phy + Cyber, NO graph topology)."""
     def __init__(self, n_bus: int, n_cyber: int, hidden_dim: int = 128, num_heads: int = 4):
@@ -582,4 +666,4 @@ class BaselineHGT(nn.Module):
                 "node_logits": self.n_head(hp).squeeze(-1)}
 
 
-print("[Cell 4 Ready] PH-STGNN (multi-head GATv2 + physics gate), SwiGLU/Linear projectors, losses, and 6 baselines loaded.")
+print("[Cell 4 Ready] PH-STGNN (neighbor-list GATv2 + admittance bias), SwiGLU/Linear projectors, losses, and baselines loaded.")

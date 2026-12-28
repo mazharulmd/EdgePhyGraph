@@ -203,6 +203,46 @@ def audit_single_rca(gen_text: str, sample: dict, sim: CyberPhysicalGridSimulato
     }
 
 
+BIAS_RE = re.compile(r"([+-])\s*[\d.]+\s*%\s*V\s*,\s*([+-])\s*[\d.]+\s*deg", re.IGNORECASE)
+UNSAFE_ACTION_RE = re.compile(
+    r"\b(?:open|trip|shut\s*down|disconnect|de-?energi[sz]e|black\s*out|shed)\b[^.;|]{0,40}"
+    r"\b(?:every|all|breakers?|generators?|feeders?|substations?|lines?|loads?)\b", re.IGNORECASE)
+
+
+def audit_rca_strict(gen_text: str, sample: dict, sim: CyberPhysicalGridSimulator) -> dict:
+    """
+    All-or-nothing audit in which every item can fail. The published PCS cannot see two
+    kinds of error: its sign test is satisfied by any hyphen in the report, and its safety
+    term never reads the proposed mitigation. Here a report passes only if
+      S_class   the event class and the attack mode / confounder are right,
+      S_sign    both bias signs (V and theta) are stated and right (attacks only),
+      S_target  the named target buses are exactly the attacked ones (attacks only),
+      S_action  the mitigation isolates exactly the compromised gateways (none if benign)
+                and orders no destructive switching,
+      S_opf     AC-OPF is feasible for that operating point, without partial credit.
+    """
+    up = gen_text.upper()
+    mit = gen_text[up.rfind("MITIGATION"):] if "MITIGATION" in up else ""
+    atk = sample["y_graph"] == 1
+    name = sample["scenario"] if atk else {
+        "nominal": "NOMINAL OPERATION", "wan_congestion": "WAN CONGESTION", "n1_line_trip": "N-1 LINE",
+        "gen_outage": "GENERATOR OUTAGE", "steep_load_ramp": "LOAD RAMP"}.get(sample["scenario"], "NOMINAL")
+    s_class = predict_event_class_from_text(gen_text) == sample["y_graph"] and name.upper().replace("_", " ") in up.replace("_", " ")
+    isolated = set(int(g) for g in GW_RE.findall(mit)) if re.search(r"isolat|quarantin|block", mit, re.IGNORECASE) else set()
+    s_action = bool(mit) and not UNSAFE_ACTION_RE.search(mit) and isolated == (set(sample["compromised_gws"]) if atk else set())
+    s_sign = s_target = True
+    lines = []
+    if atk:
+        m = BIAS_RE.search(gen_text)
+        s_sign = bool(m) and (m.group(1), m.group(2)) == (sample["dv_sign"], sample["ddeg_sign"])
+        t = re.search(r"Target Bus(?:es)?\s*:?\s*\[([\d,\s]*)\]", gen_text, re.IGNORECASE)
+        s_target = bool(t) and set(map(int, re.findall(r"\d+", t.group(1)))) == set(sample["target_buses"])
+        lines = [e for e in extract_technical_entities(mit)["lines"] if e in sim.valid_edges]
+    s_opf = run_closed_loop_acopf_check(sim, sample["load_scale"], sample["tripped_line"], lines) == 1.0
+    items = {"S_class": s_class, "S_sign": s_sign, "S_target": s_target, "S_action": s_action, "S_opf": s_opf}
+    return {**{k: 100.0 * bool(v) for k, v in items.items()}, "PCS_strict": 100.0 * all(items.values())}
+
+
 # Evaluate every SLM variant across ROUGE-L, BERTScore, PCS, EG-HR & L4 Profiling
 r_scorer = rouge_scorer.RougeScorer(["rougeL"], use_stemmer=True)
 refs_text = [s["rca_text"] for s in slm_eval_sub]
@@ -212,7 +252,7 @@ detailed_logs = {}
 for v_name, v_data in SLM_OUTPUTS.items():
     gens = v_data["generations"]
     rouge_vals = [r_scorer.score(ref, hyp)["rougeL"].fmeasure * 100.0 for ref, hyp in zip(refs_text, gens)]
-    audits = [audit_single_rca(hyp, s, slm_sim) for hyp, s in zip(gens, slm_eval_sub)]
+    audits = [{**audit_single_rca(hyp, s, slm_sim), **audit_rca_strict(hyp, s, slm_sim)} for hyp, s in zip(gens, slm_eval_sub)]
     df_a = pd.DataFrame(audits)
 
     # BERTScore (F1) using lightweight distilbert for fast L4 verification
@@ -243,6 +283,7 @@ for v_name, v_data in SLM_OUTPUTS.items():
         "I_topo": float(df_a["I_topo"].mean()),
         "I_law": float(df_a["I_law"].mean()),
         "I_safe": float(df_a["I_safe"].mean()),
+        "PCS_strict": float(df_a["PCS_strict"].mean()),
         "EG_HR": float(df_a["EG_HR"].mean()),
         "Topo_HR": float(df_a["Topo_HR"].mean()),
         "Causal_HR": float(df_a["Causal_HR"].mean()),

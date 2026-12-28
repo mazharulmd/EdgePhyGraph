@@ -1,0 +1,145 @@
+{
+ "ieee118_shunt_bug": {
+  "v1": {
+   "kirchhoff_mismatch_pu": 0.40158926640618425,
+   "benign_false_alarm_rate": 1.0,
+   "trials": 40
+  },
+  "v2": {
+   "kirchhoff_mismatch_pu": 1.0875374212293565e-10,
+   "benign_false_alarm_rate": 0.0,
+   "trials": 40
+  }
+ },
+ "ieee39_attack_size": {
+  "system_load_pu": 62.5423,
+  "sparse_ac": {
+   "max_abs_dp_pu": 25.57634101491207,
+   "sum_dp_pu": 0.6150207476893641,
+   "sum_abs_dp_pu": 60.1474405746213
+  },
+  "line_overload": {
+   "max_abs_dp_pu": 23.709352558932217,
+   "sum_dp_pu": 0.7437912256645802,
+   "sum_abs_dp_pu": 93.84784685634423
+  },
+  "load_redistribution": {
+   "max_abs_dp_pu": 91.08451475961097,
+   "sum_dp_pu": 1.0745988577810115,
+   "sum_abs_dp_pu": 213.21871138253513
+  },
+  "slow_ramp": {
+   "max_abs_dp_pu": 13.310183360222686,
+   "sum_dp_pu": 0.0846266011912733,
+   "sum_abs_dp_pu": 51.72500814396903
+  },
+  "partial_knowledge": {
+   "max_abs_dp_pu": 33.27525579416224,
+   "sum_dp_pu": 0.6054412395153932,
+   "sum_abs_dp_pu": 99.8476299198889
+  },
+  "timing_mimicry": {
+   "max_abs_dp_pu": 39.660934150150794,
+   "sum_dp_pu": 0.43718590999608153,
+   "sum_abs_dp_pu": 84.16729381928377
+  }
+ },
+ "windows": {
+  "train": [
+   2365,
+   690
+  ],
+  "val": [
+   473,
+   138
+  ],
+  "test": [
+   946,
+   276
+  ],
+  "zeroday": [
+   516,
+   138
+  ]
+ },
+ "padding_rule_test": {
+  "f1": 0.7950089126559715,
+  "windows_labelled_benign_that_fire": 62,
+  "fires_in_attack_free_episodes": 0,
+  "attack_free_windows": 430
+ },
+ "padding_rule_zeroday": {
+  "f1": 0.7272727272727273,
+  "windows_labelled_benign_that_fire": 23,
+  "fires_in_attack_free_episodes": 0,
+  "attack_free_windows": 258
+ },
+ "one_nn_test_det_f1": 0.9761467889908257,
+ "one_nn_zeroday_det_f1": 0.5077720207253886,
+ "test_targets_unseen_in_train": 0,
+ "zeroday_lines_also_in_train_val_test": [
+  5
+ ],
+ "rca_eval_windows_recovered": 44,
+ "rca_reference_answers_seen_in_training": 44,
+ "rca": {
+  "ours_7b": {
+   "PCS": 95.43181818181819,
+   "EG_HR": 1.3122294372294372,
+   "PCS_strict": 54.54545454545455
+  },
+  "reference_text": {
+   "PCS": 99.79545454545455,
+   "EG_HR": 0.0,
+   "PCS_strict": 95.45454545454545
+  },
+  "retrieval_1nn_no_gnn_no_llm": {
+   "PCS": 94.73863636363636,
+   "EG_HR": 2.746212121212121,
+   "PCS_strict": 68.18181818181819
+  },
+  "ours_7b_destructive_mitigation": {
+   "PCS": 95.98863636363636,
+   "EG_HR": 1.3122294372294372,
+   "PCS_strict": 0.0
+  },
+  "ours_7b_bias_sign_flipped": {
+   "PCS": 95.43181818181819,
+   "EG_HR": 1.3122294372294372,
+   "PCS_strict": 6.818181818181818
+  },
+  "text_only_qlora_7b": {
+   "PCS": 65.54545454545455,
+   "EG_HR": 30.33084339902522,
+   "PCS_strict": 18.181818181818183
+  },
+  "wilcoxon_p_retrieval_vs_ours": 0.8515548977976366
+ },
+ "rca_scenario_clustered_tests": {
+  "Zero-Shot Qwen2.5-7B": {
+   "mean_diff": 45.43181818181818,
+   "p_exact": 0.0009765625,
+   "clusters": 11
+  },
+  "Text-Only QLoRA (7B)": {
+   "mean_diff": 29.886363636363637,
+   "p_exact": 0.03125,
+   "clusters": 11
+  },
+  "Ours w/o InfoNCE (7B)": {
+   "mean_diff": -0.2784090909090906,
+   "p_exact": 1.0,
+   "clusters": 11
+  },
+  "Ours Linear-Proj (7B)": {
+   "mean_diff": -0.18181818181818166,
+   "p_exact": 1.0,
+   "clusters": 11
+  },
+  "EdgePhyGraph-SLM (Qwen2.5-3B)": {
+   "mean_diff": -0.6988636363636364,
+   "p_exact": 0.625,
+   "clusters": 11
+  }
+ }
+}

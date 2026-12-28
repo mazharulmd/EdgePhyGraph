@@ -70,6 +70,36 @@ def unpack_c37118_gateway_frame(buf: bytes, proto: str = "C37.118"):
         return gw_id, seq, vals  # columns: [vm, p_inj, q_inj]
 
 
+class PowerSampler:
+    """
+    Mean board power (W) while a block runs, polled in a background thread.
+    Reading the sensor just before and just after a generation measures idle power.
+    """
+    def __init__(self, read_fn=None, period_s: float = 0.05):
+        self.read = read_fn or sample_gpu_power_w
+        self.period_s, self.samples = period_s, []
+
+    def __enter__(self):
+        self.t0, self._stop = time.perf_counter(), threading.Event()
+        self._thread = threading.Thread(target=self._poll, daemon=True)
+        self._thread.start()
+        return self
+
+    def _poll(self):
+        while not self._stop.is_set():
+            w = self.read()
+            if w is not None and w == w:
+                self.samples.append(w)
+            self._stop.wait(self.period_s)
+
+    def __exit__(self, *exc):
+        self._stop.set()
+        self._thread.join()
+        self.elapsed_s = time.perf_counter() - self.t0
+        self.mean_w = float(np.mean(self.samples)) if self.samples else float("nan")
+        self.energy_j = self.mean_w * self.elapsed_s
+
+
 def diurnal_load_curve(t_norm: float, rep_idx: int, rng: np.random.Generator) -> float:
     """
     Realistic multi-harmonic diurnal utility load trajectory (morning ramp, midday
@@ -91,9 +121,27 @@ class CyberPhysicalGridSimulator:
       - Exact external-bus-aligned Y_bus from makeYbus with runtime Kirchhoff verification.
       - Fast vectorized analytical Gauss-Newton AC WLS State Estimation + Chi-Square BDD.
       - 6 stealthy AC-FDIA modes + 4 benign confounders + nominal operation.
+
+    benchmark="v1" reproduces the published results/full_paper dataset bit-for-bit,
+    including its known defects (docs/benchmark_v2_and_ami.md, Section 1).
+    benchmark="v2" is the hardened generator that new experiments should use:
+      - attacks sampled per episode (targets, direction, magnitude, onset) and scaled to
+        a plausible share of each bus's own injection;
+      - zero-injection and generator-only buses are left untouched by the attacker, as
+        their injections are known to the operator;
+      - per-load diversity, so clean operation is not a one-parameter curve;
+      - no attack-only padding or attack-only retransmission probability on the wire,
+        and a DNP3/TCP stream that is actually transported;
+      - shunt-consistent injections (fixes the 100% FAR of the IEEE 118-bus WLS-BDD);
+      - disjoint train / held-out pools for both targets and N-1 lines.
     """
 
-    def __init__(self, case_name: str = "ieee39", snr_db: float = 35.0, seed: int = 42):
+    def __init__(self, case_name: str = "ieee39", snr_db: float = 35.0, seed: int = 42,
+                 benchmark: str = "v1"):
+        if benchmark not in ("v1", "v2"):
+            raise ValueError(f"benchmark must be 'v1' or 'v2', got {benchmark!r}")
+        self.benchmark = benchmark
+        self.v2 = benchmark == "v2"
         self.case_name = case_name
         self.snr_db = float(snr_db)
         self.rng = np.random.default_rng(seed)
@@ -123,8 +171,7 @@ class CyberPhysicalGridSimulator:
         self.Ybus, self.G, self.B = self._build_aligned_ybus(self.net)
         vm0 = self.net.res_bus["vm_pu"].to_numpy()
         va0 = np.deg2rad(self.net.res_bus["va_degree"].to_numpy())
-        pi0 = -self.net.res_bus["p_mw"].to_numpy() / self.sn_mva
-        qi0 = -self.net.res_bus["q_mvar"].to_numpy() / self.sn_mva
+        pi0, qi0 = self._bus_injections(self.net)
         pc0, qc0 = self.ac_injections(vm0, va0)
         err_pq = max(float(np.max(np.abs(pc0 - pi0))), float(np.max(np.abs(qc0 - qi0))))
         print(f"[{case_name}] Buses={self.n_buses}, Lines={len(self.net.line)}, "
@@ -174,9 +221,28 @@ class CyberPhysicalGridSimulator:
 
         # Choose topologically tight attack target sets (train/val/test vs held-out zero-day)
         self.attack_targets, self.zeroday_targets = self._select_attack_target_sets()
+        if self.v2:
+            self._init_v2_pools(seed)
 
         # Keep clean baseline snapshot for fast restoration
         self.clean_net_snapshot = copy.deepcopy(self.net)
+
+    def _bus_injections(self, net):
+        """
+        Net bus injections (p.u.) consistent with S = V o conj(Y_bus V).
+
+        pandapower reports shunt consumption inside res_bus, while makeYbus already places
+        the shunt admittance on the diagonal of Y_bus. v1 used res_bus directly and so
+        counted shunts twice (0.40 p.u. mismatch on the 14 shunt buses of case118).
+        """
+        p = -net.res_bus["p_mw"].to_numpy() / self.sn_mva
+        q = -net.res_bus["q_mvar"].to_numpy() / self.sn_mva
+        if self.v2 and len(net.shunt):
+            p, q = p.copy(), q.copy()
+            rows = [self.bus_lookup[int(b)] for b in net.shunt["bus"]]
+            np.add.at(p, rows, net.res_shunt["p_mw"].fillna(0.0).to_numpy() / self.sn_mva)
+            np.add.at(q, rows, net.res_shunt["q_mvar"].fillna(0.0).to_numpy() / self.sn_mva)
+        return p, q
 
     def _build_aligned_ybus(self, net):
         """Extracts Y_bus aligned to self.bus_ids, resilient to pandapower 2.x and 3.x."""
@@ -185,8 +251,7 @@ class CyberPhysicalGridSimulator:
         ppc_idx = net._pd2ppc_lookups["bus"][self.bus_ids]
         vm_r = net.res_bus["vm_pu"].to_numpy()
         va_r = np.deg2rad(net.res_bus["va_degree"].to_numpy())
-        pi_r = -net.res_bus["p_mw"].to_numpy() / self.sn_mva
-        qi_r = -net.res_bus["q_mvar"].to_numpy() / self.sn_mva
+        pi_r, qi_r = self._bus_injections(net)
         vc = vm_r * np.exp(1j * va_r)
 
         candidates = []
@@ -364,6 +429,155 @@ class CyberPhysicalGridSimulator:
         zeroday = [candidates[6], candidates[7], candidates[8]]
         return regular, zeroday
 
+    # ------------------------------------------------------------------
+    # Benchmark v2: attack sampling and construction
+    # ------------------------------------------------------------------
+    def _init_v2_pools(self, seed: int):
+        """
+        Target / N-1 pools with a disjoint held-out share. The partition is a function of the
+        dataset seed, so multi-seed results average over which buses and lines are unseen.
+        """
+        pool_rng = np.random.default_rng([20240, self.n_buses, seed])
+        load_idx = {self.bus_lookup[int(b)] for b in self.net.load["bus"]}
+        gen_idx = {self.bus_lookup[int(b)] for b in self.net.gen["bus"]} if len(self.net.gen) else set()
+        self.protected_mask = self.zero_inj_mask.copy()
+        for b in gen_idx - load_idx:
+            self.protected_mask[b] = True
+        self.protected_mask[self.slack_bus] = False   # handled separately: slack state is the reference
+        s_load = np.zeros(self.n_buses)
+        np.add.at(s_load, [self.bus_lookup[int(b)] for b in self.net.load["bus"]],
+                  np.hypot(self.base_p, self.base_q) / self.sn_mva)
+        self.s_floor = float(np.median(s_load[s_load > 0]))
+
+        feasible = [b for b in sorted(load_idx) if b != self.slack_bus and not self.protected_mask[b]
+                    and self._attack_support([b]) is not None]
+        order = pool_rng.permutation(feasible)
+        n_hold = max(2, int(round(0.30 * len(order))))
+        self.heldout_target_pool = sorted(int(b) for b in order[:n_hold])
+        self.train_target_pool = sorted(int(b) for b in order[n_hold:])
+
+        lines = [int(i) for i in pool_rng.permutation(self._find_secure_n1_lines())]
+        n_hl = max(2, int(round(0.30 * len(lines))))
+        self.heldout_n1_lines = sorted(lines[:n_hl])
+        self.train_n1_lines = sorted(lines[n_hl:])
+
+    def _find_secure_n1_lines(self) -> list:
+        """
+        Lines whose loss neither islands a bus nor collapses the voltage at +15% load. The v1
+        screen only asks whether a power flow returns, which islanding outages also satisfy.
+        """
+        net, secure = copy.deepcopy(self.net), []
+        net.load["p_mw"], net.load["q_mvar"] = 1.15 * self.base_p, 1.15 * self.base_q
+        if len(net.gen):
+            net.gen["p_mw"] = 1.15 * self.base_gen_p
+        for line_idx in net.line.index:
+            net.line.loc[line_idx, "in_service"] = False
+            try:
+                if not len(pp.topology.unsupplied_buses(net)):
+                    pp.runpp(net, algorithm="nr", enforce_q_lims=False, check_connectivity=False, init="flat")
+                    if net.res_bus["vm_pu"].min() > 0.85:
+                        secure.append(int(line_idx))
+            except Exception:
+                pass
+            net.line.loc[line_idx, "in_service"] = True
+        return secure
+
+    def _attack_support(self, targets: list):
+        """
+        Buses whose state must be biased so that protected injections stay untouched:
+        the targets plus every protected bus reachable through protected buses.
+        Returns None if the forged region would touch the slack bus or exceed 40% of the grid.
+        """
+        support, stack = set(targets), list(targets)
+        while stack:
+            for v in self.neighbors[stack.pop()]:
+                if v == self.slack_bus:
+                    return None
+                if self.protected_mask[v] and v not in support:
+                    support.add(v)
+                    stack.append(v)
+        reach = support | {v for u in support for v in self.neighbors[u]}
+        return sorted(support) if len(reach) <= 0.40 * self.n_buses else None
+
+    def sample_attack_spec(self, rng: np.random.Generator, attack_mode: str, heldout: bool = False) -> dict:
+        """Draws targets, bias direction and magnitude for one attack episode."""
+        pool = self.heldout_target_pool if heldout else self.train_target_pool
+        for _ in range(200):
+            targets = [int(rng.choice(pool))]
+            want = 2 if attack_mode == "load_redistribution" else int(rng.integers(1, 4))
+            near = [b for b in pool if b not in targets]
+            rng.shuffle(near)
+            near.sort(key=lambda b: 0 if set(self.neighbors[b]) & (set(self.neighbors[targets[0]]) | set(targets)) else 1)
+            targets += near[: want - 1]
+            support = self._attack_support(targets)
+            if support is not None:
+                break
+        else:
+            targets = targets[:1]
+            support = self._attack_support(targets)
+        d_a = rng.choice([-1.0, 1.0], len(targets)) * rng.uniform(0.6, 1.0, len(targets))
+        d_v = rng.choice([-1.0, 1.0], len(targets)) * rng.uniform(0.1, 0.5, len(targets))
+        if attack_mode == "line_overload":
+            d_v[:] = 0.0                       # angle-only: masks active-power flow on incident corridors
+        elif attack_mode == "load_redistribution":
+            d_a = np.array([1.0, -1.0])[: len(targets)] * abs(d_a[0])
+        return {"targets": sorted(targets), "order": targets, "support": support, "d_a": d_a, "d_v": d_v,
+                "rho": float(rng.uniform(0.15, 0.50)), "scale": None}
+
+    def _forge(self, vm, va, spec, gain, Y):
+        """State bias c with c_T prescribed and c on protected buses solved so their injections are unchanged."""
+        c_v, c_a = np.zeros(self.n_buses), np.zeros(self.n_buses)
+        c_a[spec["order"]] = gain * spec["d_a"]
+        c_v[spec["order"]] = gain * spec["d_v"]
+        z = np.array([b for b in spec["support"] if b not in spec["order"]], dtype=np.int64)
+        p0, q0 = self.ac_injections(vm, va, Ybus=Y)
+        for _ in range(8 if len(z) else 0):
+            v1, a1 = vm + c_v, va + c_a
+            vc = v1 * np.exp(1j * a1)
+            ic = Y @ vc
+            sc = vc * np.conj(ic)
+            res = np.concatenate([sc.real[z] - p0[z], sc.imag[z] - q0[z]])
+            if np.max(np.abs(res)) < 1e-9:
+                break
+            yz = Y[np.ix_(z, z)]
+            d_a = 1j * vc[z, None] * (np.diag(np.conj(ic[z])) - np.conj(yz * vc[None, z]))
+            unit = vc[z] / v1[z]
+            d_v = vc[z, None] * np.conj(yz * unit[None, :]) + np.diag(np.conj(ic[z]) * unit)
+            jac = np.block([[d_a.real, d_v.real], [d_a.imag, d_v.imag]])
+            step = np.linalg.solve(jac, res)
+            c_a[z] -= step[: len(z)]
+            c_v[z] -= step[len(z):]
+        p1, q1 = self.ac_injections(vm + c_v, va + c_a, Ybus=Y)
+        a_p, a_q = p1 - p0, q1 - q0
+        a_p[z], a_q[z] = 0.0, 0.0             # below solver tolerance
+        return c_v, c_a, a_p, a_q, p0, q0
+
+    def compute_ac_stealth_fdia_v2(self, vm, va, spec: dict, attack_mode: str, progress: float, Ybus=None) -> dict:
+        """
+        AC-stealthy forgery a = h(x + c) - h(x) scaled so that the largest relative change of
+        any bus's apparent injection equals spec["rho"] (calibrated once, at attack onset).
+        """
+        Y = self.Ybus if Ybus is None else Ybus
+        if spec["scale"] is None:
+            lo, hi = 0.0, np.deg2rad(12.0)
+            for _ in range(24):
+                mid = 0.5 * (lo + hi)
+                _, _, ap, aq, p0, q0 = self._forge(vm, va, spec, mid, Y)
+                rel = np.max(np.hypot(ap, aq) / np.maximum(np.hypot(p0, q0), self.s_floor))
+                lo, hi = (mid, hi) if rel < spec["rho"] else (lo, mid)
+            spec["scale"] = lo
+        ramp = min(max(0.10 + 0.90 * progress, 0.10), 1.0) if attack_mode == "slow_ramp" else 1.0
+        c_v, c_a, a_p, a_q, _, _ = self._forge(vm, va, spec, ramp * spec["scale"], Y)
+        aff = set(np.where((np.abs(a_p) > 1e-4) | (np.abs(a_q) > 1e-4))[0].tolist()) | set(spec["support"])
+        lead = spec["targets"][int(np.argmax(np.abs(c_a[spec["targets"]])))]
+        return {
+            "a_vm": c_v, "a_va": c_a, "a_p": a_p, "a_q": a_q,
+            "affected_buses": sorted(aff), "target_buses": list(spec["targets"]),
+            "support_buses": list(spec["support"]),
+            "dv_pct": float(abs(c_v[lead]) * 100.0), "dv_sign": "+" if c_v[lead] >= 0 else "-",
+            "ddeg": float(abs(np.rad2deg(c_a[lead]))), "ddeg_sign": "+" if c_a[lead] >= 0 else "-",
+        }
+
     def ac_injections(self, vm: np.ndarray, va: np.ndarray, Ybus=None):
         """Exact nonlinear AC bus power injections P_i(V, theta), Q_i(V, theta) in p.u."""
         Y = self.Ybus if Ybus is None else Ybus
@@ -504,12 +718,61 @@ class CyberPhysicalGridSimulator:
         tau = float(chi2.ppf(1.0 - alpha, df=dof))
         return bool(j_obj > tau), j_obj, tau
 
+    def wls_lnr(self, vm_rx, va_rx, p_rx, q_rx, snr_db: float = None, alpha: float = 0.05, Ybus=None) -> dict:
+        """
+        PMU-assisted AC-WLS on z = [V, theta, P, Q] with chi-square detection AND largest-
+        normalized-residual localization. Unlike verify_bdd_stealth it sees the same angle
+        measurements the neural detectors see, and it reports per-bus residual scores.
+        """
+        Y = self.Ybus if Ybus is None else Ybus
+        snr = self.snr_db if snr_db is None else snr_db
+        N = self.n_buses
+        sig_v, sig_a, sig_p, sig_q = self.measurement_sigma(vm_rx, p_rx, q_rx, snr)
+        sig = np.concatenate([sig_v, sig_a, sig_p, sig_q])
+        z = np.concatenate([vm_rx, va_rx, p_rx, q_rx]).astype(np.float64)
+        v, a = vm_rx.astype(np.float64).copy(), va_rx.astype(np.float64).copy()
+        eye = np.eye(N)
+
+        def model(v, a):
+            vc = v * np.exp(1j * a)
+            ic = Y @ vc
+            sc = vc * np.conj(ic)
+            unit = vc / v
+            d_v = vc[:, None] * np.conj(Y * unit[None, :]) + np.diag(np.conj(ic) * unit)
+            d_a = 1j * vc[:, None] * (np.diag(np.conj(ic)) - np.conj(Y * vc[None, :]))
+            H = np.block([[np.zeros((N, N)), eye], [eye, np.zeros((N, N))],
+                          [d_a.real, d_v.real], [d_a.imag, d_v.imag]])
+            return np.concatenate([v, a, sc.real, sc.imag]), H
+
+        for _ in range(8):
+            h, H = model(v, a)
+            Hw = H / sig[:, None]
+            dx = np.linalg.solve(Hw.T @ Hw, Hw.T @ ((z - h) / sig))   # full rank: V and theta are measured
+            a, v = a + dx[:N], v + dx[N:]
+            if np.max(np.abs(dx)) < 1e-8:
+                break
+        h, H = model(v, a)
+        r = (z - h) / sig
+        Hw = H / sig[:, None]
+        hat = np.einsum("ij,ij->i", Hw, np.linalg.solve(Hw.T @ Hw, Hw.T).T)
+        omega = np.clip(1.0 - hat, 1e-6, 1.0)                          # diag of normalized residual covariance
+        r_n = np.abs(r) / np.sqrt(omega)
+        r_n[omega < 1e-3] = 0.0                                        # critical measurements
+        j_obj = float(np.sum(r ** 2))
+        tau = float(chi2.ppf(1.0 - alpha, df=2 * N))
+        return {"alarm": bool(j_obj > tau), "J": j_obj, "tau": tau,
+                "bus_score": r_n.reshape(4, N).max(axis=0), "vm": v, "va": a}
+
     def run_episode(self, n_steps: int, scenario_name: str, target_buses: list,
                     rep_idx: int = 0, snr_override: float = None,
-                    outage_line_override: int = None, ep_seed: int = None):
+                    outage_line_override: int = None, ep_seed: int = None,
+                    heldout: bool = False, mitm_delay_scale: float = 1.0):
         """
         Simulates one synchronized 30 Hz cyber-physical episode using gateway-concentrated
         IEEE C37.118 (UDP) + DNP3 (TCP with retransmission) framing over SimPy.
+
+        v2 only: `heldout` draws targets and N-1 lines from the held-out pools;
+        `mitm_delay_scale=0` simulates an attacker with no timing footprint at all.
         """
         rng = self.rng if ep_seed is None else np.random.default_rng(ep_seed)
         snr_active = self.snr_db if snr_override is None else float(snr_override)
@@ -526,6 +789,27 @@ class CyberPhysicalGridSimulator:
         atk_start = int(0.30 * n_steps)
         atk_end = int(0.76 * n_steps)
         event_step = int(0.35 * n_steps)
+        attack_spec, pre_outage = None, None
+        if self.v2:
+            n1_pool = self.heldout_n1_lines if heldout else self.train_n1_lines
+            event_step = int(rng.integers(int(0.20 * n_steps), int(0.50 * n_steps)))
+            atk_start = event_step
+            atk_end = atk_start + int(rng.integers(int(0.35 * n_steps), int(0.50 * n_steps)))
+            if is_attack_scenario:
+                attack_spec = self.sample_attack_spec(rng, scenario_name, heldout=heldout)
+            if scenario_name == "n1_line_trip":
+                outage_line_override = int(rng.choice(n1_pool))
+            elif rng.random() < 0.25:          # attacks and benign events also occur on N-1 topologies
+                pre_outage = int(rng.choice(n1_pool))
+            t_day = float(rng.uniform(0.0, 4.0))
+            # Isotropic diversity in the P-Q plane (8% of |S|). Diversity proportional to P and Q
+            # separately would expose any forgery at buses where one of the two is close to zero.
+            s_base = np.hypot(self.base_p, self.base_q)
+            load_dp, load_dq = 0.08 * s_base * rng.normal(size=(2, len(s_base)))
+            ar_state = np.zeros(len(self.base_p))
+            hk_prob = rng.uniform(0.02, 0.25, self.n_gateways)       # per-gateway benign housekeeping rate
+            prop_ms = rng.uniform(0.0, 1.5, self.n_gateways)         # per-gateway propagation offset
+            mitm_mean = float(rng.uniform(0.2, 0.8) if scenario_name == "timing_mimicry" else rng.uniform(0.8, 3.0))
 
         env = simpy.Environment()
         wan_bps = 10e6
@@ -552,6 +836,19 @@ class CyberPhysicalGridSimulator:
                 idle = float((rng.pareto(1.6) + 0.7) * (sz * 8.0 / bg_rate))
                 yield env.timeout(min(idle, 0.035))
 
+        def send_dnp3_tcp(seq: int, gw_id: int, n_bytes: int):
+            """v2: DNP3 segment over the shared WAN; each loss triggers a counted retransmission."""
+            for _ in range(4):
+                tq = env.now
+                with wan_link.request() as req:
+                    yield req
+                    lost = rng.random() < 0.002 + (0.14 if env.now - tq > 0.012 else 0.0)
+                    yield env.timeout((n_bytes + 40) * 8.0 / wan_bps)
+                if not lost:
+                    return
+                gw_retx[(seq, gw_id)] += 1
+                yield env.timeout(0.012)
+
         # 2. Gateway-concentrated C37.118 UDP + DNP3 TCP packet transport
         def send_gateway_bundle(seq: int, gw_id: int, t_tx: float, raw_udp: bytes, raw_tcp: bytes,
                                 mitm_active: bool, atk_v: dict, proto_pad: int):
@@ -559,13 +856,19 @@ class CyberPhysicalGridSimulator:
             # Substation LAN hop (100 Mbps + 0.8 ms prop + exponential jitter)
             lan_d = (len(raw_udp) * 8.0) / 100e6 + 0.0008 + float(rng.exponential(0.00018))
             # Realistic periodic benign local gateway housekeeping/NTP burst (~8% chance per gw-step)
-            if (not mitm_active) and (rng.random() < 0.08):
+            if self.v2:
+                lan_d += prop_ms[gw_id] * 1e-3
+                if rng.random() < hk_prob[gw_id]:        # independent of whether the gateway is attacked
+                    lan_d += float(rng.uniform(0.0005, 0.0040))
+            elif (not mitm_active) and (rng.random() < 0.08):
                 lan_d += float(rng.uniform(0.0014, 0.0036))
             yield env.timeout(lan_d)
 
             # Compromised PDC MitM interception
             if mitm_active and atk_v is not None:
-                if attack_mode == "timing_mimicry":
+                if self.v2:
+                    mitm_d = mitm_delay_scale * 1e-3 * mitm_mean * float(rng.uniform(0.7, 1.3))
+                elif attack_mode == "timing_mimicry":
                     # Adaptive adversary uses low-overhead inline rewriting
                     mitm_d = float(rng.uniform(0.00035, 0.00105))
                 else:
@@ -592,6 +895,9 @@ class CyberPhysicalGridSimulator:
                     # Subtle optional re-encapsulation padding (e.g., tunnel header alignment)
                     raw_udp = raw_udp + bytes([0x00] * proto_pad)
 
+            if self.v2:
+                env.process(send_dnp3_tcp(seq, gw_id, len(raw_tcp)))
+
             # Shared WAN bottleneck for C37.118 UDP frame
             tq = env.now
             with wan_link.request() as req:
@@ -606,9 +912,11 @@ class CyberPhysicalGridSimulator:
             t_rx = env.now
 
             # Companion DNP3 TCP telemetry frame (models TCP retransmission on congestion or MitM desync)
-            retx_prob = 0.003 + (0.12 if q_wait > 0.012 else 0.0) + (0.04 if (mitm_active and attack_mode != "timing_mimicry") else 0.0)
-            if rng.random() < retx_prob:
-                gw_retx[(seq, gw_id)] += 1
+            # v1 draws a Bernoulli flag whose probability depends on the attack label; v2 transports the segment instead.
+            if not self.v2:
+                retx_prob = 0.003 + (0.12 if q_wait > 0.012 else 0.0) + (0.04 if (mitm_active and attack_mode != "timing_mimicry") else 0.0)
+                if rng.random() < retx_prob:
+                    gw_retx[(seq, gw_id)] += 1
 
             # Parse core C37.118 body (excluding any trailing alignment bytes)
             core_len = self.gw_base_len_c37[gw_id]
@@ -628,6 +936,9 @@ class CyberPhysicalGridSimulator:
         def grid_driver():
             nonlocal active_Ybus, tripped_line_id
             prev_converged = False
+            if pre_outage is not None:
+                tripped_line_id = pre_outage
+                net.line.loc[pre_outage, "in_service"] = False
             for seq in range(n_steps):
                 t_now = seq * dt
                 t_norm = seq / max(n_steps - 1, 1)
@@ -644,21 +955,40 @@ class CyberPhysicalGridSimulator:
                     net.gen.loc[self.safe_gen_idx, "p_mw"] = self.base_gen_p[list(net.gen.index).index(self.safe_gen_idx)] * 0.25
                     prev_converged = False
 
-                scale = diurnal_load_curve(t_norm, rep_idx, rng)
+                if self.v2:
+                    # A 3.3 s episode sits at one point of the daily curve; loads drift independently around it.
+                    scale = diurnal_load_curve(t_day, rep_idx, rng)
+                    ar_state[:] = 0.97 * ar_state + rng.normal(0.0, 0.0015, len(ar_state))
+                else:
+                    scale = diurnal_load_curve(t_norm, rep_idx, rng)
                 if confounder == "steep_load_ramp" and seq >= event_step:
                     ramp_frac = min((seq - event_step) / 30.0, 1.0)
                     scale *= (1.0 + 0.11 * ramp_frac)
-                if attack_mode == "line_overload":
+                if attack_mode == "line_overload" and not self.v2:
                     scale *= 1.06
 
-                net.load["p_mw"] = self.base_p * scale
-                net.load["q_mvar"] = self.base_q * scale
+                if self.v2:
+                    p_step = (self.base_p + load_dp) * scale * (1.0 + ar_state)
+                    net.load["p_mw"] = p_step
+                    net.load["q_mvar"] = (self.base_q + load_dq) * scale * (1.0 + ar_state)
+                    if len(net.gen):           # generators follow load instead of the slack absorbing everything
+                        gen_p = self.base_gen_p * float(p_step.sum() / self.base_p.sum())
+                        if confounder == "gen_outage" and seq >= event_step and self.safe_gen_idx is not None:
+                            gen_p[list(net.gen.index).index(self.safe_gen_idx)] *= 0.25
+                        net.gen["p_mw"] = gen_p
+                else:
+                    net.load["p_mw"] = self.base_p * scale
+                    net.load["q_mvar"] = self.base_q * scale
 
                 try:
+                    # Between breaker operations only injections change, so v2 reuses the network matrices.
+                    reuse = {"recycle": {"bus_pq": True, "gen": True, "trafo": False}} if (self.v2 and prev_converged) else {}
                     pp.runpp(net, algorithm="nr", enforce_q_lims=False, check_connectivity=False,
-                             init=("results" if prev_converged else "flat"), numba=True)
+                             init=("results" if prev_converged else "flat"), numba=True, **reuse)
                     prev_converged = True
                 except Exception:
+                    if self.v2:      # never swap the operating point silently: that would mislabel the episode
+                        raise RuntimeError(f"power flow diverged: {scenario_name}, step {seq}, line {tripped_line_id}")
                     net.load["p_mw"] = self.base_p
                     net.load["q_mvar"] = self.base_q
                     pp.runpp(net, algorithm="nr", enforce_q_lims=False, check_connectivity=False,
@@ -666,13 +996,12 @@ class CyberPhysicalGridSimulator:
                     prev_converged = True
 
                 # Update control-center topology processor Y_bus when breaker trips
-                if confounder == "n1_line_trip" and seq == event_step:
+                if (confounder == "n1_line_trip" and seq == event_step) or (pre_outage is not None and seq == 0):
                     active_Ybus, _, _ = self._build_aligned_ybus(net)
 
                 vm = net.res_bus["vm_pu"].to_numpy()
                 va = np.deg2rad(net.res_bus["va_degree"].to_numpy())
-                pi = -net.res_bus["p_mw"].to_numpy() / self.sn_mva
-                qi = -net.res_bus["q_mvar"].to_numpy() / self.sn_mva
+                pi, qi = self._bus_injections(net)
 
                 sig_v, sig_a, sig_p, sig_q = self.measurement_sigma(vm, pi, qi, snr_active)
                 vm_m = vm + rng.normal(0.0, sig_v)
@@ -690,7 +1019,10 @@ class CyberPhysicalGridSimulator:
                     # partial_knowledge attacker uses noisy measurements and misses boundary gateway.
                     ref_vm = vm_m if attack_mode == "partial_knowledge" else vm
                     ref_va = va_m if attack_mode == "partial_knowledge" else va
-                    atk_v = self.compute_ac_stealth_fdia(ref_vm, ref_va, target_buses, attack_mode, prog, Ybus=active_Ybus)
+                    if self.v2:
+                        atk_v = self.compute_ac_stealth_fdia_v2(ref_vm, ref_va, attack_spec, attack_mode, prog, Ybus=active_Ybus)
+                    else:
+                        atk_v = self.compute_ac_stealth_fdia(ref_vm, ref_va, target_buses, attack_mode, prog, Ybus=active_Ybus)
                     affected = atk_v["affected_buses"]
                     full_gws = sorted(set(int(self.bus_to_gw[b]) for b in affected))
                     if attack_mode == "partial_knowledge" and len(full_gws) > 1:
@@ -714,8 +1046,13 @@ class CyberPhysicalGridSimulator:
                     "ddeg": atk_v["ddeg"] if atk_v else 0.0,
                     "ddeg_sign": atk_v["ddeg_sign"] if atk_v else "+",
                     "fallback_phy": (vm_m, va_m, pi_m, qi_m),
-                    "Ybus_changed": (confounder == "n1_line_trip" and seq >= event_step),
+                    "Ybus_changed": (confounder == "n1_line_trip" and seq >= event_step) or pre_outage is not None,
                 }
+                if self.v2:
+                    step_meta[seq].update(
+                        clean_state=(vm.copy(), va.copy(), pi.copy(), qi.copy()),
+                        attack=(None if atk_v is None else {k: atk_v[k] for k in ("a_vm", "a_va", "a_p", "a_q", "support_buses")}),
+                    )
 
                 # Dispatch 1 gateway-concentrated C37.118 + DNP3 bundle per gateway
                 for g in range(self.n_gateways):
@@ -723,7 +1060,8 @@ class CyberPhysicalGridSimulator:
                     raw_u = pack_c37118_gateway_frame(seq, g, b_list, vm_m, va_m, pi_m, qi_m, "C37.118")
                     raw_t = pack_c37118_gateway_frame(seq, g, b_list, vm_m, va_m, pi_m, qi_m, "DNP3")
                     mitm_here = atk_on and (g in compromised_gws)
-                    pad = 4 if (mitm_here and attack_mode != "timing_mimicry" and rng.random() < 0.25) else 0
+                    # v1 pads attacked frames only, which is a label written on the wire; v2 never pads.
+                    pad = 4 if (not self.v2 and mitm_here and attack_mode != "timing_mimicry" and rng.random() < 0.25) else 0
                     env.process(send_gateway_bundle(seq, g, t_now, raw_u, raw_t, mitm_here, atk_v, pad))
 
                 yield env.timeout(dt)

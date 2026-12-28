@@ -1,0 +1,1456 @@
+{
+ "train_s": 230.56884932518005,
+ "epochs": 25,
+ "t_graph": 0.8113812208175659,
+ "t_node": 0.5360958576202393,
+ "params": 47363,
+ "torch": "2.16.0+cpu",
+ "loss_history": [
+  0.11668059121913618,
+  0.10257611213107545,
+  0.08158716814958591,
+  0.05875177120172893,
+  0.05061435837155688,
+  0.050874405108048006,
+  0.042158010929892936,
+  0.03888679780036841,
+  0.03411808685810191,
+  0.03137474636034566,
+  0.02822944597751719,
+  0.0264280021319001,
+  0.0262128180235671,
+  0.020333478564925976,
+  0.01984271777760217,
+  0.01730938315516981,
+  0.015642941677789717,
+  0.013853142591530258,
+  0.013079144060611725,
+  0.01245442117413414,
+  0.01247645895300942,
+  0.012063133816206325,
+  0.01191459805321768,
+  0.011631623216807703,
+  0.011074334841743753
+ ],
+ "val": {
+  "det_f1": 87.4015748031496,
+  "det_precision": 100.0,
+  "det_recall": 77.62237762237763,
+  "det_auc_pr": 93.02726336582397,
+  "far": 0.0,
+  "loc_f1": 66.50485436893204,
+  "n_windows": 423,
+  "n_episodes": 55,
+  "episode_correct": {
+   "val-30-gen_outage": 1.0,
+   "val-30-line_overload": 1.0,
+   "val-30-load_redistribution": 1.0,
+   "val-30-n1_line_trip": 1.0,
+   "val-30-nominal": 1.0,
+   "val-30-partial_knowledge": 0.625,
+   "val-30-slow_ramp": 0.6666666666666666,
+   "val-30-sparse_ac": 0.625,
+   "val-30-steep_load_ramp": 1.0,
+   "val-30-timing_mimicry": 0.4,
+   "val-30-wan_congestion": 1.0,
+   "val-31-gen_outage": 1.0,
+   "val-31-line_overload": 1.0,
+   "val-31-load_redistribution": 1.0,
+   "val-31-n1_line_trip": 1.0,
+   "val-31-nominal": 1.0,
+   "val-31-partial_knowledge": 1.0,
+   "val-31-slow_ramp": 1.0,
+   "val-31-sparse_ac": 1.0,
+   "val-31-steep_load_ramp": 1.0,
+   "val-31-timing_mimicry": 1.0,
+   "val-31-wan_congestion": 1.0,
+   "val-32-gen_outage": 1.0,
+   "val-32-line_overload": 0.8333333333333334,
+   "val-32-load_redistribution": 1.0,
+   "val-32-n1_line_trip": 1.0,
+   "val-32-nominal": 1.0,
+   "val-32-partial_knowledge": 1.0,
+   "val-32-slow_ramp": 0.3333333333333333,
+   "val-32-sparse_ac": 1.0,
+   "val-32-steep_load_ramp": 1.0,
+   "val-32-timing_mimicry": 1.0,
+   "val-32-wan_congestion": 1.0,
+   "val-33-gen_outage": 1.0,
+   "val-33-line_overload": 1.0,
+   "val-33-load_redistribution": 0.375,
+   "val-33-n1_line_trip": 1.0,
+   "val-33-nominal": 1.0,
+   "val-33-partial_knowledge": 1.0,
+   "val-33-slow_ramp": 0.42857142857142855,
+   "val-33-sparse_ac": 1.0,
+   "val-33-steep_load_ramp": 1.0,
+   "val-33-timing_mimicry": 1.0,
+   "val-33-wan_congestion": 1.0,
+   "val-34-gen_outage": 1.0,
+   "val-34-line_overload": 1.0,
+   "val-34-load_redistribution": 1.0,
+   "val-34-n1_line_trip": 1.0,
+   "val-34-nominal": 1.0,
+   "val-34-partial_knowledge": 1.0,
+   "val-34-slow_ramp": 0.75,
+   "val-34-sparse_ac": 1.0,
+   "val-34-steep_load_ramp": 1.0,
+   "val-34-timing_mimicry": 0.16666666666666666,
+   "val-34-wan_congestion": 1.0
+  },
+  "episode_loc_counts": {
+   "val-30-gen_outage": [
+    0,
+    0
+   ],
+   "val-30-line_overload": [
+    28,
+    19
+   ],
+   "val-30-load_redistribution": [
+    27,
+    14
+   ],
+   "val-30-n1_line_trip": [
+    0,
+    7
+   ],
+   "val-30-nominal": [
+    0,
+    0
+   ],
+   "val-30-partial_knowledge": [
+    17,
+    36
+   ],
+   "val-30-slow_ramp": [
+    28,
+    33
+   ],
+   "val-30-sparse_ac": [
+    18,
+    32
+   ],
+   "val-30-steep_load_ramp": [
+    0,
+    0
+   ],
+   "val-30-timing_mimicry": [
+    19,
+    30
+   ],
+   "val-30-wan_congestion": [
+    0,
+    0
+   ],
+   "val-31-gen_outage": [
+    0,
+    0
+   ],
+   "val-31-line_overload": [
+    32,
+    9
+   ],
+   "val-31-load_redistribution": [
+    18,
+    18
+   ],
+   "val-31-n1_line_trip": [
+    0,
+    0
+   ],
+   "val-31-nominal": [
+    0,
+    1
+   ],
+   "val-31-partial_knowledge": [
+    35,
+    22
+   ],
+   "val-31-slow_ramp": [
+    16,
+    6
+   ],
+   "val-31-sparse_ac": [
+    42,
+    19
+   ],
+   "val-31-steep_load_ramp": [
+    0,
+    19
+   ],
+   "val-31-timing_mimicry": [
+    15,
+    14
+   ],
+   "val-31-wan_congestion": [
+    0,
+    0
+   ],
+   "val-32-gen_outage": [
+    0,
+    0
+   ],
+   "val-32-line_overload": [
+    12,
+    23
+   ],
+   "val-32-load_redistribution": [
+    23,
+    13
+   ],
+   "val-32-n1_line_trip": [
+    0,
+    3
+   ],
+   "val-32-nominal": [
+    0,
+    0
+   ],
+   "val-32-partial_knowledge": [
+    47,
+    16
+   ],
+   "val-32-slow_ramp": [
+    0,
+    12
+   ],
+   "val-32-sparse_ac": [
+    40,
+    20
+   ],
+   "val-32-steep_load_ramp": [
+    0,
+    0
+   ],
+   "val-32-timing_mimicry": [
+    32,
+    12
+   ],
+   "val-32-wan_congestion": [
+    0,
+    14
+   ],
+   "val-33-gen_outage": [
+    0,
+    0
+   ],
+   "val-33-line_overload": [
+    15,
+    5
+   ],
+   "val-33-load_redistribution": [
+    4,
+    26
+   ],
+   "val-33-n1_line_trip": [
+    0,
+    0
+   ],
+   "val-33-nominal": [
+    0,
+    0
+   ],
+   "val-33-partial_knowledge": [
+    20,
+    36
+   ],
+   "val-33-slow_ramp": [
+    6,
+    46
+   ],
+   "val-33-sparse_ac": [
+    31,
+    19
+   ],
+   "val-33-steep_load_ramp": [
+    0,
+    5
+   ],
+   "val-33-timing_mimicry": [
+    31,
+    14
+   ],
+   "val-33-wan_congestion": [
+    0,
+    0
+   ],
+   "val-34-gen_outage": [
+    0,
+    0
+   ],
+   "val-34-line_overload": [
+    20,
+    26
+   ],
+   "val-34-load_redistribution": [
+    32,
+    19
+   ],
+   "val-34-n1_line_trip": [
+    0,
+    3
+   ],
+   "val-34-nominal": [
+    0,
+    0
+   ],
+   "val-34-partial_knowledge": [
+    33,
+    12
+   ],
+   "val-34-slow_ramp": [
+    14,
+    40
+   ],
+   "val-34-sparse_ac": [
+    14,
+    7
+   ],
+   "val-34-steep_load_ramp": [
+    0,
+    2
+   ],
+   "val-34-timing_mimicry": [
+    16,
+    20
+   ],
+   "val-34-wan_congestion": [
+    0,
+    18
+   ]
+  }
+ },
+ "test": {
+  "det_f1": 89.39393939393939,
+  "det_precision": 96.3265306122449,
+  "det_recall": 83.3922261484099,
+  "det_auc_pr": 95.13518521399001,
+  "far": 1.5706806282722512,
+  "loc_f1": 70.43813192103995,
+  "n_windows": 856,
+  "n_episodes": 110,
+  "episode_correct": {
+   "test-35-gen_outage": 1.0,
+   "test-35-line_overload": 0.5714285714285714,
+   "test-35-load_redistribution": 1.0,
+   "test-35-n1_line_trip": 1.0,
+   "test-35-nominal": 1.0,
+   "test-35-partial_knowledge": 0.5,
+   "test-35-slow_ramp": 0.375,
+   "test-35-sparse_ac": 1.0,
+   "test-35-steep_load_ramp": 1.0,
+   "test-35-timing_mimicry": 1.0,
+   "test-35-wan_congestion": 1.0,
+   "test-36-gen_outage": 1.0,
+   "test-36-line_overload": 1.0,
+   "test-36-load_redistribution": 1.0,
+   "test-36-n1_line_trip": 1.0,
+   "test-36-nominal": 1.0,
+   "test-36-partial_knowledge": 0.4,
+   "test-36-slow_ramp": 0.8,
+   "test-36-sparse_ac": 1.0,
+   "test-36-steep_load_ramp": 1.0,
+   "test-36-timing_mimicry": 0.8333333333333334,
+   "test-36-wan_congestion": 1.0,
+   "test-37-gen_outage": 1.0,
+   "test-37-line_overload": 1.0,
+   "test-37-load_redistribution": 1.0,
+   "test-37-n1_line_trip": 1.0,
+   "test-37-nominal": 1.0,
+   "test-37-partial_knowledge": 1.0,
+   "test-37-slow_ramp": 0.7142857142857143,
+   "test-37-sparse_ac": 1.0,
+   "test-37-steep_load_ramp": 1.0,
+   "test-37-timing_mimicry": 0.8571428571428571,
+   "test-37-wan_congestion": 1.0,
+   "test-38-gen_outage": 0.8888888888888888,
+   "test-38-line_overload": 1.0,
+   "test-38-load_redistribution": 1.0,
+   "test-38-n1_line_trip": 1.0,
+   "test-38-nominal": 1.0,
+   "test-38-partial_knowledge": 1.0,
+   "test-38-slow_ramp": 0.6666666666666666,
+   "test-38-sparse_ac": 0.6666666666666666,
+   "test-38-steep_load_ramp": 1.0,
+   "test-38-timing_mimicry": 1.0,
+   "test-38-wan_congestion": 1.0,
+   "test-39-gen_outage": 1.0,
+   "test-39-line_overload": 0.6666666666666666,
+   "test-39-load_redistribution": 1.0,
+   "test-39-n1_line_trip": 1.0,
+   "test-39-nominal": 1.0,
+   "test-39-partial_knowledge": 0.8571428571428571,
+   "test-39-slow_ramp": 0.8571428571428571,
+   "test-39-sparse_ac": 1.0,
+   "test-39-steep_load_ramp": 1.0,
+   "test-39-timing_mimicry": 1.0,
+   "test-39-wan_congestion": 1.0,
+   "test-40-gen_outage": 1.0,
+   "test-40-line_overload": 1.0,
+   "test-40-load_redistribution": 1.0,
+   "test-40-n1_line_trip": 0.8888888888888888,
+   "test-40-nominal": 1.0,
+   "test-40-partial_knowledge": 1.0,
+   "test-40-slow_ramp": 0.7142857142857143,
+   "test-40-sparse_ac": 1.0,
+   "test-40-steep_load_ramp": 1.0,
+   "test-40-timing_mimicry": 1.0,
+   "test-40-wan_congestion": 1.0,
+   "test-41-gen_outage": 1.0,
+   "test-41-line_overload": 1.0,
+   "test-41-load_redistribution": 1.0,
+   "test-41-n1_line_trip": 1.0,
+   "test-41-nominal": 1.0,
+   "test-41-partial_knowledge": 1.0,
+   "test-41-slow_ramp": 0.7142857142857143,
+   "test-41-sparse_ac": 1.0,
+   "test-41-steep_load_ramp": 1.0,
+   "test-41-timing_mimicry": 0.8571428571428571,
+   "test-41-wan_congestion": 1.0,
+   "test-42-gen_outage": 1.0,
+   "test-42-line_overload": 1.0,
+   "test-42-load_redistribution": 1.0,
+   "test-42-n1_line_trip": 1.0,
+   "test-42-nominal": 1.0,
+   "test-42-partial_knowledge": 1.0,
+   "test-42-slow_ramp": 0.4,
+   "test-42-sparse_ac": 1.0,
+   "test-42-steep_load_ramp": 1.0,
+   "test-42-timing_mimicry": 1.0,
+   "test-42-wan_congestion": 1.0,
+   "test-43-gen_outage": 1.0,
+   "test-43-line_overload": 0.625,
+   "test-43-load_redistribution": 1.0,
+   "test-43-n1_line_trip": 1.0,
+   "test-43-nominal": 1.0,
+   "test-43-partial_knowledge": 1.0,
+   "test-43-slow_ramp": 1.0,
+   "test-43-sparse_ac": 1.0,
+   "test-43-steep_load_ramp": 1.0,
+   "test-43-timing_mimicry": 1.0,
+   "test-43-wan_congestion": 1.0,
+   "test-44-gen_outage": 1.0,
+   "test-44-line_overload": 0.5,
+   "test-44-load_redistribution": 0.5714285714285714,
+   "test-44-n1_line_trip": 0.5555555555555556,
+   "test-44-nominal": 1.0,
+   "test-44-partial_knowledge": 1.0,
+   "test-44-slow_ramp": 0.75,
+   "test-44-sparse_ac": 1.0,
+   "test-44-steep_load_ramp": 1.0,
+   "test-44-timing_mimicry": 0.5714285714285714,
+   "test-44-wan_congestion": 1.0
+  },
+  "episode_loc_counts": {
+   "test-35-gen_outage": [
+    0,
+    0
+   ],
+   "test-35-line_overload": [
+    3,
+    13
+   ],
+   "test-35-load_redistribution": [
+    24,
+    26
+   ],
+   "test-35-n1_line_trip": [
+    0,
+    0
+   ],
+   "test-35-nominal": [
+    0,
+    9
+   ],
+   "test-35-partial_knowledge": [
+    10,
+    32
+   ],
+   "test-35-slow_ramp": [
+    2,
+    53
+   ],
+   "test-35-sparse_ac": [
+    35,
+    7
+   ],
+   "test-35-steep_load_ramp": [
+    0,
+    0
+   ],
+   "test-35-timing_mimicry": [
+    39,
+    19
+   ],
+   "test-35-wan_congestion": [
+    0,
+    1
+   ],
+   "test-36-gen_outage": [
+    0,
+    0
+   ],
+   "test-36-line_overload": [
+    19,
+    11
+   ],
+   "test-36-load_redistribution": [
+    28,
+    12
+   ],
+   "test-36-n1_line_trip": [
+    0,
+    0
+   ],
+   "test-36-nominal": [
+    0,
+    0
+   ],
+   "test-36-partial_knowledge": [
+    4,
+    24
+   ],
+   "test-36-slow_ramp": [
+    6,
+    36
+   ],
+   "test-36-sparse_ac": [
+    31,
+    4
+   ],
+   "test-36-steep_load_ramp": [
+    0,
+    22
+   ],
+   "test-36-timing_mimicry": [
+    32,
+    11
+   ],
+   "test-36-wan_congestion": [
+    0,
+    0
+   ],
+   "test-37-gen_outage": [
+    0,
+    0
+   ],
+   "test-37-line_overload": [
+    29,
+    14
+   ],
+   "test-37-load_redistribution": [
+    35,
+    7
+   ],
+   "test-37-n1_line_trip": [
+    0,
+    4
+   ],
+   "test-37-nominal": [
+    0,
+    0
+   ],
+   "test-37-partial_knowledge": [
+    15,
+    10
+   ],
+   "test-37-slow_ramp": [
+    2,
+    10
+   ],
+   "test-37-sparse_ac": [
+    20,
+    12
+   ],
+   "test-37-steep_load_ramp": [
+    0,
+    25
+   ],
+   "test-37-timing_mimicry": [
+    15,
+    5
+   ],
+   "test-37-wan_congestion": [
+    0,
+    0
+   ],
+   "test-38-gen_outage": [
+    0,
+    7
+   ],
+   "test-38-line_overload": [
+    44,
+    19
+   ],
+   "test-38-load_redistribution": [
+    34,
+    8
+   ],
+   "test-38-n1_line_trip": [
+    0,
+    1
+   ],
+   "test-38-nominal": [
+    0,
+    2
+   ],
+   "test-38-partial_knowledge": [
+    15,
+    5
+   ],
+   "test-38-slow_ramp": [
+    12,
+    17
+   ],
+   "test-38-sparse_ac": [
+    24,
+    42
+   ],
+   "test-38-steep_load_ramp": [
+    0,
+    1
+   ],
+   "test-38-timing_mimicry": [
+    41,
+    25
+   ],
+   "test-38-wan_congestion": [
+    0,
+    1
+   ],
+   "test-39-gen_outage": [
+    0,
+    0
+   ],
+   "test-39-line_overload": [
+    15,
+    22
+   ],
+   "test-39-load_redistribution": [
+    28,
+    12
+   ],
+   "test-39-n1_line_trip": [
+    0,
+    0
+   ],
+   "test-39-nominal": [
+    0,
+    2
+   ],
+   "test-39-partial_knowledge": [
+    34,
+    4
+   ],
+   "test-39-slow_ramp": [
+    9,
+    9
+   ],
+   "test-39-sparse_ac": [
+    12,
+    4
+   ],
+   "test-39-steep_load_ramp": [
+    0,
+    0
+   ],
+   "test-39-timing_mimicry": [
+    31,
+    5
+   ],
+   "test-39-wan_congestion": [
+    0,
+    1
+   ],
+   "test-40-gen_outage": [
+    0,
+    0
+   ],
+   "test-40-line_overload": [
+    18,
+    22
+   ],
+   "test-40-load_redistribution": [
+    23,
+    46
+   ],
+   "test-40-n1_line_trip": [
+    0,
+    0
+   ],
+   "test-40-nominal": [
+    0,
+    0
+   ],
+   "test-40-partial_knowledge": [
+    35,
+    10
+   ],
+   "test-40-slow_ramp": [
+    19,
+    28
+   ],
+   "test-40-sparse_ac": [
+    30,
+    19
+   ],
+   "test-40-steep_load_ramp": [
+    0,
+    1
+   ],
+   "test-40-timing_mimicry": [
+    15,
+    18
+   ],
+   "test-40-wan_congestion": [
+    0,
+    0
+   ],
+   "test-41-gen_outage": [
+    0,
+    0
+   ],
+   "test-41-line_overload": [
+    28,
+    13
+   ],
+   "test-41-load_redistribution": [
+    29,
+    21
+   ],
+   "test-41-n1_line_trip": [
+    0,
+    0
+   ],
+   "test-41-nominal": [
+    0,
+    2
+   ],
+   "test-41-partial_knowledge": [
+    12,
+    6
+   ],
+   "test-41-slow_ramp": [
+    18,
+    28
+   ],
+   "test-41-sparse_ac": [
+    48,
+    7
+   ],
+   "test-41-steep_load_ramp": [
+    0,
+    2
+   ],
+   "test-41-timing_mimicry": [
+    10,
+    35
+   ],
+   "test-41-wan_congestion": [
+    0,
+    10
+   ],
+   "test-42-gen_outage": [
+    0,
+    9
+   ],
+   "test-42-line_overload": [
+    28,
+    8
+   ],
+   "test-42-load_redistribution": [
+    37,
+    15
+   ],
+   "test-42-n1_line_trip": [
+    0,
+    1
+   ],
+   "test-42-nominal": [
+    0,
+    0
+   ],
+   "test-42-partial_knowledge": [
+    37,
+    22
+   ],
+   "test-42-slow_ramp": [
+    4,
+    24
+   ],
+   "test-42-sparse_ac": [
+    32,
+    22
+   ],
+   "test-42-steep_load_ramp": [
+    0,
+    7
+   ],
+   "test-42-timing_mimicry": [
+    30,
+    10
+   ],
+   "test-42-wan_congestion": [
+    0,
+    3
+   ],
+   "test-43-gen_outage": [
+    0,
+    0
+   ],
+   "test-43-line_overload": [
+    11,
+    31
+   ],
+   "test-43-load_redistribution": [
+    24,
+    8
+   ],
+   "test-43-n1_line_trip": [
+    0,
+    1
+   ],
+   "test-43-nominal": [
+    0,
+    4
+   ],
+   "test-43-partial_knowledge": [
+    36,
+    5
+   ],
+   "test-43-slow_ramp": [
+    18,
+    24
+   ],
+   "test-43-sparse_ac": [
+    60,
+    18
+   ],
+   "test-43-steep_load_ramp": [
+    0,
+    0
+   ],
+   "test-43-timing_mimicry": [
+    37,
+    30
+   ],
+   "test-43-wan_congestion": [
+    0,
+    0
+   ],
+   "test-44-gen_outage": [
+    0,
+    5
+   ],
+   "test-44-line_overload": [
+    12,
+    39
+   ],
+   "test-44-load_redistribution": [
+    45,
+    23
+   ],
+   "test-44-n1_line_trip": [
+    0,
+    10
+   ],
+   "test-44-nominal": [
+    0,
+    0
+   ],
+   "test-44-partial_knowledge": [
+    46,
+    10
+   ],
+   "test-44-slow_ramp": [
+    17,
+    25
+   ],
+   "test-44-sparse_ac": [
+    28,
+    21
+   ],
+   "test-44-steep_load_ramp": [
+    0,
+    4
+   ],
+   "test-44-timing_mimicry": [
+    28,
+    24
+   ],
+   "test-44-wan_congestion": [
+    0,
+    3
+   ]
+  }
+ },
+ "zeroday": {
+  "det_f1": 88.60294117647058,
+  "det_precision": 98.36734693877551,
+  "det_recall": 80.60200668896321,
+  "det_auc_pr": 95.23321747133691,
+  "far": 0.7220216606498195,
+  "loc_f1": 63.74903175832688,
+  "n_windows": 853,
+  "n_episodes": 110,
+  "episode_correct": {
+   "zeroday-45-gen_outage": 1.0,
+   "zeroday-45-line_overload": 1.0,
+   "zeroday-45-load_redistribution": 1.0,
+   "zeroday-45-n1_line_trip": 1.0,
+   "zeroday-45-nominal": 1.0,
+   "zeroday-45-partial_knowledge": 1.0,
+   "zeroday-45-slow_ramp": 0.2857142857142857,
+   "zeroday-45-sparse_ac": 1.0,
+   "zeroday-45-steep_load_ramp": 1.0,
+   "zeroday-45-timing_mimicry": 1.0,
+   "zeroday-45-wan_congestion": 1.0,
+   "zeroday-46-gen_outage": 1.0,
+   "zeroday-46-line_overload": 1.0,
+   "zeroday-46-load_redistribution": 1.0,
+   "zeroday-46-n1_line_trip": 1.0,
+   "zeroday-46-nominal": 1.0,
+   "zeroday-46-partial_knowledge": 1.0,
+   "zeroday-46-slow_ramp": 1.0,
+   "zeroday-46-sparse_ac": 1.0,
+   "zeroday-46-steep_load_ramp": 1.0,
+   "zeroday-46-timing_mimicry": 0.5714285714285714,
+   "zeroday-46-wan_congestion": 1.0,
+   "zeroday-47-gen_outage": 1.0,
+   "zeroday-47-line_overload": 1.0,
+   "zeroday-47-load_redistribution": 1.0,
+   "zeroday-47-n1_line_trip": 1.0,
+   "zeroday-47-nominal": 1.0,
+   "zeroday-47-partial_knowledge": 1.0,
+   "zeroday-47-slow_ramp": 0.5,
+   "zeroday-47-sparse_ac": 0.8571428571428571,
+   "zeroday-47-steep_load_ramp": 1.0,
+   "zeroday-47-timing_mimicry": 1.0,
+   "zeroday-47-wan_congestion": 1.0,
+   "zeroday-48-gen_outage": 1.0,
+   "zeroday-48-line_overload": 0.14285714285714285,
+   "zeroday-48-load_redistribution": 1.0,
+   "zeroday-48-n1_line_trip": 1.0,
+   "zeroday-48-nominal": 1.0,
+   "zeroday-48-partial_knowledge": 0.2857142857142857,
+   "zeroday-48-slow_ramp": 0.5,
+   "zeroday-48-sparse_ac": 1.0,
+   "zeroday-48-steep_load_ramp": 1.0,
+   "zeroday-48-timing_mimicry": 0.5,
+   "zeroday-48-wan_congestion": 1.0,
+   "zeroday-49-gen_outage": 1.0,
+   "zeroday-49-line_overload": 1.0,
+   "zeroday-49-load_redistribution": 1.0,
+   "zeroday-49-n1_line_trip": 1.0,
+   "zeroday-49-nominal": 1.0,
+   "zeroday-49-partial_knowledge": 1.0,
+   "zeroday-49-slow_ramp": 0.8,
+   "zeroday-49-sparse_ac": 1.0,
+   "zeroday-49-steep_load_ramp": 1.0,
+   "zeroday-49-timing_mimicry": 1.0,
+   "zeroday-49-wan_congestion": 1.0,
+   "zeroday-50-gen_outage": 1.0,
+   "zeroday-50-line_overload": 1.0,
+   "zeroday-50-load_redistribution": 1.0,
+   "zeroday-50-n1_line_trip": 1.0,
+   "zeroday-50-nominal": 1.0,
+   "zeroday-50-partial_knowledge": 1.0,
+   "zeroday-50-slow_ramp": 0.2857142857142857,
+   "zeroday-50-sparse_ac": 1.0,
+   "zeroday-50-steep_load_ramp": 1.0,
+   "zeroday-50-timing_mimicry": 0.8571428571428571,
+   "zeroday-50-wan_congestion": 1.0,
+   "zeroday-51-gen_outage": 1.0,
+   "zeroday-51-line_overload": 1.0,
+   "zeroday-51-load_redistribution": 1.0,
+   "zeroday-51-n1_line_trip": 1.0,
+   "zeroday-51-nominal": 1.0,
+   "zeroday-51-partial_knowledge": 1.0,
+   "zeroday-51-slow_ramp": 0.5714285714285714,
+   "zeroday-51-sparse_ac": 1.0,
+   "zeroday-51-steep_load_ramp": 1.0,
+   "zeroday-51-timing_mimicry": 1.0,
+   "zeroday-51-wan_congestion": 1.0,
+   "zeroday-52-gen_outage": 1.0,
+   "zeroday-52-line_overload": 1.0,
+   "zeroday-52-load_redistribution": 0.5,
+   "zeroday-52-n1_line_trip": 1.0,
+   "zeroday-52-nominal": 1.0,
+   "zeroday-52-partial_knowledge": 1.0,
+   "zeroday-52-slow_ramp": 0.8,
+   "zeroday-52-sparse_ac": 0.2857142857142857,
+   "zeroday-52-steep_load_ramp": 1.0,
+   "zeroday-52-timing_mimicry": 0.8571428571428571,
+   "zeroday-52-wan_congestion": 1.0,
+   "zeroday-53-gen_outage": 1.0,
+   "zeroday-53-line_overload": 1.0,
+   "zeroday-53-load_redistribution": 1.0,
+   "zeroday-53-n1_line_trip": 1.0,
+   "zeroday-53-nominal": 1.0,
+   "zeroday-53-partial_knowledge": 0.42857142857142855,
+   "zeroday-53-slow_ramp": 0.7142857142857143,
+   "zeroday-53-sparse_ac": 0.5,
+   "zeroday-53-steep_load_ramp": 0.8888888888888888,
+   "zeroday-53-timing_mimicry": 1.0,
+   "zeroday-53-wan_congestion": 1.0,
+   "zeroday-54-gen_outage": 1.0,
+   "zeroday-54-line_overload": 1.0,
+   "zeroday-54-load_redistribution": 1.0,
+   "zeroday-54-n1_line_trip": 1.0,
+   "zeroday-54-nominal": 1.0,
+   "zeroday-54-partial_knowledge": 1.0,
+   "zeroday-54-slow_ramp": 1.0,
+   "zeroday-54-sparse_ac": 1.0,
+   "zeroday-54-steep_load_ramp": 1.0,
+   "zeroday-54-timing_mimicry": 1.0,
+   "zeroday-54-wan_congestion": 1.0
+  },
+  "episode_loc_counts": {
+   "zeroday-45-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-45-line_overload": [
+    27,
+    17
+   ],
+   "zeroday-45-load_redistribution": [
+    40,
+    21
+   ],
+   "zeroday-45-n1_line_trip": [
+    0,
+    1
+   ],
+   "zeroday-45-nominal": [
+    0,
+    1
+   ],
+   "zeroday-45-partial_knowledge": [
+    49,
+    26
+   ],
+   "zeroday-45-slow_ramp": [
+    3,
+    47
+   ],
+   "zeroday-45-sparse_ac": [
+    32,
+    21
+   ],
+   "zeroday-45-steep_load_ramp": [
+    0,
+    15
+   ],
+   "zeroday-45-timing_mimicry": [
+    28,
+    27
+   ],
+   "zeroday-45-wan_congestion": [
+    0,
+    1
+   ],
+   "zeroday-46-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-46-line_overload": [
+    48,
+    28
+   ],
+   "zeroday-46-load_redistribution": [
+    51,
+    24
+   ],
+   "zeroday-46-n1_line_trip": [
+    0,
+    1
+   ],
+   "zeroday-46-nominal": [
+    0,
+    3
+   ],
+   "zeroday-46-partial_knowledge": [
+    32,
+    21
+   ],
+   "zeroday-46-slow_ramp": [
+    21,
+    18
+   ],
+   "zeroday-46-sparse_ac": [
+    54,
+    18
+   ],
+   "zeroday-46-steep_load_ramp": [
+    0,
+    11
+   ],
+   "zeroday-46-timing_mimicry": [
+    28,
+    35
+   ],
+   "zeroday-46-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-47-gen_outage": [
+    0,
+    1
+   ],
+   "zeroday-47-line_overload": [
+    55,
+    18
+   ],
+   "zeroday-47-load_redistribution": [
+    59,
+    14
+   ],
+   "zeroday-47-n1_line_trip": [
+    0,
+    3
+   ],
+   "zeroday-47-nominal": [
+    0,
+    0
+   ],
+   "zeroday-47-partial_knowledge": [
+    37,
+    20
+   ],
+   "zeroday-47-slow_ramp": [
+    10,
+    30
+   ],
+   "zeroday-47-sparse_ac": [
+    22,
+    32
+   ],
+   "zeroday-47-steep_load_ramp": [
+    0,
+    5
+   ],
+   "zeroday-47-timing_mimicry": [
+    18,
+    11
+   ],
+   "zeroday-47-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-48-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-48-line_overload": [
+    3,
+    58
+   ],
+   "zeroday-48-load_redistribution": [
+    30,
+    23
+   ],
+   "zeroday-48-n1_line_trip": [
+    0,
+    2
+   ],
+   "zeroday-48-nominal": [
+    0,
+    7
+   ],
+   "zeroday-48-partial_knowledge": [
+    1,
+    29
+   ],
+   "zeroday-48-slow_ramp": [
+    13,
+    50
+   ],
+   "zeroday-48-sparse_ac": [
+    28,
+    30
+   ],
+   "zeroday-48-steep_load_ramp": [
+    0,
+    8
+   ],
+   "zeroday-48-timing_mimicry": [
+    13,
+    31
+   ],
+   "zeroday-48-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-49-gen_outage": [
+    0,
+    2
+   ],
+   "zeroday-49-line_overload": [
+    29,
+    23
+   ],
+   "zeroday-49-load_redistribution": [
+    31,
+    50
+   ],
+   "zeroday-49-n1_line_trip": [
+    0,
+    0
+   ],
+   "zeroday-49-nominal": [
+    0,
+    0
+   ],
+   "zeroday-49-partial_knowledge": [
+    15,
+    4
+   ],
+   "zeroday-49-slow_ramp": [
+    19,
+    20
+   ],
+   "zeroday-49-sparse_ac": [
+    42,
+    32
+   ],
+   "zeroday-49-steep_load_ramp": [
+    0,
+    9
+   ],
+   "zeroday-49-timing_mimicry": [
+    22,
+    23
+   ],
+   "zeroday-49-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-50-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-50-line_overload": [
+    15,
+    18
+   ],
+   "zeroday-50-load_redistribution": [
+    40,
+    30
+   ],
+   "zeroday-50-n1_line_trip": [
+    0,
+    0
+   ],
+   "zeroday-50-nominal": [
+    0,
+    5
+   ],
+   "zeroday-50-partial_knowledge": [
+    30,
+    42
+   ],
+   "zeroday-50-slow_ramp": [
+    12,
+    57
+   ],
+   "zeroday-50-sparse_ac": [
+    37,
+    43
+   ],
+   "zeroday-50-steep_load_ramp": [
+    0,
+    1
+   ],
+   "zeroday-50-timing_mimicry": [
+    33,
+    26
+   ],
+   "zeroday-50-wan_congestion": [
+    0,
+    1
+   ],
+   "zeroday-51-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-51-line_overload": [
+    47,
+    13
+   ],
+   "zeroday-51-load_redistribution": [
+    22,
+    31
+   ],
+   "zeroday-51-n1_line_trip": [
+    0,
+    4
+   ],
+   "zeroday-51-nominal": [
+    0,
+    0
+   ],
+   "zeroday-51-partial_knowledge": [
+    15,
+    8
+   ],
+   "zeroday-51-slow_ramp": [
+    12,
+    48
+   ],
+   "zeroday-51-sparse_ac": [
+    55,
+    44
+   ],
+   "zeroday-51-steep_load_ramp": [
+    0,
+    0
+   ],
+   "zeroday-51-timing_mimicry": [
+    57,
+    18
+   ],
+   "zeroday-51-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-52-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-52-line_overload": [
+    25,
+    19
+   ],
+   "zeroday-52-load_redistribution": [
+    7,
+    68
+   ],
+   "zeroday-52-n1_line_trip": [
+    0,
+    0
+   ],
+   "zeroday-52-nominal": [
+    0,
+    0
+   ],
+   "zeroday-52-partial_knowledge": [
+    25,
+    5
+   ],
+   "zeroday-52-slow_ramp": [
+    25,
+    28
+   ],
+   "zeroday-52-sparse_ac": [
+    0,
+    54
+   ],
+   "zeroday-52-steep_load_ramp": [
+    0,
+    0
+   ],
+   "zeroday-52-timing_mimicry": [
+    36,
+    43
+   ],
+   "zeroday-52-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-53-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-53-line_overload": [
+    44,
+    41
+   ],
+   "zeroday-53-load_redistribution": [
+    36,
+    30
+   ],
+   "zeroday-53-n1_line_trip": [
+    0,
+    0
+   ],
+   "zeroday-53-nominal": [
+    0,
+    0
+   ],
+   "zeroday-53-partial_knowledge": [
+    8,
+    34
+   ],
+   "zeroday-53-slow_ramp": [
+    8,
+    44
+   ],
+   "zeroday-53-sparse_ac": [
+    6,
+    46
+   ],
+   "zeroday-53-steep_load_ramp": [
+    0,
+    0
+   ],
+   "zeroday-53-timing_mimicry": [
+    28,
+    56
+   ],
+   "zeroday-53-wan_congestion": [
+    0,
+    0
+   ],
+   "zeroday-54-gen_outage": [
+    0,
+    0
+   ],
+   "zeroday-54-line_overload": [
+    26,
+    9
+   ],
+   "zeroday-54-load_redistribution": [
+    35,
+    33
+   ],
+   "zeroday-54-n1_line_trip": [
+    0,
+    6
+   ],
+   "zeroday-54-nominal": [
+    0,
+    1
+   ],
+   "zeroday-54-partial_knowledge": [
+    42,
+    16
+   ],
+   "zeroday-54-slow_ramp": [
+    15,
+    27
+   ],
+   "zeroday-54-sparse_ac": [
+    20,
+    15
+   ],
+   "zeroday-54-steep_load_ramp": [
+    0,
+    3
+   ],
+   "zeroday-54-timing_mimicry": [
+    25,
+    34
+   ],
+   "zeroday-54-wan_congestion": [
+    0,
+    0
+   ]
+  }
+ },
+ "model": "ChebNet",
+ "case": "ieee39",
+ "seed": 44,
+ "hidden": 64
+}

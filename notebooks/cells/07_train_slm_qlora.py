@@ -367,18 +367,16 @@ def train_and_eval_slm_variant(
                 torch.cuda.synchronize()
                 ttft_list.append((time.perf_counter() - tf0) * 1000.0)
 
-            pw_before = sample_gpu_power_w()
             torch.cuda.synchronize()
             tg0 = time.perf_counter()
-            with torch.amp.autocast("cuda", dtype=AMP_DTYPE):
+            with PowerSampler() as power, torch.amp.autocast("cuda", dtype=AMP_DTYPE):
                 gen_ids = model.generate(
                     inputs_embeds=inp_emb, attention_mask=attn_mask,
                     max_new_tokens=cfg["slm_max_new_tokens"], do_sample=False, use_cache=True,
                     pad_token_id=tok.pad_token_id, eos_token_id=eos_ids,
                 )
-            torch.cuda.synchronize()
+                torch.cuda.synchronize()
             elapsed_ms = (time.perf_counter() - tg0) * 1000.0
-            pw_after = sample_gpu_power_w()
 
             # transformers >=4.44 returns only newly generated tokens for inputs_embeds
             n_gen = int(gen_ids.size(1))
@@ -386,8 +384,8 @@ def train_and_eval_slm_variant(
             generations.append(txt)
             full_ms_list.append(elapsed_ms)
             tok_s_list.append(n_gen / max(elapsed_ms / 1000.0, 1e-4))
-            if pw_before is not None and pw_after is not None:
-                power_list.append(0.5 * (pw_before + pw_after))
+            if power.samples:
+                power_list.append(power.mean_w)
 
     peak_vram = torch.cuda.max_memory_allocated() / (1024 ** 3)
     print(f"  [Done] Eval={len(eval_s)} | Mean RCA={np.mean(full_ms_list):.0f} ms | "

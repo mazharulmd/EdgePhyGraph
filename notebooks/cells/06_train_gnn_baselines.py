@@ -399,9 +399,9 @@ for cname in CONFIG["cases"]:
             vals = [r[k] for r in seed_metrics]
             zvals = [r[k] for r in seed_zd]
             row[f"{k}_mean"] = float(np.mean(vals))
-            row[f"{k}_std"] = float(np.std(vals))
+            row[f"{k}_std"] = float(np.std(vals, ddof=min(1, len(vals) - 1)))
             zrow[f"{k}_mean"] = float(np.mean(zvals))
-            zrow[f"{k}_std"] = float(np.std(zvals))
+            zrow[f"{k}_std"] = float(np.std(zvals, ddof=min(1, len(zvals) - 1)))
         rows_summary.append(row)
         zd_summary.append(zrow)
         print(f"  {m_name:24s} | Det-F1: {row['Det_F1_mean']:5.2f}±{row['Det_F1_std']:.2f} | "

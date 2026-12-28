@@ -68,3 +68,8 @@ desktop.ini
 *.swo
 .vscode/
 .idea/
+
+# Generated datasets and weights of local runs (rebuild with scripts/make_dataset.py, scripts/train_eval.py)
+data/
+experiments/**/*.pt
+*.pkl

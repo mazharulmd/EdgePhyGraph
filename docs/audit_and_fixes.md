@@ -1,5 +1,7 @@
 # Technical Audit of Prior Draft & Mandatory Q1 Fixes
 
+> A later audit found further problems in the published run, including a remaining label leak in the packet length. See [`benchmark_v2_and_ami.md`](benchmark_v2_and_ami.md).
+
 Before implementing the final `EdgePhyGraph-SLM` notebook and IEEE IoT-J manuscript, the notebook and blueprint from the prior chat transcript were audited for runtime bugs, data leakage, evaluation validity, and claim-to-code consistency. **Nine critical issues** were found and resolved in this repository.
 
 | # | Severity | Issue in Prior Draft | Impact on Paper / Reviewers | Resolution Implemented Here |
