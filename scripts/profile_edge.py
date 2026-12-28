@@ -15,6 +15,7 @@ import glob
 import json
 import os
 import platform
+import sys
 import threading
 import time
 
@@ -154,11 +155,29 @@ def hardware():
             "torch": torch.__version__, "python": platform.python_version()}
 
 
+DEFAULT_MODELS = ["WLS-LNR", "ARMA-GNN", "PH-STGNN", "AMI w/o inversion", "AMI"]
+
+
+def record_path(weights, case, seed, name, ext):
+    """Same file names as train_eval.py."""
+    return os.path.join(weights, f"{case}_s{seed}_{name.replace(' ', '_').replace('/', '')}{ext}")
+
+
+def select_models(requested, weights, case, seed):
+    """Models to profile and models left out. A model asked for by name is never left out silently."""
+    has = lambda m: m == "WLS-LNR" or not weights or os.path.exists(record_path(weights, case, seed, m, ".pt"))
+    missing = [m for m in requested or DEFAULT_MODELS if not has(m)]
+    if missing and requested:
+        raise FileNotFoundError(f"no weights in {weights} for {case} seed {seed}: {', '.join(missing)}. "
+                                "Train them with train_eval.py --save-weights")
+    return [m for m in requested or DEFAULT_MODELS if m not in missing], missing
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True)
     ap.add_argument("--weights", help="directory written by train_eval.py --save-weights; without it only cost is reported")
-    ap.add_argument("--models", nargs="+", default=["WLS-LNR", "ARMA-GNN", "PH-STGNN", "AMI w/o inversion", "AMI"])
+    ap.add_argument("--models", nargs="+", help="default: " + ", ".join(DEFAULT_MODELS) + " (those with saved weights)")
     ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--runs", type=int, default=300)
@@ -181,7 +200,13 @@ def main():
 
     src, pfn = power_source()
     rows = []
-    for name in a.models:
+    try:
+        models, missing = select_models(a.models, a.weights, ws.case, ws.seed)
+    except FileNotFoundError as e:
+        ap.error(str(e))
+    if missing:
+        print(f"skipped, no weights in {a.weights}: {', '.join(missing)}", file=sys.stderr)
+    for name in models:
         row = {"model": name}
         if name == "WLS-LNR":
             w = ws.splits["test"]
@@ -191,9 +216,8 @@ def main():
             row.update(params=0, flops=None, size_mb=0.0, **latency(fn, lambda: None, a.runs, a.warmup, pfn))
         else:
             model = ws.build(name, hidden=a.hidden).to(dev).eval()
-            slug = f"{ws.case}_s{ws.seed}_{name.replace(' ', '_').replace('/', '')}"
-            pt = os.path.join(a.weights, slug + ".pt") if a.weights else None
-            if pt:
+            if a.weights:
+                pt = record_path(a.weights, ws.case, ws.seed, name, ".pt")
                 model.load_state_dict(torch.load(pt, map_location=dev, weights_only=True))
             n = sum(p.numel() for p in model.parameters())
             row.update(params=n, size_mb=n * 4 / 2 ** 20)
@@ -210,7 +234,7 @@ def main():
                         for b in singles[:20]:
                             ws.epg.call_detector(model, b)
                 row["peak_mem_mb"], row["mem_kind"] = peak_working_memory(some_windows), "resident memory added by inference"
-        rec = os.path.join(a.weights, f"{ws.case}_s{ws.seed}_{name.replace(' ', '_').replace('/', '')}.json") if a.weights else ""
+        rec = record_path(a.weights, ws.case, ws.seed, name, ".json") if a.weights else ""
         if os.path.exists(rec):
             with open(rec) as f:
                 m = json.load(f)

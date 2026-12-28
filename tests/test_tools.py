@@ -4,6 +4,7 @@ import shutil
 import sys
 
 import numpy as np
+import pytest
 
 import build_notebook
 import summarize
@@ -55,3 +56,13 @@ def test_peak_memory_sees_a_known_allocation():
     if got is not None:
         assert 35 < got < 60
         assert profile_edge.peak_working_memory(lambda: None) < 5   # control
+
+
+def test_profiler_skips_only_untrained_defaults(tmp_path):
+    import profile_edge as pe
+    (tmp_path / "ieee39_s1_AMI_wo_inversion.pt").write_bytes(b"")
+    run, missing = pe.select_models(None, str(tmp_path), "ieee39", 1)
+    assert run == ["WLS-LNR", "AMI w/o inversion"] and missing == ["ARMA-GNN", "PH-STGNN", "AMI"]
+    assert pe.select_models(None, None, "ieee39", 1) == (pe.DEFAULT_MODELS, [])     # no weights: cost only
+    with pytest.raises(FileNotFoundError, match="AMI"):                             # control: asked for by name
+        pe.select_models(["AMI"], str(tmp_path), "ieee39", 1)
