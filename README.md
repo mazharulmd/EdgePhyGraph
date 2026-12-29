@@ -241,7 +241,7 @@ Per seed and grid: 605 episodes (330 train, 55 validation, 110 test, 110 unseen)
 notebooks/cells*/    sources of the two notebooks (edit here, then run scripts/build_notebook.py)
 scripts/             command-line tools listed above
 tests/               physics, leakage, model, audit and tooling tests, each with a failing control
-experiments/         new results (v2 benchmark, audit of v1, RCA rerun with its plan and inputs)
+experiments/         new results (v2 benchmark with trained weights in Git LFS, audit of v1, RCA rerun with its plan and inputs)
 results/             published v1 outputs, never modified
 checkpoints/         published v1 weights (Git LFS)
 docs/                benchmark v2 and AMI, methodology, earlier audit

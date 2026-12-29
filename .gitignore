@@ -70,7 +70,6 @@ desktop.ini
 .vscode/
 .idea/
 
-# Generated datasets and weights of local runs (rebuild with scripts/make_dataset.py, scripts/train_eval.py)
+# Generated datasets (rebuild with scripts/make_dataset.py)
 data/
-experiments/**/*.pt
 *.pkl
