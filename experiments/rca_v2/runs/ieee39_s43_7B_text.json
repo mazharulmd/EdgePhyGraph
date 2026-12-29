@@ -1,0 +1,2044 @@
+{
+ "job": {
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "condition": "text",
+  "pack_sha256": "3e56188628cdb2a54cabe0aa08a09b591806f041e1e168fbeafa427279e4b542",
+  "quantized": true,
+  "hyperparameters": {
+   "epochs": 2,
+   "batch_size": 2,
+   "grad_accum": 4,
+   "lr": 0.0002,
+   "proj_lr": 0.0005,
+   "lora_r": 16,
+   "lora_alpha": 32,
+   "lora_dropout": 0.05,
+   "entity_token_weight": 2.0,
+   "align_epochs": 15,
+   "align_lr": 0.002,
+   "max_grad_norm": 1.0,
+   "max_new_tokens": 288
+  },
+  "max_train": 0,
+  "max_eval": 0,
+  "protocol": 1
+ },
+ "versions": {
+  "python": "3.13.18",
+  "gpu": "NVIDIA L4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.27.1",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.51.0",
+  "accelerate": "1.16.0",
+  "repo_commit": "b40ad3e9a4c4f113f23f3e3fa69f348abf06717b"
+ },
+ "gen_batch": 16,
+ "load_s": 13.59941724700002,
+ "training": {
+  "loss": [
+   4.804443836212158,
+   2.8439486026763916,
+   2.3091018199920654,
+   2.356436014175415,
+   2.396000623703003,
+   2.3548545837402344,
+   3.8699538707733154,
+   2.256354570388794,
+   2.188607931137085,
+   1.7460910081863403,
+   2.146399736404419,
+   2.1099605560302734,
+   3.169016122817993,
+   1.845522165298462,
+   1.7562377452850342,
+   1.891021728515625,
+   1.5844316482543945,
+   2.1484100818634033,
+   1.7572896480560303,
+   1.7606627941131592,
+   3.7384445667266846,
+   2.9378888607025146,
+   1.8277260065078735,
+   2.2113969326019287,
+   1.5398014783859253,
+   2.5851383209228516,
+   2.4415481090545654,
+   2.643946886062622,
+   2.1551902294158936,
+   2.457822322845459,
+   1.915010929107666,
+   1.6857922077178955,
+   1.3929294347763062,
+   1.971688151359558,
+   3.1080472469329834,
+   2.3227882385253906,
+   2.874706506729126,
+   1.3645097017288208,
+   3.260946273803711,
+   3.303544521331787,
+   3.2196102142333984,
+   1.5206059217453003,
+   1.7566128969192505,
+   1.6639885902404785,
+   3.1171607971191406,
+   1.5002026557922363,
+   2.9681789875030518,
+   1.7717102766036987,
+   1.4166455268859863,
+   1.2732356786727905,
+   2.744647264480591,
+   1.4680404663085938,
+   1.6306577920913696,
+   2.5806257724761963,
+   2.777888536453247,
+   2.243807315826416,
+   1.6460198163986206,
+   1.4783611297607422,
+   1.8027018308639526,
+   1.394521951675415,
+   2.298917055130005,
+   1.4883034229278564,
+   2.763983964920044,
+   2.2542526721954346,
+   1.4327914714813232,
+   1.0111314058303833,
+   0.9246630668640137,
+   1.0730012655258179,
+   1.067907691001892,
+   1.3996249437332153,
+   1.2077170610427856,
+   1.313015103340149,
+   0.8602334260940552,
+   1.6891303062438965,
+   0.9357833862304688,
+   1.3264554738998413,
+   1.6674704551696777,
+   0.9827358722686768,
+   0.8844096064567566,
+   1.8089039325714111,
+   0.6381877660751343,
+   1.0581096410751343,
+   0.8046441078186035,
+   1.6754339933395386,
+   0.7428969144821167,
+   1.3389924764633179,
+   0.8039308190345764,
+   0.5886830687522888,
+   1.0503368377685547,
+   0.9178962111473083,
+   0.6056403517723083,
+   0.6151284575462341,
+   0.6439062356948853,
+   0.5231500267982483,
+   0.5797708034515381,
+   0.6710659265518188,
+   0.6165260076522827,
+   0.6019294857978821,
+   0.9536673426628113,
+   0.49435684084892273,
+   0.37678661942481995,
+   0.6281054019927979,
+   0.5386131405830383,
+   0.44538402557373047,
+   0.630997359752655,
+   0.448848158121109,
+   0.7020443677902222,
+   0.5236188173294067,
+   0.4692862629890442,
+   0.560154378414154,
+   0.6474747657775879,
+   0.36747100949287415,
+   0.2694278955459595,
+   0.4318426549434662,
+   0.539147675037384,
+   0.4107533097267151,
+   0.38238048553466797,
+   0.31152039766311646,
+   0.42092272639274597,
+   0.6764906644821167,
+   0.37507227063179016,
+   0.2512107789516449,
+   0.40208640694618225,
+   0.4196431338787079,
+   0.30216744542121887,
+   0.3200874924659729,
+   0.31493911147117615,
+   0.2714681625366211,
+   0.25877895951271057,
+   0.5137485861778259,
+   0.445320725440979,
+   0.21246248483657837,
+   0.2611754834651947,
+   0.24158528447151184,
+   0.30463486909866333,
+   0.26392310857772827,
+   0.3039363622665405,
+   0.2262769490480423,
+   0.22355619072914124,
+   0.2759043872356415,
+   0.17055802047252655,
+   0.38549378514289856,
+   0.2063809484243393,
+   0.19953694939613342,
+   0.23214225471019745,
+   0.17445574700832367,
+   0.16202276945114136,
+   0.23366808891296387,
+   0.2022806853055954,
+   0.3080379068851471,
+   0.2990134656429291,
+   0.20535238087177277,
+   0.1703924983739853,
+   0.10492247343063354,
+   0.10910790413618088,
+   0.2833884060382843,
+   0.133962482213974,
+   0.22100508213043213,
+   0.23167960345745087,
+   0.1945386379957199,
+   0.1630653589963913,
+   0.15361830592155457,
+   0.14021627604961395,
+   0.24026301503181458,
+   0.1524232178926468,
+   0.15616686642169952,
+   0.21644815802574158,
+   0.23375947773456573,
+   0.1441432237625122,
+   0.15983255207538605,
+   0.15323320031166077,
+   0.27475666999816895,
+   0.2423921674489975,
+   0.219121053814888,
+   0.19746117293834686,
+   0.300405889749527,
+   0.16629023849964142,
+   0.26841282844543457,
+   0.11143340915441513,
+   0.27995121479034424,
+   0.15956467390060425,
+   0.17416954040527344,
+   0.06953993439674377,
+   0.16268084943294525,
+   0.16764484345912933,
+   0.16650596261024475,
+   0.17072099447250366,
+   0.1537846475839615,
+   0.22422584891319275,
+   0.16361841559410095,
+   0.17615143954753876,
+   0.09723900258541107,
+   0.08281858265399933,
+   0.1362552046775818,
+   0.3016124665737152,
+   0.18241041898727417,
+   0.1766405701637268,
+   0.20952177047729492,
+   0.15959049761295319,
+   0.20925697684288025,
+   0.29148343205451965,
+   0.11892381310462952,
+   0.11633485555648804,
+   0.1792285144329071,
+   0.16248296201229095,
+   0.12703940272331238,
+   0.221184641122818,
+   0.19257639348506927,
+   0.18881340324878693,
+   0.060496736317873,
+   0.2340189665555954,
+   0.13764308393001556,
+   0.13492383062839508,
+   0.1405993551015854,
+   0.13393275439739227,
+   0.1775137186050415,
+   0.2298433482646942,
+   0.17385950684547424,
+   0.14831838011741638,
+   0.18560965359210968,
+   0.03775079920887947,
+   0.17693021893501282,
+   0.10931703448295593,
+   0.185215562582016,
+   0.1490727961063385,
+   0.17268656194210052,
+   0.141114741563797,
+   0.20039157569408417,
+   0.18468311429023743,
+   0.13198663294315338,
+   0.12672951817512512,
+   0.13892969489097595,
+   0.037301205098629,
+   0.11627507209777832,
+   0.21832571923732758,
+   0.10285993665456772,
+   0.12842926383018494,
+   0.11699844896793365,
+   0.032745178788900375,
+   0.09795768558979034,
+   0.08080389350652695,
+   0.16184289753437042,
+   0.18327385187149048,
+   0.1445198804140091,
+   0.14609719812870026,
+   0.20524105429649353,
+   0.14373579621315002,
+   0.08455133438110352,
+   0.04554005712270737,
+   0.2210671454668045,
+   0.07476913183927536,
+   0.07818149030208588,
+   0.14992603659629822,
+   0.10537318885326385,
+   0.08042895793914795,
+   0.11768139153718948,
+   0.15402737259864807,
+   0.07930482178926468,
+   0.06543261557817459,
+   0.06789553910493851,
+   0.07514603435993195,
+   0.041430067270994186,
+   0.08099383860826492,
+   0.06515596807003021,
+   0.1540590226650238,
+   0.10701346397399902,
+   0.12490716576576233,
+   0.0448906272649765,
+   0.17361804842948914,
+   0.17418652772903442,
+   0.07642018049955368,
+   0.02608346939086914,
+   0.09778784215450287,
+   0.05986539274454117,
+   0.14559829235076904,
+   0.22770629823207855,
+   0.09478335827589035,
+   0.11295546591281891,
+   0.111392542719841,
+   0.13373662531375885,
+   0.03868334740400314,
+   0.02717769332230091,
+   0.07597275823354721,
+   0.12192106246948242,
+   0.1355234533548355,
+   0.08005114644765854,
+   0.08376087248325348,
+   0.08676653355360031,
+   0.04938748851418495,
+   0.11114152520895004,
+   0.06408799439668655,
+   0.11500873416662216,
+   0.09132014214992523,
+   0.124947689473629,
+   0.08602526783943176,
+   0.1664849817752838,
+   0.0881662517786026,
+   0.20610745251178741,
+   0.12601296603679657,
+   0.10192742943763733,
+   0.1809851974248886,
+   0.09439598768949509,
+   0.14355453848838806,
+   0.059097688645124435,
+   0.13066650927066803,
+   0.01598176546394825,
+   0.08026710152626038,
+   0.09815675020217896,
+   0.09842418134212494,
+   0.14040416479110718,
+   0.08407717943191528,
+   0.013779745437204838,
+   0.14880627393722534,
+   0.122400663793087,
+   0.10151571035385132,
+   0.15063315629959106,
+   0.08037520200014114,
+   0.10671268403530121,
+   0.07923440635204315,
+   0.10205931216478348,
+   0.06911160051822662,
+   0.035230573266744614,
+   0.09622237086296082,
+   0.046238332986831665,
+   0.08261281996965408,
+   0.0834042951464653,
+   0.04753647744655609,
+   0.09663664549589157,
+   0.02213415689766407,
+   0.09974343329668045,
+   0.08317971229553223,
+   0.07296735793352127,
+   0.10234389454126358,
+   0.21444295346736908,
+   0.07948214560747147,
+   0.07294100522994995,
+   0.06780581176280975,
+   0.1062462106347084,
+   0.03324449807405472,
+   0.034197673201560974,
+   0.03459697589278221,
+   0.035702239722013474,
+   0.05194343999028206,
+   0.08482305705547333,
+   0.13215842843055725,
+   0.07856333255767822,
+   0.0756908506155014,
+   0.1681589037179947,
+   0.03644247725605965,
+   0.14664851129055023,
+   0.0791155993938446,
+   0.023732207715511322,
+   0.10120582580566406,
+   0.118509940803051,
+   0.1390891969203949,
+   0.09562691301107407,
+   0.098839670419693,
+   0.07464474439620972,
+   0.06584322452545166,
+   0.19081741571426392,
+   0.024383557960391045,
+   0.11857697367668152,
+   0.10990123450756073,
+   0.029352858662605286,
+   0.08268673717975616,
+   0.0786961168050766,
+   0.10004975646734238,
+   0.04036570340394974,
+   0.10436081141233444,
+   0.0842200219631195,
+   0.08462586253881454,
+   0.11027880012989044,
+   0.0778554156422615,
+   0.11755194514989853,
+   0.06227998435497284,
+   0.0729692280292511,
+   0.041317135095596313,
+   0.05635836720466614,
+   0.0716434121131897,
+   0.08360817283391953,
+   0.09029144793748856,
+   0.046164948493242264,
+   0.08966869860887527,
+   0.07147728651762009,
+   0.0648932084441185,
+   0.05455629900097847,
+   0.029165295884013176,
+   0.05213739722967148,
+   0.0289335735142231,
+   0.02673995867371559,
+   0.21124956011772156,
+   0.03700350970029831,
+   0.09819938987493515,
+   0.10664205998182297,
+   0.1795317530632019,
+   0.07260101288557053,
+   0.06944627314805984,
+   0.08277799934148788,
+   0.09190265834331512,
+   0.025534600019454956,
+   0.0633687749505043,
+   0.07105769217014313,
+   0.08185116946697235,
+   0.05644916743040085,
+   0.13242682814598083,
+   0.07416902482509613,
+   0.04895279183983803,
+   0.07836329191923141,
+   0.0639152005314827,
+   0.04471137374639511,
+   0.08389511704444885,
+   0.04483954608440399,
+   0.09077433496713638,
+   0.07051289826631546,
+   0.10715323686599731,
+   0.15750861167907715,
+   0.059305280447006226,
+   0.058454446494579315,
+   0.07359006255865097,
+   0.10735438019037247,
+   0.028064239770174026,
+   0.19457116723060608,
+   0.11410359293222427,
+   0.09735572338104248,
+   0.09985437989234924,
+   0.0820373073220253,
+   0.1182866320014,
+   0.04223727807402611,
+   0.060051970183849335,
+   0.06719199568033218,
+   0.09237716346979141,
+   0.23126602172851562,
+   0.06463669240474701,
+   0.2135678082704544,
+   0.04822314903140068,
+   0.09795349836349487,
+   0.057581622153520584,
+   0.06174827367067337,
+   0.06144700571894646,
+   0.14834216237068176,
+   0.11631986498832703,
+   0.11623312532901764,
+   0.045413803309202194,
+   0.08856058865785599,
+   0.12261995673179626,
+   0.06332746148109436,
+   0.06689567118883133,
+   0.07970646768808365,
+   0.05335328355431557,
+   0.07603482156991959,
+   0.10652156919240952,
+   0.040623728185892105,
+   0.08763273060321808,
+   0.07786745578050613,
+   0.029359249398112297,
+   0.08783772587776184,
+   0.09463664889335632,
+   0.07745979726314545,
+   0.031832676380872726,
+   0.09004909545183182,
+   0.08097663521766663,
+   0.07579398155212402,
+   0.08336026966571808,
+   0.146830216050148,
+   0.21038517355918884,
+   0.05717690289020538,
+   0.07394963502883911,
+   0.0525703951716423,
+   0.07538562268018723,
+   0.10839981585741043,
+   0.04288299381732941,
+   0.08091042190790176,
+   0.07676967233419418,
+   0.06436164677143097,
+   0.12194963544607162,
+   0.1277170479297638,
+   0.14445310831069946,
+   0.050613585859537125,
+   0.0714648962020874,
+   0.09516211599111557,
+   0.051740169525146484,
+   0.08659610152244568,
+   0.08506394922733307,
+   0.12232433259487152,
+   0.06421194225549698,
+   0.06308937072753906,
+   0.06374333053827286,
+   0.03500457480549812,
+   0.07616742700338364,
+   0.066777303814888,
+   0.2459181547164917,
+   0.04235062003135681,
+   0.09382686018943787,
+   0.029553202912211418,
+   0.09911151975393295,
+   0.10328835248947144,
+   0.026789329946041107,
+   0.06811201572418213,
+   0.0932285413146019,
+   0.076972596347332,
+   0.09552709758281708,
+   0.03309755399823189,
+   0.06807238608598709,
+   0.12829013168811798,
+   0.08090846240520477,
+   0.037684645503759384,
+   0.030743969604372978,
+   0.06225023791193962,
+   0.09936104714870453,
+   0.05466614291071892,
+   0.07870335876941681,
+   0.07305361330509186,
+   0.10128544270992279,
+   0.074424609541893,
+   0.02607709914445877,
+   0.02899201773107052,
+   0.12381131201982498,
+   0.025596991181373596,
+   0.03304297849535942,
+   0.05301636829972267,
+   0.07745987921953201,
+   0.08996602147817612,
+   0.08751649409532547,
+   0.08315785974264145,
+   0.05648130178451538,
+   0.06257586181163788,
+   0.06080284342169762,
+   0.10550691932439804,
+   0.06268315017223358,
+   0.12431087344884872,
+   0.06897441297769547,
+   0.040264930576086044,
+   0.0798380970954895,
+   0.11045880615711212,
+   0.04898158460855484,
+   0.09188104420900345,
+   0.07335331290960312,
+   0.05738653242588043,
+   0.12438643723726273,
+   0.0557120107114315,
+   0.051757004112005234,
+   0.08133650571107864,
+   0.027109745889902115,
+   0.09203992784023285,
+   0.07383990287780762,
+   0.12353586405515671,
+   0.059766337275505066,
+   0.025923963636159897,
+   0.06795820593833923,
+   0.12949790060520172,
+   0.0750274509191513,
+   0.07853623479604721,
+   0.06835206598043442,
+   0.060997314751148224,
+   0.08004802465438843,
+   0.10983230918645859,
+   0.057540882378816605,
+   0.053804922848939896,
+   0.048689134418964386,
+   0.08997274190187454,
+   0.06806989014148712,
+   0.11082607507705688,
+   0.06257054209709167,
+   0.06460215896368027,
+   0.07395617663860321,
+   0.1117154210805893,
+   0.04971958324313164,
+   0.07823808491230011,
+   0.07236722856760025,
+   0.055362969636917114,
+   0.12943892180919647,
+   0.06274598091840744,
+   0.028006743639707565,
+   0.031914494931697845,
+   0.06273692846298218,
+   0.04812389612197876,
+   0.06339278817176819,
+   0.07564377784729004,
+   0.06723424792289734,
+   0.07217074185609818,
+   0.05659327656030655,
+   0.028416577726602554,
+   0.08051672577857971,
+   0.09263162314891815,
+   0.16569562256336212,
+   0.06829576939344406,
+   0.08159372210502625,
+   0.0251200832426548,
+   0.0893658921122551,
+   0.07848973572254181,
+   0.07219000905752182,
+   0.02610212191939354,
+   0.09075511991977692,
+   0.050496216863393784,
+   0.15489892661571503,
+   0.08462437987327576,
+   0.08628927171230316,
+   0.07383332401514053,
+   0.18712332844734192,
+   0.05437847226858139,
+   0.06959200650453568,
+   0.10914266854524612,
+   0.0990467369556427,
+   0.05526252090930939,
+   0.07574289292097092,
+   0.07399401813745499,
+   0.07640409469604492,
+   0.09560269862413406,
+   0.06660737097263336,
+   0.1163632720708847,
+   0.07261504232883453,
+   0.09896624088287354,
+   0.07697848975658417,
+   0.07539986819028854,
+   0.16101425886154175,
+   0.06485796719789505,
+   0.05105186998844147,
+   0.14349421858787537,
+   0.08300358057022095,
+   0.07132837176322937,
+   0.07081311196088791,
+   0.08755229413509369,
+   0.0657089501619339,
+   0.11404582113027573,
+   0.11260178685188293,
+   0.0691949650645256,
+   0.02919025719165802,
+   0.08002892881631851,
+   0.08138173073530197,
+   0.14228272438049316,
+   0.07541228830814362,
+   0.05939757078886032,
+   0.07618186622858047,
+   0.03323696181178093,
+   0.0645669624209404,
+   0.11471857130527496,
+   0.07067431509494781,
+   0.08328963071107864,
+   0.07852581143379211,
+   0.05846747010946274,
+   0.06966634094715118,
+   0.07720079272985458,
+   0.08956412971019745,
+   0.043399449437856674,
+   0.026964614167809486,
+   0.11084781587123871,
+   0.055344462394714355,
+   0.07665467262268066,
+   0.06706049293279648,
+   0.1830196976661682,
+   0.04810313135385513,
+   0.05063721910119057,
+   0.09763680398464203,
+   0.07594678550958633,
+   0.11607002466917038,
+   0.0746198371052742,
+   0.04373721778392792,
+   0.037973031401634216,
+   0.06895482540130615,
+   0.09425230324268341
+  ],
+  "train_s": 911.0613191450011,
+  "microbatches": 660,
+  "optimizer_steps": 166
+ },
+ "train_peak_vram_gb": 9.497766971588135,
+ "latency": {
+  "windows": 5,
+  "ttft_ms": 245.5735947998619,
+  "report_ms": 7288.598891399306,
+  "power_w": 54.64505341572537,
+  "energy_j": 398.08561619731665,
+  "tokens_per_report": 65.0
+ },
+ "infer_peak_vram_gb_batch1": 8.35370397567749,
+ "reports": {
+  "test": [
+   {
+    "row": 660,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 661,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 662,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 663,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 664,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 665,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 666,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 667,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 668,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 669,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 670,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 671,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 672,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 673,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 674,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 675,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 676,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 677,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 678,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 679,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 680,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 681,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 682,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 683,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 684,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 685,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 686,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 687,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 688,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 689,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 690,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 691,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 692,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 693,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 694,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 695,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 696,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 697,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 698,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 699,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 700,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 701,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 702,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 703,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 704,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 705,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 706,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 707,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 708,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 709,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 710,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 711,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 712,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 713,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 714,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 715,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 716,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 717,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 718,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 719,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 720,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 721,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 722,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 723,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 724,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 725,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 726,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 727,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 728,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 729,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 730,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 731,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 732,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 733,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 734,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 735,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 736,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 737,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 738,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 739,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 740,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 741,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 742,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 743,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 744,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 745,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 746,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 747,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 748,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 749,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 750,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 751,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 752,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 753,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 754,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 755,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 756,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 757,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 758,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 759,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 760,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 761,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 762,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 763,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 764,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 765,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 766,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 767,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 768,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 769,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   }
+  ],
+  "zeroday": [
+   {
+    "row": 770,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 771,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 772,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 773,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 774,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 775,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 776,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 777,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 778,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 779,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 780,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 781,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 782,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 783,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 784,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 785,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 786,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 787,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 788,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 789,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 790,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 791,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 792,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 793,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 794,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 795,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 796,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 797,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 798,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 799,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 800,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 801,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 802,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 803,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 804,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 805,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 806,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 807,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 808,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 809,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 810,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 811,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 812,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 813,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 814,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 815,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 816,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 817,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 818,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 819,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 820,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 821,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 822,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 823,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 824,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 825,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 826,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 827,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 828,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 829,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 830,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 831,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 832,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 833,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 834,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 835,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 836,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 837,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 838,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 839,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 840,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 841,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 842,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 843,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 844,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 845,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 846,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 847,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 848,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 849,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 850,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 851,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 852,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 853,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 854,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 855,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 856,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 857,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 858,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 859,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 860,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 861,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 862,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 863,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 864,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 865,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 866,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 867,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 868,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 869,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 870,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 871,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 872,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 873,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 874,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 875,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 876,
+    "gen": "[NORMAL: BENIGN WAN CONGESTION] Status: No FDIA | Cyber: Elevated WAN queue delay, UDP drops, and TCP retx from cross-traffic; no localized MitM | Physics: Balanced AC power flow across all 39 buses | Mitigation: Maintain nominal AC-OPF dispatch; apply WAN QoS for C37.118.",
+    "new_tokens": 77,
+    "truncated": false
+   },
+   {
+    "row": 877,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 878,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 879,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   }
+  ]
+ },
+ "generation_s": 155.08674372600035,
+ "model_commit": null
+}

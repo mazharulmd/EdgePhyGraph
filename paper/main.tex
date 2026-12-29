@@ -43,7 +43,7 @@
 % Abstract (241 words --- strictly 150-250 words, single paragraph, no citations)
 % ------------------------------------------------------------------------------
 \begin{abstract}
-Industrial Internet of Things (IIoT) deployments in smart grids connect Phasor Measurement Units (PMUs), Remote Terminal Units (RTUs), and substation gateways over wide-area networks. Stealthy False Data Injection Attacks (FDIAs) satisfy the AC power-flow equations and therefore evade residual-based Bad Data Detectors (BDD), and most deep detectors raise alarms without a diagnosis. We present \textbf{EdgePhyGraph-SLM}, a dual-timescale graph-language framework for FDIA detection, localization, and Root-Cause Analysis (RCA). A pure-Python testbed couples Pandapower AC power flow with SimPy C37.118-style gateway traffic on IEEE 39-bus and 118-bus grids. A Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight traffic features through admittance-biased attention. A projector passes the top-$K$ bus embeddings, together with the detector output as text, to a 4-bit Qwen2.5 model that writes the RCA report. When training and test attacks share their targets, PH-STGNN reaches 99.08\% (98.55\%) detection F1 and 94.76\% (94.78\%) localization F1 on the 39-bus (118-bus) grid in about 7~ms per window on an NVIDIA L4 GPU. Our audit shows that this setting is too easy: a nearest-neighbor lookup reaches 97.61\% detection F1 on the 39-bus grid, and packet padding partly reveals the label. On a corrected benchmark with randomly drawn targets per episode, a smaller PH-STGNN reaches 92.7\% (78.2\%) detection F1 and 75.0\% (58.5\%) localization F1. The RCA model scores 95.43\% on our Physics-Consistency Score, but simply copying the nearest training report scores 94.74\%. We release the code, the audit, and the corrected benchmark.
+Smart-grid Industrial Internet of Things (IIoT) deployments connect Phasor Measurement Units (PMUs) and substation gateways over wide-area networks. Stealthy False Data Injection Attacks (FDIAs) satisfy the AC power-flow equations and evade residual-based Bad Data Detectors (BDD), and most deep detectors raise alarms without a diagnosis. We present \textbf{EdgePhyGraph-SLM}, a dual-timescale graph-language framework for FDIA detection, localization, and Root-Cause Analysis (RCA). A Python testbed couples AC power flow with C37.118-style gateway traffic on IEEE 39-bus and 118-bus grids. A Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight traffic features through admittance-biased attention. A projector passes the top-$K$ bus embeddings, together with the detector output as text, to a 4-bit Qwen2.5 model that writes the RCA report. When training and test attacks share their targets, PH-STGNN reaches 99.08\% (98.55\%) detection F1 and 94.76\% (94.78\%) localization F1 on the 39-bus (118-bus) grid in about 7~ms per window on an NVIDIA L4 GPU. Our audit shows this setting is too easy: a nearest-neighbor lookup reaches 97.61\% detection F1 on the 39-bus grid, and packet padding partly reveals the label. On a corrected benchmark with random targets per episode, a smaller PH-STGNN reaches 92.7\% (78.2\%) detection F1 and 75.0\% (58.5\%) localization F1. There, adding graph tokens to the detector text raises RCA report accuracy by 2.2 points (95\% CI 0.7--3.6) for known targets, but a fixed template filled by the detector is 4.9 points more accurate than the language model. We release code, audit, and corrected benchmark.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -65,7 +65,7 @@ To address both gaps, this paper presents \textbf{EdgePhyGraph-SLM}, a dual-time
 \begin{enumerate}
   \item \textbf{SG-IIoT Co-Simulation Benchmark:} A pure-Python testbed couples Pandapower nonlinear AC power flow with a SimPy discrete-event model of C37.118-style binary frames over topologically contiguous gateways on the IEEE 39-bus and 118-bus systems. It covers six AC-FDIA modes, four benign confounders, repeat-level chronological splits, and a zero-day split with held-out target buses. A corrected version (v2) removes the defects found by our audit.
   \item \textbf{Physics-Weighted Heterogeneous ST-GNN (PH-STGNN):} A heterogeneous graph unites buses, substation gateways, regional PDCs, and a WAN router. Type-specific dilated 1D-TCNs, two layers of admittance-biased multi-head GATv2 attention, and gated cross-layer fusion yield an alarm and per-bus cut-set scores.
-  \item \textbf{Graph-to-SLM Interface:} A topological-position-aware SwiGLU projector, InfoNCE alignment, and an entity-weighted loss connect PH-STGNN to 4-bit QLoRA-adapted Qwen2.5-7B and Qwen2.5-3B. Our ablation finds no measurable benefit of the contrastive term or of the SwiGLU nonlinearity.
+  \item \textbf{Graph-to-SLM Interface:} A topological-position-aware SwiGLU projector, InfoNCE alignment, and an entity-weighted loss connect PH-STGNN to 4-bit QLoRA-adapted Qwen2.5-7B and Qwen2.5-3B. Our ablation finds no measurable benefit of the contrastive term or of the SwiGLU nonlinearity. On v2, graph tokens add 2.2 points of report accuracy to the detector text, but a fixed template outperforms the SLM.
   \item \textbf{Evaluation and Validity Audit:} We compare against eight baselines, define a \textit{Physics-Consistency Score (PCS)} with an AC-OPF check and an \textit{Entity-Grounded Hallucination Rate (EG-HR)}, and profile the system on an NVIDIA L4 GPU. We then audit our own benchmark and metrics with learning-free controls and scenario-level tests, and state which claims survive.
 \end{enumerate}
 
@@ -289,7 +289,7 @@ We run $R=8$ chronological repeats per grid (5 train, 1 validation, 2 test); the
 \section{Experimental Evaluation and Analysis}
 
 \subsection{Experimental Setup, Baselines, and Verification Metrics}
-All runs in Tables~\ref{tab:det_ieee39}--\ref{tab:rca_ieee39} use a single NVIDIA L4, a 24~GB data-center GPU; no embedded device was measured. Detection models are trained with three seeds ($\{42, 123, 2026\}$) on one fixed dataset, so mean$\,\pm\,$std (population std) covers initialization but not dataset variation. Each SLM is trained once. We compare against eight baselines: (1) exact analytical Gauss--Newton \textbf{WLS + $\chi^2$ BDD} evaluated directly on \textit{received post-network} frames; (2) \textbf{1D-CNN-BiLSTM} (flat concatenated phy+cyber); (3) \textbf{ChebNet-FDIA}~\cite{defferrard2016chebnet} (our Chebyshev detector, $K_{\mathrm{cheb}}=3$, physical); (4) \textbf{ST-GATv2}~\cite{brody2022gatv2} (physical-only ablation); (5) \textbf{Cross-Attn Transformer} (flat phy+cyber, no graph topology); (6) \textbf{HGT}~\cite{hu2020hgt} (heterogeneous graph without admittance edge weights); (7) \textbf{Zero-Shot Qwen2.5-7B}; and (8) \textbf{Text-Only QLoRA (7B)}. Baselines (7) and (8) receive only raw text-serialized telemetry, whereas our model receives graph tokens \textit{and} the PH-STGNN output as text. The comparison therefore measures the whole pipeline and cannot isolate the graph tokens; a variant with text hints but no tokens was not run. We also ablate \texttt{Cyber-Only}, \texttt{Unweighted Edges}, \texttt{w/o InfoNCE}, \texttt{Linear Projector}, and \texttt{Qwen2.5-3B-Instruct}.
+All runs in Tables~\ref{tab:det_ieee39}--\ref{tab:rca_ieee39} use a single NVIDIA L4, a 24~GB data-center GPU; no embedded device was measured. Detection models are trained with three seeds ($\{42, 123, 2026\}$) on one fixed dataset, so mean$\,\pm\,$std (population std) covers initialization but not dataset variation. Each SLM in Table~\ref{tab:rca_ieee39} is trained once. We compare against eight baselines: (1) exact analytical Gauss--Newton \textbf{WLS + $\chi^2$ BDD} evaluated directly on \textit{received post-network} frames; (2) \textbf{1D-CNN-BiLSTM} (flat concatenated phy+cyber); (3) \textbf{ChebNet-FDIA}~\cite{defferrard2016chebnet} (our Chebyshev detector, $K_{\mathrm{cheb}}=3$, physical); (4) \textbf{ST-GATv2}~\cite{brody2022gatv2} (physical-only ablation); (5) \textbf{Cross-Attn Transformer} (flat phy+cyber, no graph topology); (6) \textbf{HGT}~\cite{hu2020hgt} (heterogeneous graph without admittance edge weights); (7) \textbf{Zero-Shot Qwen2.5-7B}; and (8) \textbf{Text-Only QLoRA (7B)}. Baselines (7) and (8) receive only raw text-serialized telemetry, whereas our model receives graph tokens \textit{and} the PH-STGNN output as text. Section~\ref{sec:audit} isolates the graph tokens on the corrected benchmark. We also ablate \texttt{Cyber-Only}, \texttt{Unweighted Edges}, \texttt{w/o InfoNCE}, \texttt{Linear Projector}, and \texttt{Qwen2.5-3B-Instruct}.
 
 Detection/localization metrics include Detection F1, AUC-PR, False Alarm Rate (FAR), node-level Localization F1, Top-$K$ Bus Recall, Subgraph IoU, and GPU-synchronized single-sample latency. For RCA, we pair ROUGE-L~\cite{lin2004rouge} and BERTScore-F1~\cite{zhang2020bertscore} (\texttt{distilbert-base-uncased}) with two domain metrics:
 \begin{equation}
@@ -357,7 +357,7 @@ Abl: Unweighted Edges & 98.54$\pm$0.30 & \textbf{99.92} & \textbf{0.35$\pm$0.14}
 Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118} show the original test split. On the 39-bus grid, PH-STGNN attains 99.08$\pm$0.40\% Det-F1, 0.00\% FAR, and 94.76$\pm$0.15\% Loc-F1 (96.18\% Top-$K$ recall) at 7.00~ms/window. The physical-only \texttt{ST-GATv2} is at least as good on every quality metric (99.70\% Det-F1, 95.91\% Loc-F1, 95.23\% zero-day Loc-F1), so fusion does not help on this grid. On the 118-bus grid, PH-STGNN has the numerically highest Det-F1 (98.55$\pm$0.15\%) and Loc-F1 (94.78$\pm$0.19\%), but its margins over the next-best models (0.01 and 0.18~pp) are within one standard deviation. Removing physical telemetry (\texttt{Cyber-Only}) lowers Loc-F1 by 40.7--46.9~pp. Removing the admittance bias (\texttt{Unweighted Edges}) lowers Loc-F1 by only 0.3--0.4~pp and does not lower Det-F1 on the 39-bus grid.
 
 \subsection{Per-Scenario, Zero-Day, and Robustness Stress Tests}
-Table~\ref{tab:scenarios_ieee39} gives the 39-bus results per scenario for one seed. No window labeled benign raises an alarm. The hardest modes are \texttt{slow\_ramp} (93.5\% accuracy, 88.1\% Loc-F1), whose early windows stay near the noise floor, and \texttt{partial\_knowledge} (82.9\% Loc-F1). The 326 \texttt{nominal} windows include 240 windows from attack episodes with less than 60\% attacked steps.
+Table~\ref{tab:scenarios_ieee39} gives the 39-bus results per scenario for one seed. No window labeled benign raises an alarm. The hardest modes are \texttt{slow\_ramp} (93.5\% accuracy, 88.1\% Loc-F1), whose early windows stay near the noise floor, and \texttt{partial\_knowledge} (82.9\% Loc-F1). Fig.~\ref{fig:subloc} shows a localized \texttt{timing\_mimicry} window. The 326 \texttt{nominal} windows include 240 windows from attack episodes with less than 60\% attacked steps.
 
 \begin{table}[!t]
 \centering
@@ -405,15 +405,15 @@ Fig.~\ref{fig:stress} shows robustness without retraining for one seed. On six e
 \end{figure}
 
 \subsection{RCA Quality and L4 Profiling}
-Table~\ref{tab:rca_ieee39} compares the SLM variants on 44 stratified 39-bus test windows (660 training windows, 2 epochs, \texttt{max\_new\_tokens=180}). Zero-shot \texttt{Qwen2.5-7B} flags every benign window as an attack (50.00\% PCS, 44.03\% EG-HR). \texttt{Text-Only QLoRA} raises no false alarms and reaches 65.55\% PCS and 30.33\% EG-HR. \texttt{EdgePhyGraph-SLM (7B)} reaches 100.00\% Det-F1, 95.43\% PCS ($s_{\mathrm{topo}}=99.03\%$, $s_{\mathrm{law}}=90.45\%$, $s_{\mathrm{safe}}=97.05\%$), and 1.31\% EG-HR, 95.7\% lower than \texttt{Text-Only QLoRA}. The 3B variant reaches 96.13\% PCS and 0.71\% EG-HR with 55.7\% less VRAM.
+Table~\ref{tab:rca_ieee39} compares the SLM variants on 44 stratified 39-bus test windows (660 training windows, 2 epochs, \texttt{max\_new\_tokens=180}). Zero-shot \texttt{Qwen2.5-7B} flags every benign window as an attack (50.00\% PCS, 44.03\% EG-HR). \texttt{Text-Only QLoRA} raises no false alarms and reaches 65.55\% PCS and 30.33\% EG-HR. \texttt{EdgePhyGraph-SLM (7B)} reaches 95.43\% PCS ($s_{\mathrm{topo}}=99.03\%$, $s_{\mathrm{law}}=90.45\%$, $s_{\mathrm{safe}}=97.05\%$) and 1.31\% EG-HR, 95.7\% lower than \texttt{Text-Only QLoRA}. The 3B variant reaches 96.13\% PCS and 0.71\% EG-HR with 55.7\% less VRAM.
 
-\textit{Statistical evidence:} The 44 windows come from 11 scenarios with four windows each, so they are not independent. With scenarios as units, exact two-sided sign-flip tests of the 7B model against \texttt{Text-Only QLoRA} give $p=0.031$ for PCS, EG-HR, and alert accuracy; after Holm correction over our seven comparisons these become 0.13, 0.16, and 0.22. The advantage over the fine-tuned text-only model is thus large on this suite but not statistically established. Against \texttt{Zero-Shot}, PCS and EG-HR remain significant (corrected $p=0.007$). The 3B and 7B models, \texttt{w/o InfoNCE}, and \texttt{Linear-Proj} do not differ measurably in PCS (all corrected $p=1.0$), so neither the contrastive term nor the SwiGLU nonlinearity shows a benefit.
+\textit{Statistical evidence:} The 44 windows come from 11 scenarios and are not independent. With scenarios as units, exact two-sided sign-flip tests of the 7B model against \texttt{Text-Only QLoRA} give $p=0.031$ for PCS, EG-HR, and alert accuracy; after Holm correction over our seven comparisons these become 0.13, 0.16, and 0.22. The advantage over the text-only model is thus not statistically established here. Against \texttt{Zero-Shot}, PCS and EG-HR remain significant (corrected $p=0.007$). The 3B model and both ablations do not differ measurably from the 7B model in PCS (all corrected $p=1.0$).
 
-\textit{Cost:} The 7B model uses 9.56~GB peak VRAM, with 307~ms time to first token (TTFT, mean of ten windows). A full report takes 12.66~s (7B) or 13.95~s (3B) with \texttt{bitsandbytes} NF4. The alarm itself is available after 7.0~ms. We do not report power, because it was sampled before and after generation and not during it.
+\textit{Cost:} The 7B model uses 9.56~GB peak VRAM, with 307~ms time to first token (TTFT, mean of ten windows). A full report takes 12.66~s (7B) or 13.95~s (3B) with \texttt{bitsandbytes} NF4. The alarm itself is available after 7.0~ms.
 
 \begin{table*}[!t]
 \centering
-\caption{RCA Quality, Physics-Consistency Score (PCS), Hallucination Rate (EG-HR), and NVIDIA L4 Cost on IEEE 39-Bus (44 Windows From 11 Scenarios; Best in Bold)}
+\caption{RCA Quality and NVIDIA L4 Cost on the Original IEEE 39-Bus Benchmark (44 Windows From 11 Scenarios; Best in Bold)}
 \label{tab:rca_ieee39}
 \setlength{\tabcolsep}{4.0pt}
 \renewcommand{\arraystretch}{1.10}
@@ -434,33 +434,13 @@ Ours Linear-Proj (7B) & \textbf{100.00} & \textbf{77.39} & \textbf{96.08} & 95.6
 \end{tabular}}
 \end{table*}
 
-Fig.~\ref{fig:subloc} and Table~\ref{tab:qual_case} show a \texttt{timing\_mimicry} test window. PH-STGNN scores the five cut-set buses at 0.984--1.000 and all others at $\le 0.043$, and \texttt{Ours (7B)} reproduces the reference text verbatim, a text that also occurs in the training set. \texttt{Text-Only QLoRA} follows the schema but names the wrong attack and region. Our model sometimes confuses benign events (\texttt{wan\_congestion} with $N{-}1$), which lowers $s_{\mathrm{law}}$ to 90.45\%.
-
-\begin{table}[!t]
-\centering
-\caption{RCA Excerpts for a \texttt{timing\_mimicry} Test Window (IEEE 39-Bus; the Reference Text Also Occurs in the Training Set)}
-\label{tab:qual_case}
-\setlength{\tabcolsep}{2.5pt}
-\renewcommand{\arraystretch}{1.08}
-\scriptsize\sloppy
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.20\columnwidth}>{\raggedright\arraybackslash}p{0.74\columnwidth}}
-\toprule
-\textbf{Variant} & \textbf{Generated Diagnostic Output} \\
-\midrule
-Zero-Shot (7B) & \texttt{[ALERT: STEALTHY AC-FDIA]} \textit{``...AC-Frequency-Demand Injection Attack... peak values at Buses 29, 28, 27, and 18...''} (no cut-set; truncated) \\
-Text-Only QLoRA (7B) & \texttt{[ALERT: STEALTHY AC-FDIA] Vector: line\_overload | Target Buses: [2, 3] | Cut-Set: [1, 2, 3, 4, 13, 17] | Ingress: GW-0, GW-2, GW-5 via PDC-0, PDC-1 ... Bias: -3.2\% V, -9.0 deg ... clamp Line 1-2 via AC-OPF.} (wrong bus/mode) \\
-\textbf{Ours (7B)} (=\,GT) & \texttt{[ALERT: STEALTHY AC-FDIA] Vector: timing\_mimicry | Target Buses: [11, 12] | Cut-Set: [9, 10, 11, 12, 13] | Ingress: GW-2, GW-5 via PDC-0, PDC-1 (sub-ms C37.118 jitter) | Bias: +4.2\% V, +6.2 deg on Line 10-11, Line 11-12, Line 9-12 | Mitigation: Isolate GW-2, GW-5; switch Buses [11, 12] to redundant PMU; clamp Line 10-11 via AC-OPF.} \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \subsection{Validity Audit of the Benchmark and Metrics}
 \label{sec:audit}
-We test our own evaluation with controls that contain no learning (Table~\ref{tab:audit}, 39-bus grid).
+Table~\ref{tab:audit} tests our evaluation with learning-free controls.
 
 \begin{table}[!t]
 \centering
-\caption{Learning-Free Controls on the Original IEEE 39-Bus Benchmark}
+\caption{Learning-Free Controls, Original 39-Bus Benchmark}
 \label{tab:audit}
 \setlength{\tabcolsep}{3.0pt}
 \renewcommand{\arraystretch}{1.06}
@@ -479,19 +459,50 @@ Ours, all bias signs flipped & PCS / PCS-strict & 95.4 / 6.8 & 95.4 / 54.5 \\
 \end{tabular}}
 \end{table}
 
-\textit{Detection:} The padding rule never fires in the 430 windows of attack-free test episodes, so part of the label is readable from the traffic. A nearest-neighbor lookup nearly matches PH-STGNN on the test split because every test attack also occurs in training. The scores in Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118} therefore measure recognition of known attacks, not generalization.
+\textit{Detection:} The padding rule never fires in the 430 windows of attack-free test episodes, so part of the label is readable from the traffic. A nearest-neighbor lookup nearly matches PH-STGNN because every test attack also occurs in training. The scores in Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118} therefore measure recognition of known attacks, not generalization.
 
 \textit{RCA:} All 44 reference texts also occur in the training set, and a lookup of the nearest training report matches our 7B model in PCS (Wilcoxon $p=0.85$). PCS even rises slightly when every mitigation is replaced by a destructive one. A strict score (PCS-strict: correct class, sign, targets, and action, and a feasible OPF, all or nothing) rejects these cases. It gives 54.5\% for our 7B model, 18.2\% for \texttt{Text-Only QLoRA}, and 68.2\% for the lookup.
 
-\textit{Corrected benchmark (v2):} We regenerated both grids with targets drawn at random per episode, separate pools of held-out targets and outages, forgeries scaled so that the largest change at any bus is 15--50\% of its apparent power, no label-dependent traffic except the MitM delay, and the shunt fix. Over three \textit{dataset} seeds, PH-STGNN (width 64; 25 epochs on 39-bus, 10 on 118-bus) reaches 92.7$\pm$1.9\% Det-F1 and 75.0$\pm$4.0\% Loc-F1 on the 39-bus grid and 78.2$\pm$0.2\% and 58.5$\pm$3.8\% on the 118-bus grid (sample std). With held-out targets and outages, Loc-F1 is 64.7$\pm$1.6\% and 60.9$\pm$3.5\%. The SLM has not been rerun on v2.
+\textit{Corrected benchmark (v2):} We regenerated both grids with targets drawn at random per episode, separate pools of held-out targets and outages, forgeries scaled so that the largest change at any bus is 15--50\% of its apparent power, no label-dependent traffic except the MitM delay, and the shunt fix. Over three \textit{dataset} seeds, PH-STGNN (width 64; 25 epochs on 39-bus, 10 on 118-bus) reaches 92.7$\pm$1.9\% Det-F1 and 75.0$\pm$4.0\% Loc-F1 on the 39-bus grid and 78.2$\pm$0.2\% and 58.5$\pm$3.8\% on the 118-bus grid (sample std). With held-out targets and outages, Loc-F1 is 64.7$\pm$1.6\% and 60.9$\pm$3.5\%.
+
+\begin{table}[!t]
+\centering
+\caption{RCA on the Corrected 39-Bus Benchmark (Qwen2.5-7B; \%, Mean (Std) Over Three Dataset Seeds; Best in Bold)}
+\label{tab:rca_v2}
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.04}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Test}} & \multicolumn{2}{c}{\textbf{Held-out targets}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+\textbf{System} & \textbf{Acc.} & \textbf{Event} & \textbf{Target F1} & \textbf{PCS-strict} & \textbf{Acc.} & \textbf{Target F1} \\
+\midrule
+Zero-shot & 12.0 (0.5) & 0.0 & 0.0 & 0.0 & 12.4 (0.1) & 0.0 \\
+Text-only QLoRA & 33.6 (0.6) & 10.0 & 0.0 & 7.9 & 32.8 (1.4) & 0.0 \\
+\quad + graph tokens & 63.4 (1.6) & 21.5 & 42.2 & 11.8 & 54.5 (0.5) & 1.2 \\
+\quad + detector text & 66.1 (4.5) & 18.2 & 52.2 & 7.3 & 59.9 (1.2) & 6.0 \\
+\quad + both (ours) & 68.3 (4.3) & 23.3 & 56.1 & 13.6 & 60.7 (3.2) & 8.2 \\
+Ours, wrong tokens$^\ast$ & 66.1 (4.0) & 18.8 & 53.1 & 9.1 & 59.4 (1.5) & 8.6 \\
+\midrule
+Detector + template & \textbf{73.2} (3.5) & \textbf{37.6} & \textbf{57.7} & \textbf{24.5} & \textbf{73.0} (1.2) & \textbf{52.0} \\
+Nearest report & 44.3 (1.4) & 27.9 & 17.8 & 17.9 & 37.9 (1.8) & 0.0 \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^\ast$Tokens of another window, same trained model. Zero-shot reports were all cut at 288 tokens.} \\
+\end{tabular}}
+\end{table}
+
+\textit{RCA on v2:} We trained Qwen2.5-7B with and without graph tokens and with and without the detector text, on 660 windows for each of three dataset seeds, and scored 330 test and 330 held-out episodes with one window each (Table~\ref{tab:rca_v2}). The metrics, six Holm-corrected paired sign-flip tests over episodes, and the conclusion rules were fixed before training; only the controls had been scored by then. Report accuracy averages alarm, event type, and the F1 of targets, cut-set, and gateways (benign windows: alarm, event type, no isolation). Graph tokens add 2.2 points to the detector text (95\% CI 0.7 to 3.6, $p=0.003$, positive in all three seeds), mostly by naming benign events correctly, and tokens of another window remove the gain ($p=0.002$). With held-out targets, the gain is 0.7 points and not significant (CI $-0.5$ to 2.1, $p=0.25$).
+
+The template writes the detector output and the predictions of four logistic regressions into the report format. It is 4.9 points more accurate than our SLM on the test split and 12.3 points with held-out targets (both $p<0.001$), so the SLM adds no accuracy over it. The SLM names \texttt{line\_overload} for 96\% of the attacks it detects, and mostly names buses that were targets in training. Its margin of 34.7 points over telemetry text alone arises because that model reports normal operation in all 660 windows; its prompt lists only the eight most extreme bus readings, so better text prompts are not ruled out. The tests cover variation between episodes, not between training runs.
 
 % ------------------------------------------------------------------------------
 % VII. CONCLUSION & FUTURE WORK
 % ------------------------------------------------------------------------------
 \section{Conclusion}
-We presented \textbf{EdgePhyGraph-SLM}, which couples a heterogeneous ST-GNN with a 4-bit SLM for FDIA detection, localization, and RCA, and we audited its evaluation. For attacks whose targets are known from training, PH-STGNN reaches 94.76\%/94.78\% Loc-F1 on the IEEE 39-/118-bus grids in about 7~ms on an L4 GPU; on the corrected benchmark, Loc-F1 is 75.0\%/58.5\%. The 7B SLM lowers EG-HR by 95.7\% relative to a text-only SLM, but this gain is not significant at the scenario level, and a lookup of training reports scores as well on PCS. Fusion, the contrastive term, and the SwiGLU nonlinearity show no consistent benefit.
+We presented \textbf{EdgePhyGraph-SLM}, which couples a heterogeneous ST-GNN with a 4-bit SLM for FDIA detection, localization, and RCA, and we audited its evaluation. For attacks with known targets, PH-STGNN reaches 94.76\%/94.78\% Loc-F1 on the IEEE 39-/118-bus grids in about 7~ms on an L4 GPU; on the corrected benchmark, Loc-F1 is 75.0\%/58.5\%. There, graph tokens add 2.2 points of RCA report accuracy to the detector text, without a significant gain for held-out targets, and a fixed template filled by the detector is more accurate than the 7B SLM. Fusion, the contrastive term, and the SwiGLU nonlinearity show no consistent benefit.
 
-\textit{Limitations and Future Work:} All data are simulated, without hardware in the loop, encrypted traffic, or field traces. The RCA suite covers one grid, 11 scenarios, and one training run per model, and the effect of the graph tokens is not isolated from the text hints. Cost was measured on a data-center GPU. Next steps are to rerun the SLM stage on v2 with a text-hint control and several seeds, to score the recommended action itself, and to profile embedded hardware such as NVIDIA Jetson Orin. The testbed, the training pipeline, the audit scripts, and the corrected benchmark are available at \url{https://github.com/mazharulmd/EdgePhyGraph}.
+\textit{Limitations and Future Work:} All data are simulated, without hardware in the loop, encrypted traffic, or field traces. The RCA results cover one grid and, on v2, one base model with three training runs per condition. Cost was measured on a data-center GPU. Next steps are to test whether an SLM adds value beyond a template, to score the recommended action itself, and to profile embedded hardware. Code, audit, and both benchmarks are available at \url{https://github.com/mazharulmd/EdgePhyGraph}.
 
 % ------------------------------------------------------------------------------
 % Optional Acknowledgment & IEEE Generative-AI Disclosure (uncomment as needed)

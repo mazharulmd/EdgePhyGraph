@@ -36,6 +36,7 @@ huggingface_cache/
 *.key
 *secret*
 *token*
+!experiments/rca_v2/runs/*_tokens.json
 *.credentials
 
 # Bulky backup archives (keep Overleaf submission bundle tracked)

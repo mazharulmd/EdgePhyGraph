@@ -26,7 +26,7 @@ The manuscript contributes:
   \item An evaluation against eight baselines with a Physics-Consistency Score (PCS), an Entity-Grounded Hallucination Rate (EG-HR), and latency and memory measurements on an NVIDIA L4 GPU, followed by an audit of our own benchmark and metrics with learning-free controls.
 \end{enumerate}
 
-We point out openly that the audit limits several results. On the original benchmark, training and test attacks share their targets, and a nearest-neighbor lookup comes close to the detector. On the corrected benchmark, detection and localization scores are clearly lower. The advantage of the RCA model over a fine-tuned text-only model is large but not significant at the scenario level.
+We point out openly that the audit limits several results. On the original benchmark, training and test attacks share their targets, and a nearest-neighbor lookup comes close to the detector. On the corrected benchmark, detection and localization scores are clearly lower. There, graph tokens improve the RCA reports by 2.2 points over the detector text alone, but a fixed template filled by the detector is more accurate than the language model.
 
 The manuscript is formatted in standard IEEE double-column style within the 8-page complimentary limit (Traditional/Subscription publication track), has not been published elsewhere, is not under review at any other venue, and all co-authors have approved this submission and registered their ORCID identifiers. The code, the Google Colab notebook, the result files, the audit scripts, and the corrected benchmark are publicly available at \texttt{https://github.com/mazharulmd/EdgePhyGraph}.
 

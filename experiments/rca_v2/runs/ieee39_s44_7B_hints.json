@@ -1,0 +1,2044 @@
+{
+ "job": {
+  "model_id": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "condition": "hints",
+  "pack_sha256": "70cd4da628988cadcd5837d16dd03101d767c98ba08c58cb9e6304697b5bc701",
+  "quantized": true,
+  "hyperparameters": {
+   "epochs": 2,
+   "batch_size": 2,
+   "grad_accum": 4,
+   "lr": 0.0002,
+   "proj_lr": 0.0005,
+   "lora_r": 16,
+   "lora_alpha": 32,
+   "lora_dropout": 0.05,
+   "entity_token_weight": 2.0,
+   "align_epochs": 15,
+   "align_lr": 0.002,
+   "max_grad_norm": 1.0,
+   "max_new_tokens": 288
+  },
+  "max_train": 0,
+  "max_eval": 0,
+  "protocol": 1
+ },
+ "versions": {
+  "python": "3.13.18",
+  "gpu": "NVIDIA L4",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.27.1",
+  "peft": "0.22.0",
+  "bitsandbytes": "0.51.0",
+  "accelerate": "1.16.0",
+  "repo_commit": "b40ad3e9a4c4f113f23f3e3fa69f348abf06717b"
+ },
+ "gen_batch": 16,
+ "load_s": 13.856702549001056,
+ "training": {
+  "loss": [
+   4.060819625854492,
+   2.2922475337982178,
+   1.862369418144226,
+   4.156879901885986,
+   3.980832815170288,
+   2.51643705368042,
+   4.071310997009277,
+   2.04996395111084,
+   2.489567995071411,
+   2.843010902404785,
+   3.976353168487549,
+   2.088550329208374,
+   2.1709375381469727,
+   1.7992702722549438,
+   1.7534302473068237,
+   2.529585838317871,
+   2.292045831680298,
+   1.9402217864990234,
+   3.1410531997680664,
+   1.7356231212615967,
+   2.243846893310547,
+   2.4086873531341553,
+   4.660297870635986,
+   2.700029134750366,
+   3.928680896759033,
+   1.6538994312286377,
+   2.2163503170013428,
+   2.114945650100708,
+   1.5952359437942505,
+   1.9001638889312744,
+   1.7120780944824219,
+   2.3416707515716553,
+   1.7741546630859375,
+   1.6149823665618896,
+   1.6629053354263306,
+   3.3713560104370117,
+   2.2920937538146973,
+   1.7884738445281982,
+   2.0163888931274414,
+   2.472598075866699,
+   1.325870394706726,
+   1.845151424407959,
+   1.5829582214355469,
+   1.6138761043548584,
+   1.2463678121566772,
+   1.5182468891143799,
+   1.6408846378326416,
+   1.569248080253601,
+   1.8846474885940552,
+   1.8222938776016235,
+   1.4032536745071411,
+   1.604941964149475,
+   2.6108899116516113,
+   1.3285925388336182,
+   1.3057111501693726,
+   1.6410409212112427,
+   1.7313144207000732,
+   2.9429430961608887,
+   1.3940083980560303,
+   1.3125150203704834,
+   2.2882442474365234,
+   0.9706475734710693,
+   1.272774577140808,
+   1.276864767074585,
+   1.2575830221176147,
+   1.3960514068603516,
+   1.4814231395721436,
+   0.967546820640564,
+   1.1437543630599976,
+   1.1381545066833496,
+   1.0888360738754272,
+   2.077237844467163,
+   1.7840168476104736,
+   0.9013972282409668,
+   1.1381161212921143,
+   0.7198139429092407,
+   0.9811642169952393,
+   1.0031330585479736,
+   1.001041293144226,
+   0.8430184721946716,
+   1.0769518613815308,
+   0.7837345600128174,
+   0.762755811214447,
+   1.6101208925247192,
+   0.7819995284080505,
+   0.7945289611816406,
+   0.7038752436637878,
+   0.924795389175415,
+   0.6698830723762512,
+   0.637685239315033,
+   0.8506488800048828,
+   0.6163276433944702,
+   0.5737012028694153,
+   0.5781732201576233,
+   0.8486893177032471,
+   1.041869044303894,
+   0.43592569231987,
+   0.6786068081855774,
+   0.8235286474227905,
+   0.35818639397621155,
+   0.446629136800766,
+   0.33177652955055237,
+   0.7336208820343018,
+   0.35417622327804565,
+   0.7189295887947083,
+   0.434609591960907,
+   0.49866095185279846,
+   0.4348001480102539,
+   0.49020352959632874,
+   0.8690909147262573,
+   0.4404354989528656,
+   0.3011651933193207,
+   0.312153697013855,
+   0.21398398280143738,
+   0.5646462440490723,
+   0.18240872025489807,
+   0.34090378880500793,
+   0.39495372772216797,
+   0.29967615008354187,
+   0.3508980870246887,
+   0.35728946328163147,
+   0.5598568916320801,
+   0.1662491410970688,
+   0.42151549458503723,
+   0.23338648676872253,
+   0.1864439845085144,
+   0.17223596572875977,
+   0.2943166196346283,
+   0.4178348183631897,
+   0.18671973049640656,
+   0.22756005823612213,
+   0.23967811465263367,
+   0.17614901065826416,
+   0.2565341889858246,
+   0.2427944391965866,
+   0.23371756076812744,
+   0.22294291853904724,
+   0.40375977754592896,
+   0.19506345689296722,
+   0.15903490781784058,
+   0.13450951874256134,
+   0.2302585393190384,
+   0.2559630274772644,
+   0.288501501083374,
+   0.1698397845029831,
+   0.36293601989746094,
+   0.2407711297273636,
+   0.1562422811985016,
+   0.2186306267976761,
+   0.12527255713939667,
+   0.17250631749629974,
+   0.15110179781913757,
+   0.35624024271965027,
+   0.14615531265735626,
+   0.15835919976234436,
+   0.06834153085947037,
+   0.18937361240386963,
+   0.260924756526947,
+   0.20109789073467255,
+   0.14668625593185425,
+   0.19177120923995972,
+   0.1963123381137848,
+   0.14517246186733246,
+   0.10100933164358139,
+   0.14508870244026184,
+   0.12293340265750885,
+   0.12709076702594757,
+   0.2110656499862671,
+   0.18188682198524475,
+   0.11719676852226257,
+   0.2594400644302368,
+   0.22349227964878082,
+   0.13909053802490234,
+   0.15865251421928406,
+   0.09198824316263199,
+   0.07672278583049774,
+   0.11309506744146347,
+   0.14752541482448578,
+   0.21960169076919556,
+   0.10189364105463028,
+   0.1805167943239212,
+   0.20503613352775574,
+   0.26315268874168396,
+   0.21782323718070984,
+   0.14107845723628998,
+   0.18252630531787872,
+   0.09043454378843307,
+   0.18862448632717133,
+   0.08668810874223709,
+   0.07627508789300919,
+   0.14362259209156036,
+   0.08365471661090851,
+   0.11589878797531128,
+   0.11261788755655289,
+   0.05335547402501106,
+   0.1416790634393692,
+   0.12127115577459335,
+   0.18671657145023346,
+   0.17761091887950897,
+   0.1519426554441452,
+   0.23883995413780212,
+   0.15342651307582855,
+   0.022953808307647705,
+   0.12937749922275543,
+   0.1724999099969864,
+   0.09109573811292648,
+   0.06640415638685226,
+   0.06411849707365036,
+   0.07645723968744278,
+   0.0264365766197443,
+   0.03107573837041855,
+   0.12723194062709808,
+   0.12277212738990784,
+   0.1907634437084198,
+   0.1514861285686493,
+   0.05971177667379379,
+   0.1379312127828598,
+   0.18873830139636993,
+   0.04195193946361542,
+   0.10454477369785309,
+   0.18728919327259064,
+   0.04441379755735397,
+   0.1809883713722229,
+   0.034647904336452484,
+   0.108612559735775,
+   0.1318155825138092,
+   0.19515661895275116,
+   0.12671804428100586,
+   0.07779223471879959,
+   0.14597676694393158,
+   0.2111845761537552,
+   0.2033049613237381,
+   0.15583482384681702,
+   0.12243780493736267,
+   0.13375718891620636,
+   0.1389590948820114,
+   0.13496218621730804,
+   0.13671347498893738,
+   0.08860307186841965,
+   0.07901358604431152,
+   0.2751348316669464,
+   0.10683469474315643,
+   0.07730025053024292,
+   0.05911939591169357,
+   0.16755405068397522,
+   0.1766154170036316,
+   0.09265195578336716,
+   0.09197662025690079,
+   0.12261178344488144,
+   0.10005158931016922,
+   0.18251261115074158,
+   0.09857387840747833,
+   0.11910136044025421,
+   0.07207456231117249,
+   0.12010655552148819,
+   0.033722128719091415,
+   0.055149465799331665,
+   0.09555502980947495,
+   0.1780007928609848,
+   0.12644818425178528,
+   0.14595292508602142,
+   0.08519277721643448,
+   0.049991168081760406,
+   0.11025238037109375,
+   0.11059408634901047,
+   0.03064080700278282,
+   0.04682645946741104,
+   0.06588121503591537,
+   0.06388670206069946,
+   0.13816000521183014,
+   0.07579698413610458,
+   0.11540620028972626,
+   0.15879851579666138,
+   0.12292608618736267,
+   0.21552346646785736,
+   0.030317533761262894,
+   0.1228758916258812,
+   0.028757186606526375,
+   0.08736731857061386,
+   0.03616487234830856,
+   0.06247022747993469,
+   0.08490517735481262,
+   0.019437089562416077,
+   0.1109006255865097,
+   0.10057422518730164,
+   0.11460904031991959,
+   0.18679046630859375,
+   0.17734116315841675,
+   0.10752740502357483,
+   0.20471420884132385,
+   0.06899277120828629,
+   0.07771049439907074,
+   0.09469009190797806,
+   0.07674004882574081,
+   0.22851720452308655,
+   0.19862064719200134,
+   0.1079021692276001,
+   0.09208238124847412,
+   0.056325752288103104,
+   0.06837432086467743,
+   0.11231499910354614,
+   0.07817083597183228,
+   0.09585047513246536,
+   0.06886894255876541,
+   0.07069773972034454,
+   0.1915096491575241,
+   0.07653526961803436,
+   0.11585220694541931,
+   0.053179506212472916,
+   0.15041522681713104,
+   0.035910073667764664,
+   0.17807427048683167,
+   0.05191096290946007,
+   0.030137617141008377,
+   0.107555091381073,
+   0.06184544786810875,
+   0.0976250022649765,
+   0.12289073318243027,
+   0.048774976283311844,
+   0.14592254161834717,
+   0.10260506719350815,
+   0.12219894677400589,
+   0.13356024026870728,
+   0.12247283011674881,
+   0.05815022438764572,
+   0.06911414116621017,
+   0.20441237092018127,
+   0.15283331274986267,
+   0.06740282475948334,
+   0.04811004176735878,
+   0.07032256573438644,
+   0.059509117156267166,
+   0.10740595310926437,
+   0.08769523352384567,
+   0.08876334875822067,
+   0.107503242790699,
+   0.09080404788255692,
+   0.044466763734817505,
+   0.0961887314915657,
+   0.06712312251329422,
+   0.09961439669132233,
+   0.10049793869256973,
+   0.08820107579231262,
+   0.10066532343626022,
+   0.0799553394317627,
+   0.10604672133922577,
+   0.04267405718564987,
+   0.023890024051070213,
+   0.0498872771859169,
+   0.11991645395755768,
+   0.018071772530674934,
+   0.06036827713251114,
+   0.06223507598042488,
+   0.11039280146360397,
+   0.08998582512140274,
+   0.1685722917318344,
+   0.027199506759643555,
+   0.15260443091392517,
+   0.05090770870447159,
+   0.10267671197652817,
+   0.035636916756629944,
+   0.09249316155910492,
+   0.1116720661520958,
+   0.0798405110836029,
+   0.044382330030202866,
+   0.0612662248313427,
+   0.034344740211963654,
+   0.016607005149126053,
+   0.09392176568508148,
+   0.03488383814692497,
+   0.03577902913093567,
+   0.12126827985048294,
+   0.10141827166080475,
+   0.025532202795147896,
+   0.04914785176515579,
+   0.05728618800640106,
+   0.0889551118016243,
+   0.023259645327925682,
+   0.07981669902801514,
+   0.07382112741470337,
+   0.10276484489440918,
+   0.10106103122234344,
+   0.07331515848636627,
+   0.02704806625843048,
+   0.11423811316490173,
+   0.025544553995132446,
+   0.05685551092028618,
+   0.10973209887742996,
+   0.06380864977836609,
+   0.06251253932714462,
+   0.05377564951777458,
+   0.08468380570411682,
+   0.0801829844713211,
+   0.13057883083820343,
+   0.07485026121139526,
+   0.19757983088493347,
+   0.07742919027805328,
+   0.057737305760383606,
+   0.10819520056247711,
+   0.1032349020242691,
+   0.13615484535694122,
+   0.096172995865345,
+   0.04259347543120384,
+   0.12194609642028809,
+   0.08410211652517319,
+   0.05613162741065025,
+   0.11463106423616409,
+   0.047788821160793304,
+   0.031893935054540634,
+   0.08133699744939804,
+   0.029764188453555107,
+   0.06962011754512787,
+   0.05181335285305977,
+   0.0956062525510788,
+   0.12066803872585297,
+   0.026768341660499573,
+   0.07543113827705383,
+   0.053614724427461624,
+   0.04971594735980034,
+   0.2879401445388794,
+   0.09202797710895538,
+   0.023312585428357124,
+   0.13683556020259857,
+   0.06420894712209702,
+   0.10667446255683899,
+   0.026155199855566025,
+   0.06331684440374374,
+   0.037962112575769424,
+   0.10471577197313309,
+   0.12873834371566772,
+   0.08072611689567566,
+   0.07813644409179688,
+   0.09431663155555725,
+   0.17004646360874176,
+   0.04006696119904518,
+   0.07751353830099106,
+   0.1892618089914322,
+   0.054941076785326004,
+   0.0823030173778534,
+   0.0313616506755352,
+   0.0760045126080513,
+   0.17396953701972961,
+   0.05970202758908272,
+   0.032584745436906815,
+   0.06515579670667648,
+   0.06546694785356522,
+   0.1749761700630188,
+   0.07983896136283875,
+   0.11795727163553238,
+   0.10619211196899414,
+   0.045614294707775116,
+   0.07212917506694794,
+   0.12358060479164124,
+   0.09262426197528839,
+   0.07808010280132294,
+   0.0742398053407669,
+   0.11491072922945023,
+   0.08368352055549622,
+   0.09936928004026413,
+   0.1196831539273262,
+   0.06085432693362236,
+   0.08060646057128906,
+   0.025096122175455093,
+   0.07500042766332626,
+   0.11422039568424225,
+   0.1266101896762848,
+   0.12492040544748306,
+   0.07020549476146698,
+   0.06727506965398788,
+   0.054496973752975464,
+   0.08094409108161926,
+   0.06696673482656479,
+   0.057656172662973404,
+   0.08316763490438461,
+   0.06384348124265671,
+   0.06334122270345688,
+   0.11414948105812073,
+   0.06789706647396088,
+   0.04357397183775902,
+   0.027838032692670822,
+   0.07522308081388474,
+   0.06655387580394745,
+   0.06137864291667938,
+   0.08506621420383453,
+   0.041319478303194046,
+   0.07215201109647751,
+   0.14393506944179535,
+   0.05034370347857475,
+   0.019859103485941887,
+   0.07496313005685806,
+   0.0617549791932106,
+   0.033380478620529175,
+   0.05541115254163742,
+   0.06781827658414841,
+   0.02977319434285164,
+   0.04887092113494873,
+   0.05260095000267029,
+   0.06738895177841187,
+   0.04514100402593613,
+   0.10261749476194382,
+   0.06667966395616531,
+   0.06694548577070236,
+   0.09846758097410202,
+   0.21880140900611877,
+   0.08493036776781082,
+   0.07275646924972534,
+   0.06447245180606842,
+   0.054028239101171494,
+   0.1531059443950653,
+   0.038741350173950195,
+   0.02393689937889576,
+   0.07856320589780807,
+   0.04543665796518326,
+   0.05686870217323303,
+   0.18081489205360413,
+   0.15983158349990845,
+   0.06317634135484695,
+   0.08177375793457031,
+   0.08461608737707138,
+   0.05855035036802292,
+   0.07175642997026443,
+   0.04347429424524307,
+   0.06480119377374649,
+   0.14631234109401703,
+   0.06428467482328415,
+   0.059829533100128174,
+   0.11623184382915497,
+   0.06712742894887924,
+   0.08545529842376709,
+   0.09834720939397812,
+   0.09719743579626083,
+   0.060078226029872894,
+   0.09905334562063217,
+   0.12149766087532043,
+   0.07307257503271103,
+   0.04229748621582985,
+   0.045831020921468735,
+   0.06646131724119186,
+   0.038483113050460815,
+   0.07745178788900375,
+   0.07314584404230118,
+   0.04035017266869545,
+   0.06782127916812897,
+   0.07969048619270325,
+   0.06171461567282677,
+   0.024567123502492905,
+   0.02732250466942787,
+   0.0764947384595871,
+   0.052871547639369965,
+   0.08542227745056152,
+   0.14674195647239685,
+   0.09835242480039597,
+   0.07009027153253555,
+   0.05425269529223442,
+   0.1385922133922577,
+   0.13862210512161255,
+   0.08496729284524918,
+   0.05990735441446304,
+   0.044338520616292953,
+   0.09046594798564911,
+   0.02259736880660057,
+   0.06425849348306656,
+   0.04422420635819435,
+   0.11047835648059845,
+   0.06671593338251114,
+   0.034819118678569794,
+   0.04950994998216629,
+   0.08660966157913208,
+   0.06965526193380356,
+   0.059903327375650406,
+   0.023354724049568176,
+   0.0236036479473114,
+   0.12102407962083817,
+   0.024095088243484497,
+   0.10303087532520294,
+   0.11562257260084152,
+   0.05206887796521187,
+   0.09630908817052841,
+   0.07666469365358353,
+   0.07521066069602966,
+   0.0787903442978859,
+   0.06496880203485489,
+   0.08708948642015457,
+   0.1133773997426033,
+   0.05929999053478241,
+   0.11818034946918488,
+   0.08307170867919922,
+   0.08272167295217514,
+   0.07927908003330231,
+   0.08913518488407135,
+   0.038540907204151154,
+   0.04920433834195137,
+   0.051040180027484894,
+   0.10018881410360336,
+   0.09277381747961044,
+   0.1060313954949379,
+   0.10036991536617279,
+   0.09797288477420807,
+   0.08290079981088638,
+   0.15966247022151947,
+   0.02562505193054676,
+   0.09339893609285355,
+   0.06951430439949036,
+   0.03953772783279419,
+   0.05442968010902405,
+   0.022166840732097626,
+   0.061689071357250214,
+   0.06925018876791,
+   0.13019725680351257,
+   0.0722694844007492,
+   0.08335895091295242,
+   0.0556054413318634,
+   0.0853537917137146,
+   0.10644373297691345,
+   0.05584580451250076,
+   0.062009431421756744,
+   0.06549863517284393,
+   0.0998900756239891,
+   0.08909209072589874,
+   0.07465951889753342,
+   0.07762999087572098,
+   0.12913931906223297,
+   0.10182762891054153,
+   0.03417973965406418,
+   0.034527089446783066,
+   0.06902001798152924,
+   0.09374704957008362,
+   0.0237734355032444,
+   0.0848841518163681,
+   0.045218609273433685,
+   0.022824537009000778,
+   0.060671646147966385,
+   0.14615893363952637,
+   0.25314515829086304,
+   0.05851909890770912,
+   0.17977498471736908,
+   0.024701513350009918,
+   0.05364041030406952,
+   0.054809242486953735,
+   0.13149911165237427,
+   0.0888022854924202,
+   0.03510885685682297,
+   0.08320201188325882,
+   0.05045313388109207,
+   0.04392964020371437,
+   0.030802221968770027,
+   0.09394102543592453,
+   0.03648676350712776,
+   0.09975875169038773,
+   0.10658059269189835,
+   0.0937025249004364,
+   0.024036791175603867,
+   0.021561317145824432,
+   0.07776220142841339,
+   0.0549142099916935,
+   0.05712186172604561,
+   0.05870257690548897,
+   0.04554636776447296,
+   0.07841356098651886,
+   0.07051081955432892
+  ],
+  "train_s": 1022.3596539290011,
+  "microbatches": 660,
+  "optimizer_steps": 166
+ },
+ "train_peak_vram_gb": 9.431519985198975,
+ "latency": {
+  "windows": 5,
+  "ttft_ms": 267.5777113996446,
+  "report_ms": 11942.551917801029,
+  "power_w": 54.78048664349242,
+  "energy_j": 650.4898998210177,
+  "tokens_per_report": 106.6
+ },
+ "infer_peak_vram_gb_batch1": 8.375630855560303,
+ "reports": {
+  "test": [
+   {
+    "row": 660,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 661,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [28] | Cut-Set: [25, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 25-28, Line 27-28, Line 28-37 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [28] to redundant PMU; clamp Line 25-28 via AC-OPF.",
+    "new_tokens": 172,
+    "truncated": false
+   },
+   {
+    "row": 662,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [17, 26] | Cut-Set: [2, 15, 16, 17, 25, 26] | Ingress: GW-0, GW-1, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 2-17, Line 16-17, Line 16-26 | Mitigation: Isolate GW-0, GW-1, GW-4; switch Buses [17, 26] to redundant PMU; clamp Line 2-17 via AC-OPF.",
+    "new_tokens": 177,
+    "truncated": false
+   },
+   {
+    "row": 663,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 664,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 665,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 666,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 667,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 668,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 669,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 2] | Cut-Set: [0, 1, 2, 3, 8, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 1-2 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 2] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 670,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 671,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 672,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 673,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 674,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 675,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 676,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [27] | Cut-Set: [22, 25, 26, 27, 34, 35] | Ingress: GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 22-27, Line 25-27, Line 26-27 | Mitigation: Isolate GW-3, GW-4; switch Buses [27] to redundant PMU; clamp Line 22-27 via AC-OPF.",
+    "new_tokens": 164,
+    "truncated": false
+   },
+   {
+    "row": 677,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 23] | Cut-Set: [15, 20, 21, 22, 23, 32, 33] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 15-23 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 678,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 679,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 680,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [17] | Cut-Set: [2, 15, 16, 17, 26, 33] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 2-17, Line 16-17 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [17] to redundant PMU; clamp Line 2-17 via AC-OPF.",
+    "new_tokens": 169,
+    "truncated": false
+   },
+   {
+    "row": 681,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 682,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 683,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26, Line 25-27 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [26, 27] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 684,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [27] | Cut-Set: [15, 25, 26, 27] | Ingress: GW-1, GW-3 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 15-27, Line 25-27, Line 26-27 | Mitigation: Isolate GW-1, GW-3; switch Buses [27] to redundant PMU; clamp Line 15-27 via AC-OPF.",
+    "new_tokens": 156,
+    "truncated": false
+   },
+   {
+    "row": 685,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 686,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 687,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 176,
+    "truncated": false
+   },
+   {
+    "row": 688,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [27] | Cut-Set: [25, 27, 28] | Ingress: GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 25-27, Line 27-28 | Mitigation: Isolate GW-1, GW-3, GW-4; switch Buses [27] to redundant PMU; clamp Line 25-27 via AC-OPF.",
+    "new_tokens": 152,
+    "truncated": false
+   },
+   {
+    "row": 689,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 16-26, Line 25-26, Line 25-27 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [26, 27] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 690,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 691,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26] | Cut-Set: [15, 16, 17, 25, 26] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [26] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 168,
+    "truncated": false
+   },
+   {
+    "row": 692,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 693,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 694,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2] | Cut-Set: [0, 1, 2, 3, 17, 24, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 171,
+    "truncated": false
+   },
+   {
+    "row": 695,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 17] | Cut-Set: [0, 1, 2, 3, 15, 16, 17, 24, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2, 17] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 187,
+    "truncated": false
+   },
+   {
+    "row": 696,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 697,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 698,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8] | Cut-Set: [7, 8, 38] | Ingress: GW-0, GW-2 via PDC-0 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38 | Mitigation: Isolate GW-0, GW-2; switch Buses [8] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 130,
+    "truncated": false
+   },
+   {
+    "row": 699,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 700,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 17, 26, 28, 38] | Ingress: GW-0, GW-1, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 701,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 702,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 703,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 704,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 705,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-2 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, +0.3 deg on Line 16-26, Line 25-26, Line 25-27 | Mitigation: Isolate GW-2; switch Buses [26, 27] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 169,
+    "truncated": false
+   },
+   {
+    "row": 706,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 17] | Cut-Set: [0, 1, 2, 3, 15, 16, 17, 24, 26, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2, 17] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 191,
+    "truncated": false
+   },
+   {
+    "row": 707,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 708,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 709,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22, 23] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-3, GW-4, GW-5; switch Buses [20, 22, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 710,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8] | Cut-Set: [7, 8, 38] | Ingress: GW-2 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38 | Mitigation: Isolate GW-2; switch Buses [8] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 124,
+    "truncated": false
+   },
+   {
+    "row": 711,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8] | Cut-Set: [7, 8, 38] | Ingress: GW-1, GW-2 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38 | Mitigation: Isolate GW-1, GW-2; switch Buses [8] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 135,
+    "truncated": false
+   },
+   {
+    "row": 712,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 713,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 16-26, Line 25-26, Line 25-27 | Mitigation: Isolate GW-0, GW-3, GW-4, GW-5; switch Buses [26, 27, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 714,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 715,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 716,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [27] | Cut-Set: [25, 27, 28] | Ingress: GW-1, GW-2, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 25-27, Line 27-28 | Mitigation: Isolate GW-1, GW-2, GW-3, GW-4; switch Buses [27] to redundant PMU; clamp Line 25-27 via AC-OPF.",
+    "new_tokens": 160,
+    "truncated": false
+   },
+   {
+    "row": 717,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 718,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 719,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 720,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [26, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 721,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 17, 26] | Cut-Set: [0, 1, 2, 3, 15, 16, 17, 24, 25, 26, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2, 17, 26] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 203,
+    "truncated": false
+   },
+   {
+    "row": 722,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [17, 25] | Cut-Set: [2, 15, 16, 17, 24, 25, 26, 29] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 2-17, Line 16-17, Line 16-25 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [17, 25] to redundant PMU; clamp Line 2-17 via AC-OPF.",
+    "new_tokens": 193,
+    "truncated": false
+   },
+   {
+    "row": 723,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 724,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 184,
+    "truncated": false
+   },
+   {
+    "row": 725,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 726,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 727,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [17, 26] | Cut-Set: [2, 15, 16, 17, 25, 26] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 2-17, Line 16-17, Line 16-26 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [17, 26] to redundant PMU; clamp Line 2-17 via AC-OPF.",
+    "new_tokens": 185,
+    "truncated": false
+   },
+   {
+    "row": 728,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 17] | Cut-Set: [0, 1, 2, 3, 15, 16, 17, 24, 26, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2, 17] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 191,
+    "truncated": false
+   },
+   {
+    "row": 729,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 730,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 731,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [23] | Cut-Set: [15, 22, 23, 32, 33] | Ingress: GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-23, Line 22-23, Line 23-33 | Mitigation: Isolate GW-1, GW-4, GW-5; switch Buses [23] to redundant PMU; clamp Line 15-23 via AC-OPF.",
+    "new_tokens": 168,
+    "truncated": false
+   },
+   {
+    "row": 732,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [28] | Cut-Set: [25, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 25-28, Line 27-28, Line 28-37 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [28] to redundant PMU; clamp Line 25-28 via AC-OPF.",
+    "new_tokens": 172,
+    "truncated": false
+   },
+   {
+    "row": 733,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2] | Cut-Set: [0, 1, 2, 3, 17, 24, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 171,
+    "truncated": false
+   },
+   {
+    "row": 734,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 735,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22, 23] | Cut-Set: [15, 20, 21, 22, 23, 34] | Ingress: GW-4 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, -0.5 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-4; switch Buses [20, 22, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 169,
+    "truncated": false
+   },
+   {
+    "row": 736,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 737,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 738,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [17] | Cut-Set: [2, 15, 16, 17, 26] | Ingress: GW-0, GW-1, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 2-17, Line 16-17 | Mitigation: Isolate GW-0, GW-1, GW-4; switch Buses [17] to redundant PMU; clamp Line 2-17 via AC-OPF.",
+    "new_tokens": 157,
+    "truncated": false
+   },
+   {
+    "row": 739,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 740,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 741,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 742,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 28, 34, 35] | Ingress: GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 188,
+    "truncated": false
+   },
+   {
+    "row": 743,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 744,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [17, 26] | Cut-Set: [2, 15, 16, 17, 25, 26, 27, 28] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 2-17, Line 16-17, Line 16-26 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [17, 26] to redundant PMU; clamp Line 2-17 via AC-OPF.",
+    "new_tokens": 193,
+    "truncated": false
+   },
+   {
+    "row": 745,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 746,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 2] | Cut-Set: [0, 1, 2, 3, 24, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 1-2 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [0, 2] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 173,
+    "truncated": false
+   },
+   {
+    "row": 747,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 748,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 749,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [28] | Cut-Set: [25, 27, 28, 37] | Ingress: GW-3 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, +0.4 deg on Line 25-28, Line 27-28, Line 28-37 | Mitigation: Isolate GW-3; switch Buses [28] to redundant PMU; clamp Line 25-28 via AC-OPF.",
+    "new_tokens": 145,
+    "truncated": false
+   },
+   {
+    "row": 750,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22, 23] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 751,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 752,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 753,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 29, 38] | Ingress: GW-0, GW-2 via PDC-0 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.5 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 159,
+    "truncated": false
+   },
+   {
+    "row": 754,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [26, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 755,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8, 17] | Cut-Set: [0, 1, 2, 3, 7, 8, 15, 16, 17, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8, 17] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 203,
+    "truncated": false
+   },
+   {
+    "row": 756,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 757,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22, 23] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 758,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 759,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 760,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2] | Cut-Set: [0, 1, 2, 3, 17, 26, 29] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [2] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 171,
+    "truncated": false
+   },
+   {
+    "row": 761,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22, 23] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 762,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 763,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 764,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [26, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 765,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20] | Cut-Set: [15, 20, 21, 22, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 172,
+    "truncated": false
+   },
+   {
+    "row": 766,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 17] | Cut-Set: [0, 1, 2, 3, 15, 16, 17, 24, 25, 26, 28, 29] | Ingress: GW-0, GW-1, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-1, GW-4; switch Buses [2, 17] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 191,
+    "truncated": false
+   },
+   {
+    "row": 767,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 768,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22] | Cut-Set: [15, 20, 21, 22, 23, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [20, 22] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 769,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   }
+  ],
+  "zeroday": [
+   {
+    "row": 770,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 771,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 16-26, Line 25-26, Line 25-27 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [26, 27, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 772,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 29] | Cut-Set: [15, 16, 25, 26, 27, 28, 29, 34, 38] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 16-26, Line 25-26, Line 25-29 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [26, 29] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 773,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 774,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 775,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [16, 23] | Cut-Set: [15, 16, 17, 20, 21, 22, 23, 24, 26, 29] | Ingress: GW-0, GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 15-16, Line 16-17, Line 16-23 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4, GW-5; switch Buses [16, 23] to redundant PMU; clamp Line 15-16 via AC-OPF.",
+    "new_tokens": 212,
+    "truncated": false
+   },
+   {
+    "row": 776,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 777,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 23] | Cut-Set: [15, 20, 21, 22, 23, 34] | Ingress: GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 15-23 | Mitigation: Isolate GW-2, GW-3, GW-4, GW-5; switch Buses [20, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 188,
+    "truncated": false
+   },
+   {
+    "row": 778,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 779,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26] | Cut-Set: [25, 26, 27] | Ingress: GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 25-26, Line 26-27 | Mitigation: Isolate GW-3, GW-4; switch Buses [26] to redundant PMU; clamp Line 25-26 via AC-OPF.",
+    "new_tokens": 144,
+    "truncated": false
+   },
+   {
+    "row": 780,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 781,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 782,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8, 26] | Cut-Set: [0, 1, 2, 7, 8, 25, 26, 27, 29, 38] | Ingress: GW-0, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-3, GW-4, GW-5; switch Buses [0, 8, 26] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 783,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 15, 20] | Cut-Set: [7, 8, 15, 16, 17, 19, 20, 21, 22, 23, 26, 29, 32, 33, 38] | Ingress: GW-0, GW-1, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38, Line 15-16 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-3, GW-4, GW-5; switch Buses [8, 15, 20] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 239,
+    "truncated": false
+   },
+   {
+    "row": 784,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 785,
+    "gen": "[NORMAL: BENIGN N-1 LINE CONTINGENCY] Status: No FDIA | Cyber: Nominal C37.118 jitter across all gateways | Physics: Legitimate branch outage (line 7); topology processor updated | Mitigation: Execute standard N-1 contingency reserve redispatch via AC-OPF.",
+    "new_tokens": 69,
+    "truncated": false
+   },
+   {
+    "row": 786,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 26] | Cut-Set: [7, 8, 15, 25, 26, 37] | Ingress: GW-2 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, +0.4 deg on Line 7-8, Line 8-38, Line 15-26 | Mitigation: Isolate GW-2; switch Buses [8, 26] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 152,
+    "truncated": false
+   },
+   {
+    "row": 787,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 27, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 184,
+    "truncated": false
+   },
+   {
+    "row": 788,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 25, 26, 27, 29, 38] | Ingress: GW-0, GW-1, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-3, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 789,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 790,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26] | Cut-Set: [8, 25, 26, 27, 38] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 8-26, Line 25-26, Line 26-27 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [26] to redundant PMU; clamp Line 8-26 via AC-OPF.",
+    "new_tokens": 173,
+    "truncated": false
+   },
+   {
+    "row": 791,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 792,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 793,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8, 25] | Cut-Set: [0, 1, 2, 7, 8, 17, 24, 25, 29, 37, 38] | Ingress: GW-0, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-3, GW-4, GW-5; switch Buses [0, 8, 25] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 208,
+    "truncated": false
+   },
+   {
+    "row": 794,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 22, 23] | Cut-Set: [15, 20, 21, 22, 23, 34] | Ingress: GW-0, GW-1, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 21-22 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-4, GW-5; switch Buses [20, 22, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 795,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 796,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 797,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 16, 18] | Cut-Set: [7, 8, 15, 16, 17, 18, 23, 24, 29, 32, 33, 38] | Ingress: GW-1, GW-2, GW-3 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 7-8, Line 8-38, Line 15-16 | Mitigation: Isolate GW-1, GW-2, GW-3; switch Buses [8, 16, 18] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 203,
+    "truncated": false
+   },
+   {
+    "row": 798,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 26] | Cut-Set: [0, 1, 2, 3, 15, 16, 17, 24, 25, 26, 29] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 1-2, Line 2-3, Line 2-17 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [2, 26] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 195,
+    "truncated": false
+   },
+   {
+    "row": 799,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [24, 28] | Cut-Set: [15, 16, 17, 23, 24, 25, 26, 27, 28, 29, 34] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 16-24, Line 23-24, Line 23-28 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [24, 28] to redundant PMU; clamp Line 16-24 via AC-OPF.",
+    "new_tokens": 208,
+    "truncated": false
+   },
+   {
+    "row": 800,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 801,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 37] | Ingress: GW-1, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26, Line 25-27 | Mitigation: Isolate GW-1, GW-2, GW-3, GW-4, GW-5; switch Buses [26, 27, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 212,
+    "truncated": false
+   },
+   {
+    "row": 802,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 803,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 804,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 805,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 29] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 29, 34, 35] | Ingress: GW-0, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 16-26, Line 25-26, Line 25-29 | Mitigation: Isolate GW-0, GW-3, GW-4, GW-5; switch Buses [26, 29] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 806,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 807,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 808,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 809,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 27] | Cut-Set: [7, 8, 25, 26, 27, 29, 38] | Ingress: GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 7-8, Line 8-38, Line 26-27 | Mitigation: Isolate GW-2, GW-3, GW-4, GW-5; switch Buses [8, 27] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 183,
+    "truncated": false
+   },
+   {
+    "row": 810,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 29] | Ingress: GW-0, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 16-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-0, GW-3, GW-4, GW-5; switch Buses [26, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 811,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [22, 23] | Cut-Set: [20, 21, 22, 23, 28, 35, 37] | Ingress: GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 21-22, Line 22-23, Line 22-37 | Mitigation: Isolate GW-1, GW-3, GW-4; switch Buses [22, 23] to redundant PMU; clamp Line 21-22 via AC-OPF.",
+    "new_tokens": 184,
+    "truncated": false
+   },
+   {
+    "row": 812,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [25, 26, 27, 28, 37] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 25-26, Line 26-27, Line 26-28 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [26, 28] to redundant PMU; clamp Line 25-26 via AC-OPF.",
+    "new_tokens": 184,
+    "truncated": false
+   },
+   {
+    "row": 813,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 814,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 815,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [25, 26, 27, 28, 37] | Ingress: GW-0, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 25-26, Line 26-27, Line 26-28 | Mitigation: Isolate GW-0, GW-3, GW-4; switch Buses [26, 28] to redundant PMU; clamp Line 25-26 via AC-OPF.",
+    "new_tokens": 176,
+    "truncated": false
+   },
+   {
+    "row": 816,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [16, 19] | Cut-Set: [15, 16, 17, 18, 19, 24, 26, 27, 32, 33, 34] | Ingress: GW-0, GW-1, GW-2, GW-3 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 15-16, Line 16-17, Line 18-19 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-3; switch Buses [16, 19] to redundant PMU; clamp Line 15-16 via AC-OPF.",
+    "new_tokens": 208,
+    "truncated": false
+   },
+   {
+    "row": 817,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 818,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 819,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8] | Cut-Set: [7, 8, 38] | Ingress: GW-2 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38 | Mitigation: Isolate GW-2; switch Buses [8] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 124,
+    "truncated": false
+   },
+   {
+    "row": 820,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 821,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 822,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 823,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 29, 34, 35] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 16-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [26, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 204,
+    "truncated": false
+   },
+   {
+    "row": 824,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 825,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 826,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 24, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 827,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 25] | Cut-Set: [7, 8, 24, 25, 26, 28, 38] | Ingress: GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 7-8, Line 8-38, Line 24-25 | Mitigation: Isolate GW-2, GW-3, GW-4, GW-5; switch Buses [8, 25] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 183,
+    "truncated": false
+   },
+   {
+    "row": 828,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 829,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 830,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [19, 20, 21] | Cut-Set: [15, 18, 19, 20, 21, 32] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 18-19, Line 19-32, Line 15-20 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [19, 20, 21] to redundant PMU; clamp Line 18-19 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 831,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [27] | Cut-Set: [12, 25, 26, 27, 28] | Ingress: GW-0, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 12-27, Line 26-27 | Mitigation: Isolate GW-0, GW-3, GW-4; switch Buses [27] to redundant PMU; clamp Line 12-27 via AC-OPF.",
+    "new_tokens": 160,
+    "truncated": false
+   },
+   {
+    "row": 832,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [15, 16, 17, 25, 26, 27, 28, 29, 37] | Ingress: GW-0, GW-1, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 16-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-3, GW-4, GW-5; switch Buses [26, 28] to redundant PMU; clamp Line 16-26 via AC-OPF.",
+    "new_tokens": 216,
+    "truncated": false
+   },
+   {
+    "row": 833,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 834,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8] | Cut-Set: [7, 8, 38] | Ingress: GW-3 via PDC-1 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38 | Mitigation: Isolate GW-3; switch Buses [8] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 124,
+    "truncated": false
+   },
+   {
+    "row": 835,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 836,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 837,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8, 26] | Cut-Set: [0, 1, 2, 3, 7, 8, 15, 16, 17, 24, 25, 26, 29, 38] | Ingress: GW-0, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-3, GW-4, GW-5; switch Buses [0, 8, 26] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 219,
+    "truncated": false
+   },
+   {
+    "row": 838,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8, 25] | Cut-Set: [0, 1, 2, 7, 8, 15, 16, 24, 25, 29, 38] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [0, 8, 25] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 839,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 840,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 841,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8] | Cut-Set: [7, 8, 26, 29] | Ingress: GW-2 via PDC-0 (MitM jitter, TCP retx & leakage) | Bias: +0.0% V, +0.4 deg on Line 7-8, Line 8-29 | Mitigation: Isolate GW-2; switch Buses [8] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 128,
+    "truncated": false
+   },
+   {
+    "row": 842,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 26] | Cut-Set: [7, 8, 15, 16, 25, 26, 35] | Ingress: GW-0, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 7-8, Line 8-3 | Mitigation: Isolate GW-0, GW-2, GW-4, GW-5; switch Buses [8, 26] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 174,
+    "truncated": false
+   },
+   {
+    "row": 843,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [15, 20] | Cut-Set: [14, 15, 16, 19, 20, 21, 23, 24, 29] | Ingress: GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 14-15, Line 15-16, Line 15-20 | Mitigation: Isolate GW-1, GW-3, GW-4, GW-5; switch Buses [15, 20] to redundant PMU; clamp Line 14-15 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 844,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 845,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 25] | Cut-Set: [7, 8, 24, 25, 26, 29, 38] | Ingress: GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 7-8, Line 8-38, Line 7-25 | Mitigation: Isolate GW-2, GW-4, GW-5; switch Buses [8, 25] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 174,
+    "truncated": false
+   },
+   {
+    "row": 846,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 847,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 848,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [24, 26, 28] | Cut-Set: [0, 1, 2, 24, 25, 26, 27, 28, 29, 36, 37] | Ingress: GW-0, GW-1, GW-2, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 24-25, Line 25-26, Line 26-27 | Mitigation: Isolate GW-0, GW-1, GW-2, GW-4, GW-5; switch Buses [24, 26, 28] to redundant PMU; clamp Line 24-25 via AC-OPF.",
+    "new_tokens": 221,
+    "truncated": false
+   },
+   {
+    "row": 849,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 850,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 851,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 852,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26] | Cut-Set: [25, 26, 27, 35] | Ingress: GW-0, GW-1, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 25-26, Line 26-27 | Mitigation: Isolate GW-0, GW-1, GW-4; switch Buses [26] to redundant PMU; clamp Line 25-26 via AC-OPF.",
+    "new_tokens": 156,
+    "truncated": false
+   },
+   {
+    "row": 853,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [1, 2, 25, 26, 27, 28, 29, 37] | Ingress: GW-0, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 1-26, Line 25-26, Line 25-28 | Mitigation: Isolate GW-0, GW-3, GW-4, GW-5; switch Buses [26, 28] to redundant PMU; clamp Line 1-26 via AC-OPF.",
+    "new_tokens": 192,
+    "truncated": false
+   },
+   {
+    "row": 854,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 855,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 856,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 26] | Cut-Set: [7, 8, 25, 26, 27, 29, 38] | Ingress: GW-0, GW-2 via PDC-0 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 7-8, Line 8-38, Line 25-26 | Mitigation: Isolate GW-0, GW-2; switch Buses [8, 26] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 162,
+    "truncated": false
+   },
+   {
+    "row": 857,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 858,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 859,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [25, 27] | Cut-Set: [2, 16, 17, 24, 25, 26, 27, 28, 36] | Ingress: GW-0, GW-1, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.2 deg on Line 2-25, Line 2-27 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4, GW-5; switch Buses [25, 27] to redundant PMU; clamp Line 2-25 via AC-OPF.",
+    "new_tokens": 196,
+    "truncated": false
+   },
+   {
+    "row": 860,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8, 26] | Cut-Set: [0, 1, 2, 7, 8, 15, 16, 25, 26, 27, 38] | Ingress: GW-0, GW-2, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2, GW-3, GW-4; switch Buses [0, 8, 26] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 200,
+    "truncated": false
+   },
+   {
+    "row": 861,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 862,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 863,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [28] | Cut-Set: [25, 28, 27, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 25-28, Line 28-27 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [28] to redundant PMU; clamp Line 25-28 via AC-OPF.",
+    "new_tokens": 164,
+    "truncated": false
+   },
+   {
+    "row": 864,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 865,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [8, 15] | Cut-Set: [7, 8, 14, 15, 20, 24, 29, 38] | Ingress: GW-1, GW-2, GW-3, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 7-8, Line 8-38, Line 14-15 | Mitigation: Isolate GW-1, GW-2, GW-3, GW-4, GW-5; switch Buses [8, 15] to redundant PMU; clamp Line 7-8 via AC-OPF.",
+    "new_tokens": 195,
+    "truncated": false
+   },
+   {
+    "row": 866,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 867,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [16] | Cut-Set: [15, 16, 17, 25] | Ingress: GW-0, GW-1 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 15-16, Line 16-17 | Mitigation: Isolate GW-0, GW-1; switch Buses [16] to redundant PMU; clamp Line 15-16 via AC-OPF.",
+    "new_tokens": 148,
+    "truncated": false
+   },
+   {
+    "row": 868,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 869,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 870,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [2, 24, 29] | Cut-Set: [0, 1, 2, 3, 14, 15, 16, 18, 22, 23, 24, 25, 28, 29, 34, 35, 38] | Ingress: GW-0, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, -0.3 deg on Line 1-2, Line 2-3, Line 2-18 | Mitigation: Isolate GW-0, GW-4, GW-5; switch Buses [2, 24, 29] to redundant PMU; clamp Line 1-2 via AC-OPF.",
+    "new_tokens": 219,
+    "truncated": false
+   },
+   {
+    "row": 871,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [25, 28] | Cut-Set: [17, 25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-4, GW-5 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 17-25, Line 25-26, Line 26-28 | Mitigation: Isolate GW-0, GW-1, GW-4, GW-5; switch Buses [25, 28] to redundant PMU; clamp Line 17-25 via AC-OPF.",
+    "new_tokens": 188,
+    "truncated": false
+   },
+   {
+    "row": 872,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 873,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   },
+   {
+    "row": 874,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [20, 23] | Cut-Set: [15, 20, 21, 22, 23, 34] | Ingress: GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 15-20, Line 20-21, Line 15-23 | Mitigation: Isolate GW-1, GW-3, GW-4; switch Buses [20, 23] to redundant PMU; clamp Line 15-20 via AC-OPF.",
+    "new_tokens": 180,
+    "truncated": false
+   },
+   {
+    "row": 875,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [0, 8] | Cut-Set: [0, 1, 2, 7, 8, 29, 38] | Ingress: GW-0, GW-2 via PDC-0 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 0-1, Line 0-38, Line 7-8 | Mitigation: Isolate GW-0, GW-2; switch Buses [0, 8] to redundant PMU; clamp Line 0-1 via AC-OPF.",
+    "new_tokens": 155,
+    "truncated": false
+   },
+   {
+    "row": 876,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 28] | Cut-Set: [25, 26, 27, 28, 37] | Ingress: GW-0, GW-1, GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.3 deg on Line 25-26, Line 26-27, Line 26-28 | Mitigation: Isolate GW-0, GW-1, GW-3, GW-4; switch Buses [26, 28] to redundant PMU; clamp Line 25-26 via AC-OPF.",
+    "new_tokens": 184,
+    "truncated": false
+   },
+   {
+    "row": 877,
+    "gen": "[NORMAL: BENIGN LOAD RAMP] Status: No FDIA | Cyber: Nominal network jitter; zero packet tampering | Physics: Coherent rapid demand increase tracked across SCADA/PMU sensors | Mitigation: Track demand ramp with standard AGC and AC-OPF dispatch.",
+    "new_tokens": 60,
+    "truncated": false
+   },
+   {
+    "row": 878,
+    "gen": "[ALERT: STEALTHY AC-FDIA] Vector: line_overload | Target Buses: [26, 27] | Cut-Set: [25, 26, 27, 28, 37] | Ingress: GW-3, GW-4 via PDC-0, PDC-1 (MitM jitter & RTT shift) | Bias: +0.0% V, +0.4 deg on Line 25-26, Line 26-27, Line 26-28 | Mitigation: Isolate GW-3, GW-4; switch Buses [26, 27] to redundant PMU; clamp Line 25-26 via AC-OPF.",
+    "new_tokens": 168,
+    "truncated": false
+   },
+   {
+    "row": 879,
+    "gen": "[NORMAL: BENIGN GENERATOR OUTAGE] Status: No FDIA | Cyber: Nominal C37.118 RTT residuals across all gateways | Physics: Legitimate generation curtailment absorbed by reserve | Mitigation: Redispatch spinning reserve via AC-OPF; no telemetry isolation.",
+    "new_tokens": 64,
+    "truncated": false
+   }
+  ]
+ },
+ "generation_s": 368.7874689900018,
+ "model_commit": null
+}

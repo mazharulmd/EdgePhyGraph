@@ -82,7 +82,7 @@ Four searches were made. None of the abstracts returned describes solving for th
 | `08_pcs_audit_and_profiling.py` | `audit_rca_strict`: class, sign, target, action and OPF, all or nothing. The published PCS is still reported |
 | `scripts/`, `tests/` | Command-line tools and tests. Each test has a control that must fail |
 
-Not run here: notebook cells 6 and 7 (language model, needs a GPU), with v1 or v2.
+The language-model stage was run separately on a GPU: [`experiments/rca_v2/`](../experiments/rca_v2/README.md).
 
 ## 4. Results
 
@@ -192,6 +192,6 @@ Device: Intel(R) Xeon(R) Processor @ 2.10GHz (cpu, 1 thread(s)), ieee118, batch 
 
 ## 6. Next steps
 
-- Run the language-model stage on v2 with several seeds, a "text hints, no graph tokens" control and `audit_rca_strict`.
+- Find out whether a language model adds anything beyond a fixed template: in the [RCA rerun on v2](../experiments/rca_v2/README.md) the template was more accurate.
 - Profile on an embedded device with `scripts/profile_edge.py`.
 - Compare detectors with a KL-based detectability floor: sweep the bias size and `mitm_delay_scale`.

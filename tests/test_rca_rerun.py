@@ -249,6 +249,33 @@ def test_report_on_known_answers_and_refusals(tmp_path, packs):
     assert p.returncode != 0 and "was not made from the pack" in p.stderr
 
 
+def test_committed_summary_follows_from_the_committed_reports(epg, packs):
+    """Accuracy and paired differences in summary_7B.json, recomputed from the 15 run files (no power flow needed)."""
+    root = os.path.join(ROOT, "experiments", "rca_v2")
+    with open(os.path.join(root, "summary_7B.json"), encoding="utf-8") as f:
+        summary = json.load(f)
+    assert summary["complete"] and not summary["missing_jobs"] and not summary["shortened_jobs"]
+    acc = {}
+    for head, rows, _ in packs:
+        for c in R.CONDITIONS:
+            with open(os.path.join(root, "runs", f"ieee39_s{head['seed']}_7B_{c}.json"), encoding="utf-8") as f:
+                rec = json.load(f)
+            for key, name in (("reports", c), ("reports_shuffled_tokens", "full_shuffled")):
+                for split, reports in rec.get(key, {}).items():
+                    assert [x["row"] for x in reports] == [i for i, r in enumerate(rows) if r["split"] == split]
+                    acc[name, split, head["seed"]] = np.array([100 * field_scores(epg, x["gen"], rows[x["row"]])["accuracy"] for x in reports])
+    mean = lambda n, s: np.mean([acc[n, s, k].mean() for k in (42, 43, 44)])
+    for split in ("test", "zeroday"):
+        for name in [*R.CONDITIONS, "full_shuffled"]:
+            assert summary["table"][split][name]["accuracy"][0] == pytest.approx(mean(name, split), abs=1e-9)
+        for x, y in (("full", "hints"), ("full", "text"), ("tokens", "text"), ("full", "full_shuffled")):
+            t = summary["tests_accuracy"][split][f"{x} - {y}"]
+            d = [(acc[x, split, k] - acc[y, split, k]).mean() for k in (42, 43, 44)]
+            assert [t["per_seed"][k] for k in ("42", "43", "44")] == pytest.approx(d, abs=1e-9)
+    acc["full", "test", 42][0] = 100 - acc["full", "test", 42][0]        # control: one changed report must show
+    assert summary["table"]["test"]["full"]["accuracy"][0] != pytest.approx(mean("full", "test"), abs=1e-9)
+
+
 def test_family_matches_the_registered_plan():
     with open(os.path.join(ROOT, "experiments", "rca_v2", "PLAN.md"), encoding="utf-8") as f:
         plan = f.read()

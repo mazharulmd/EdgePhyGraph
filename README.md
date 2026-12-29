@@ -8,7 +8,7 @@
 
 > **Read this first.** The repository holds two generations of results.
 > **Benchmark v1** (`results/full_paper/`) is the run behind the current manuscript. An audit found that it leaks the attack label and tests on the training attacks, so its near-perfect scores do not show generalization ([details](docs/benchmark_v2_and_ami.md#1-defects-of-v1)).
-> **Benchmark v2** (`experiments/v2/`) fixes this and is the one to use for new work. Its language-model stage is prepared ([`experiments/rca_v2/`](experiments/rca_v2/README.md)) but has not been run yet.
+> **Benchmark v2** (`experiments/v2/`) fixes this and is the one to use for new work. Its language-model stage ([`experiments/rca_v2/`](experiments/rca_v2/README.md)) shows a small gain from graph tokens and a fixed template that beats the language model.
 
 ## Contents
 
@@ -156,6 +156,24 @@ Details: [results and failures](docs/benchmark_v2_and_ami.md#4-results).
 
 FLOPs exclude the linear solves of AMI.
 
+### Root-cause reports on v2
+
+Qwen2.5-7B, 39-bus grid, three dataset seeds, mean (sample standard deviation) in %. The metric, the tests and the conclusion rules were [fixed before the run](experiments/rca_v2/PLAN.md). Full tables: [`summary_7B.md`](experiments/rca_v2/summary_7B.md).
+
+| System | Accuracy, test | Target F1, test | PCS strict, test | Accuracy, zero-day | Target F1, zero-day |
+|---|---:|---:|---:|---:|---:|
+| Detector + fixed template, no language model | **73.2 (3.5)** | **57.7** | **24.5** | **73.0 (1.2)** | **52.0** |
+| QLoRA with detector text and graph tokens (full) | 68.3 (4.3) | 56.1 | 13.6 | 60.7 (3.2) | 8.2 |
+| QLoRA with detector text | 66.1 (4.5) | 52.2 | 7.3 | 59.9 (1.2) | 6.0 |
+| QLoRA with graph tokens | 63.4 (1.6) | 42.2 | 11.8 | 54.5 (0.5) | 1.2 |
+| QLoRA with telemetry text only | 33.6 (0.6) | 0.0 | 7.9 | 32.8 (1.4) | 0.0 |
+| Nearest training report | 44.3 (1.4) | 17.8 | 17.9 | 37.9 (1.8) | 0.0 |
+| Zero-shot | 12.0 (0.5) | 0.0 | 0.0 | 12.4 (0.1) | 0.0 |
+
+- Graph tokens add 2.2 points to the detector text on the test split (95% CI 0.7 to 3.6, Holm p = 0.003, positive in all seeds). On the zero-day split the gain is 0.7 points and not significant (p = 0.25).
+- The template is 4.9 points (test) and 12.3 points (zero-day) more accurate than the full model, both p < 0.001. **Use the template, not the language model, if accuracy is what you need.**
+- The telemetry-only model reports normal operation in all 660 windows, so the large margin over it says little about graph tokens.
+
 ### Published v1 run (kept for the record)
 
 Unmodified in [`results/full_paper/tables`](results/full_paper/tables). Not comparable with v2 and not evidence of generalization.
@@ -179,16 +197,6 @@ Fill these only from files written by the scripts. "–" means not run.
 | Jetson Orin Nano | AMI | – | – | – | – | – |
 | Jetson Orin Nano | PH-STGNN | – | – | – | – | – |
 
-**Root-cause reports on v2** (three language-model seeds, strict audit)
-
-| Variant | Class | Sign | Target | Action | OPF | PCS strict | Time (s) | Energy (J) |
-|---|---|---|---|---|---|---|---|---|
-| Text-only QLoRA | – | – | – | – | – | – | – | – |
-| Text hints, no graph tokens | – | – | – | – | – | – | – | – |
-| Graph tokens, no text hints | – | – | – | – | – | – | – | – |
-| Full model | – | – | – | – | – | – | – | – |
-| Nearest training report | – | – | – | – | – | – | – | – |
-
 ## Benchmark v2
 
 | | v1 (published) | v2 |
@@ -209,7 +217,7 @@ Per seed and grid: 605 episodes (330 train, 55 validation, 110 test, 110 zero-da
 notebooks/cells*/    sources of the two notebooks (edit here, then run scripts/build_notebook.py)
 scripts/             command-line tools listed above
 tests/               physics, leakage, model, audit and tooling tests, each with a failing control
-experiments/         new results (v2 benchmark, audit of v1) and the plan and inputs of the RCA rerun
+experiments/         new results (v2 benchmark, audit of v1, RCA rerun with its plan and inputs)
 results/             published v1 outputs, never modified
 checkpoints/         published v1 weights (Git LFS)
 docs/                benchmark v2 and AMI, methodology, earlier audit
@@ -221,7 +229,7 @@ paper/               manuscript sources
 - Simulated grids and traffic only. No field data and no hardware in the loop.
 - The attacker of v2 keeps known injections intact and stays below 50% of a bus's load. Other attackers are not covered.
 - AMI needs correct breaker status and `Y_bus`, and PMU angles at every bus.
-- The language-model stage was only evaluated on v1, where a nearest-neighbour lookup of training reports scores about as well.
+- The language-model stage was evaluated on one grid with one base model (Qwen2.5-7B) and three training runs per condition. A fixed template was more accurate.
 - Costs were measured on a server CPU. Nothing has been measured on an embedded device.
 
 ## Citation
