@@ -1,0 +1,265 @@
+{
+ "case": "ieee39",
+ "seed": 46,
+ "draws": 100,
+ "windows": {
+  "all": 50,
+  "gen_outage": 10,
+  "n1_line_trip": 10,
+  "nominal": 10,
+  "steep_load_ramp": 10,
+  "wan_congestion": 10
+ },
+ "false_alarms": {
+  "AMI": {
+   "all": 2.0,
+   "gen_outage": 0.0,
+   "n1_line_trip": 0.0,
+   "nominal": 0.0,
+   "steep_load_ramp": 10.0,
+   "wan_congestion": 0.0
+  },
+  "AMI w/o inversion": {
+   "all": 2.0,
+   "gen_outage": 0.0,
+   "n1_line_trip": 0.0,
+   "nominal": 0.0,
+   "steep_load_ramp": 10.0,
+   "wan_congestion": 0.0
+  },
+  "PH-STGNN": {
+   "all": 6.0,
+   "gen_outage": 0.0,
+   "n1_line_trip": 0.0,
+   "nominal": 10.0,
+   "steep_load_ramp": 10.0,
+   "wan_congestion": 10.0
+  },
+  "ARMA-GNN": {
+   "all": 4.0,
+   "gen_outage": 0.0,
+   "n1_line_trip": 0.0,
+   "nominal": 0.0,
+   "steep_load_ramp": 10.0,
+   "wan_congestion": 10.0
+  }
+ },
+ "caught": {
+  "AMI": {
+   "0.25": {
+    "K1": {
+     "all": 100.0,
+     "gen_outage": 100.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K10": {
+     "all": 100.0,
+     "gen_outage": 100.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K100": {
+     "all": 100.0,
+     "gen_outage": 100.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    }
+   },
+   "0.5": {
+    "K1": {
+     "all": 100.0,
+     "gen_outage": 100.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K10": {
+     "all": 100.0,
+     "gen_outage": 100.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K100": {
+     "all": 100.0,
+     "gen_outage": 100.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    }
+   }
+  },
+  "AMI w/o inversion": {
+   "0.25": {
+    "K1": {
+     "all": 85.0,
+     "gen_outage": 55.300000000000004,
+     "n1_line_trip": 89.2,
+     "nominal": 92.30000000000001,
+     "steep_load_ramp": 94.0,
+     "wan_congestion": 94.19999999999999
+    },
+    "K10": {
+     "all": 46.2,
+     "gen_outage": 1.0,
+     "n1_line_trip": 44.0,
+     "nominal": 60.0,
+     "steep_load_ramp": 64.0,
+     "wan_congestion": 62.0
+    },
+    "K100": {
+     "all": 8.0,
+     "gen_outage": 0.0,
+     "n1_line_trip": 10.0,
+     "nominal": 0.0,
+     "steep_load_ramp": 20.0,
+     "wan_congestion": 10.0
+    }
+   },
+   "0.5": {
+    "K1": {
+     "all": 99.38,
+     "gen_outage": 97.1,
+     "n1_line_trip": 100.0,
+     "nominal": 99.8,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K10": {
+     "all": 94.19999999999999,
+     "gen_outage": 73.0,
+     "n1_line_trip": 100.0,
+     "nominal": 98.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K100": {
+     "all": 80.0,
+     "gen_outage": 10.0,
+     "n1_line_trip": 100.0,
+     "nominal": 90.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    }
+   }
+  },
+  "PH-STGNN": {
+   "0.25": {
+    "K1": {
+     "all": 77.98,
+     "gen_outage": 7.3999999999999995,
+     "n1_line_trip": 93.5,
+     "nominal": 96.1,
+     "steep_load_ramp": 96.7,
+     "wan_congestion": 96.2
+    },
+    "K10": {
+     "all": 56.99999999999999,
+     "gen_outage": 0.0,
+     "n1_line_trip": 57.99999999999999,
+     "nominal": 79.0,
+     "steep_load_ramp": 77.0,
+     "wan_congestion": 71.0
+    },
+    "K100": {
+     "all": 14.000000000000002,
+     "gen_outage": 0.0,
+     "n1_line_trip": 10.0,
+     "nominal": 30.0,
+     "steep_load_ramp": 20.0,
+     "wan_congestion": 10.0
+    }
+   },
+   "0.5": {
+    "K1": {
+     "all": 83.86,
+     "gen_outage": 19.3,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K10": {
+     "all": 80.0,
+     "gen_outage": 0.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    },
+    "K100": {
+     "all": 80.0,
+     "gen_outage": 0.0,
+     "n1_line_trip": 100.0,
+     "nominal": 100.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 100.0
+    }
+   }
+  },
+  "ARMA-GNN": {
+   "0.25": {
+    "K1": {
+     "all": 74.64,
+     "gen_outage": 0.6,
+     "n1_line_trip": 90.9,
+     "nominal": 92.2,
+     "steep_load_ramp": 94.69999999999999,
+     "wan_congestion": 94.8
+    },
+    "K10": {
+     "all": 44.0,
+     "gen_outage": 0.0,
+     "n1_line_trip": 45.0,
+     "nominal": 55.00000000000001,
+     "steep_load_ramp": 62.0,
+     "wan_congestion": 57.99999999999999
+    },
+    "K100": {
+     "all": 4.0,
+     "gen_outage": 0.0,
+     "n1_line_trip": 0.0,
+     "nominal": 0.0,
+     "steep_load_ramp": 10.0,
+     "wan_congestion": 10.0
+    }
+   },
+   "0.5": {
+    "K1": {
+     "all": 79.84,
+     "gen_outage": 0.1,
+     "n1_line_trip": 100.0,
+     "nominal": 99.2,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 99.9
+    },
+    "K10": {
+     "all": 78.8,
+     "gen_outage": 0.0,
+     "n1_line_trip": 100.0,
+     "nominal": 95.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 99.0
+    },
+    "K100": {
+     "all": 76.0,
+     "gen_outage": 0.0,
+     "n1_line_trip": 100.0,
+     "nominal": 90.0,
+     "steep_load_ramp": 100.0,
+     "wan_congestion": 90.0
+    }
+   }
+  }
+ }
+}
