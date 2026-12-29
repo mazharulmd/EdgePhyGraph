@@ -7,6 +7,8 @@ import numpy as np
 import pytest
 
 import build_notebook
+import paper_numbers
+import stress_v2
 import summarize
 import train_eval
 
@@ -37,6 +39,12 @@ def test_cluster_tests_have_power_and_level():
     assert np.mean([summarize.sign_flip_p(rng.normal(0, 1, 40), n=500, seed=i) < 0.05 for i in range(200)]) < 0.12
     d, lo, hi = summarize.bootstrap_f1_diff([[9, 2]] * 50, [[5, 8]] * 50)
     assert lo > 0 and d > 0
+    # With groups, the estimate is the difference of the per-seed means printed in the tables.
+    a, b, g = rng.integers(1, 9, (60, 2)), rng.integers(1, 9, (60, 2)), np.repeat([42, 43, 44], 20)
+    f1 = lambda x: 200 * x[:, 0].sum() / (2 * x[:, 0].sum() + x[:, 1].sum())
+    want = np.mean([f1(a[g == s]) - f1(b[g == s]) for s in (42, 43, 44)])
+    got, lo, hi = summarize.bootstrap_f1_diff(a, b, groups=g)
+    assert abs(got - want) < 1e-9 and lo < got < hi and abs(summarize.bootstrap_f1_diff(a, b)[0] - want) > 1e-6
 
 
 def test_refuses_to_write_into_published_results(monkeypatch, capsys):
@@ -67,3 +75,48 @@ def test_profiler_skips_only_untrained_defaults(tmp_path):
     assert pe.select_models(None, None, "ieee39", 1) == (pe.DEFAULT_MODELS, [])     # no weights: cost only
     with pytest.raises(FileNotFoundError, match="AMI"):                             # control: asked for by name
         pe.select_models(["AMI"], str(tmp_path), "ieee39", 1)
+
+
+def test_alarm_after_k_windows():
+    from types import SimpleNamespace
+    ws = SimpleNamespace(splits={"test": [{"episode_id": e, "y_graph": y} for e, ys in
+                                          (("a", [0, 0, 0, 0]), ("b", [0, 0, 0, 0]), ("c", [0, 1, 1, 1])) for y in ys]})
+    det = np.array([1, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 1], bool)
+    r = stress_v2.operating(ws, "test", det)
+    assert r["k1"]["benign_with_alarm"] == 100 and r["k2"]["benign_with_alarm"] == 50 and r["k3"]["benign_with_alarm"] == 0
+    assert r["k1"]["caught_by_window"][:2] == [0, 100] and r["k2"]["caught_by_window"][:3] == [0, 0, 100]
+    assert r["k3"]["attacks_caught"] == 0
+
+
+@pytest.mark.parametrize("edit, reason", [
+    (lambda t: t, None),
+    (lambda t: t.replace("gain of 3.1 points", "gain of 3.2 points"), "not found"),
+    (lambda t: t.replace("reaches 77.0", "drops to 77.0"), "not found")])
+def test_paper_number_check_can_fail(edit, reason):
+    from types import SimpleNamespace
+    res = SimpleNamespace(loc=lambda: "77.0", gain=lambda: "3.1", positive=lambda: True)
+    tex, src = paper_numbers.fill("The detector reaches @@loc()@@\\%, a gain of @@gain()@@ points. @@!positive()@@", res)
+    assert tex == "The detector reaches 77.0\\%, a gain of 3.1 points."
+    bad = paper_numbers.check(edit(tex), src, res)
+    assert (not bad) if reason is None else (bad and all(reason in b for b in bad))
+    if reason is None:                                        # changed results fail without any edit
+        assert len(paper_numbers.check(tex, src, SimpleNamespace(loc=lambda: "76.9", gain=res.gain, positive=lambda: False))) == 2
+
+
+def test_baseline_settings_are_the_best_ones_tried():
+    with open(os.path.join(build_notebook.ROOT, "experiments", "v2", "tuning.json")) as f:
+        tuned = json.load(f)["models"]
+    score = lambda r: r["det_auc_pr"] + r["loc_f1"]
+    assert {m: max((score(r), (r["hidden"], r["lr"])) for r in v["tried"])[1] for m, v in tuned.items()} == train_eval.TUNED
+    assert all(len(v["tried"]) == 4 for v in tuned.values()) and "AMI" not in tuned
+
+
+def test_overleaf_zip_holds_the_current_paper():
+    import re
+    import zipfile
+    paper = os.path.join(build_notebook.ROOT, "paper")
+    read = lambda p: open(os.path.join(paper, p), "rb").read()
+    figures = re.findall(r"\\includegraphics(?:\[[^]]*\])?\{([^}]*)\}", read("main.tex").decode())
+    with zipfile.ZipFile(os.path.join(paper, "EdgePhyGraph_SLM_Overleaf.zip")) as z:
+        assert set(z.namelist()) == {"main.tex", "references.bib", *figures} and figures
+        assert all(z.read(n) == read(n) for n in z.namelist())

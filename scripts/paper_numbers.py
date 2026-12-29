@@ -1,0 +1,279 @@
+"""
+Binds every result quoted in paper/main.tex to the file it comes from.
+
+    python scripts/paper_numbers.py                                  # check paper/main.tex
+    python scripts/paper_numbers.py --fill draft.tex                 # fill @@expression@@ and write main.tex
+
+paper/number_sources.json lists each number with the expression that computes it and the text around it.
+The check recomputes the expression from the result files and looks for the number in that context, so
+a stale number, a changed result and an edited sentence all fail.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CASES, SPLITS = ("ieee39", "ieee118"), ("test", "zeroday")
+METHODS = [("WLS-LNR", "Residual test (WLS)"), ("1-NN", "Nearest window"), ("Change rule", "Largest change"),
+           ("Delay rule", "Slowest gateway"), ("CNN-BiLSTM", "CNN-BiLSTM"), ("Transformer", "Transformer"),
+           ("ChebNet", "ChebNet~\\cite{defferrard2016chebnet}"), ("ARMA-GNN", "ARMA-GNN~\\cite{boyaci2022joint}"),
+           ("TCN-GCN", "TCN-GCN~\\cite{yu2024localization}"), ("PH-STGNN", "PH-STGNN (our encoder)"),
+           ("AMI", "\\textbf{EdgePhyGraph}")]
+PARTS = [("AMI w/o inversion", "Inversion (MLP predicts bias)"), ("AMI w/o physics layer", "\\quad and physics readout"),
+         ("AMI w/o sparse prior", "Sparse prior (ridge instead)"), ("AMI w/o zero-injection reduction", "Zero-injection reduction"),
+         ("AMI static topology", "Current topology"), ("AMI phy-only", "Traffic features")]
+WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+
+
+class Results:
+    """Every method returns the string that is printed in the paper."""
+
+    def __init__(self, root=ROOT):
+        load = lambda p: json.load(open(os.path.join(root, "experiments", p), encoding="utf-8"))
+        self.det, self.dev_free = load("v2/summary.json"), load("v2/summary_later_seeds.json")
+        self.stress, facts = load("v2/stress/summary.json"), load("v2/dataset_facts.json")
+        self.data, self.sets = facts["mean"], facts["runs"]
+        self.audit, self.rca = load("audit_v1/audit.json"), load("rca_v2/summary_7B.json")
+        self.prof = {c: {r["model"]: r for r in load(f"v2/profile_{c}.json")["rows"]} for c in CASES}
+
+    def row(self, case, split, model, det=None):
+        return next(r for r in (det or self.det)[f"{case}/{split}"] if r["model"] == model)
+
+    # ---- detection --------------------------------------------------------------------------------
+    def m(self, case, split, model, metric, d=1):
+        return f"{self.row(case, split, model)[metric][0]:.{d}f}"
+
+    def ms(self, case, split, model, metric, d=1):
+        mean, std = self.row(case, split, model)[metric]
+        return f"{mean:.{d}f} ({std:.{d}f})"
+
+    def baselines(self, case, split):
+        return [r for r in self.det[f"{case}/{split}"] if not r["model"].startswith("AMI")]
+
+    def best(self, case, split, metric="loc_f1"):
+        return max(self.baselines(case, split), key=lambda r: r[metric][0])
+
+    def best_gain(self, case, split):
+        return f"{self.row(case, split, 'AMI')['loc_f1'][0] - self.best(case, split)['loc_f1'][0]:.1f}"
+
+    def gain(self, case, split, model, later=False):
+        return f"{abs(self.row(case, split, model, self.dev_free if later else None)['d_loc'][0]):.1f}"
+
+    def ci(self, case, split, model, later=False):
+        _, lo, hi = self.row(case, split, model, self.dev_free if later else None)["d_loc"]
+        return f"${lo:.1f}$ to ${hi:.1f}$"
+
+    def p(self, case, split, model):
+        p = self.row(case, split, model)["p_det_holm"]
+        return "<0.001" if p < 0.001 else f"={p:.3f}" if p < 0.1 else f"={p:.2f}"
+
+    def nseeds(self):
+        n = {len(r["seeds"]) for t in self.det.values() for r in t}
+        assert len(n) == 1, f"methods have different numbers of seeds: {n}"
+        return WORDS[n.pop()]
+
+    def nseedsW(self):
+        return self.nseeds().capitalize()
+
+    def nbase(self):
+        n = {len(self.baselines(c, s)) for c in CASES for s in SPLITS}
+        assert n == {len(METHODS) - 1}, n
+        return WORDS[n.pop()]
+
+    def nbaseW(self):
+        return self.nbase()
+
+    # ---- data, audit, cost ------------------------------------------------------------------------
+    def fact(self, case, *keys, d=1):
+        v = self.data[case]
+        for k in keys:
+            v = v[k]
+        return f"{v:.{d}f}"
+
+    def maxforge(self, case):
+        """Largest forged injection at any bus over all splits and dataset seeds (p.u.)."""
+        return f"{max(r[s]['largest_forged_injection_pu'] for r in self.sets if r['case'] == case for s in ('train', 'val', *SPLITS)):.1f}"
+
+    def au(self, key):
+        return f"{100 * {'nn_test': self.audit['one_nn_test_det_f1'], 'nn_zd': self.audit['one_nn_zeroday_det_f1'], 'pad_test': self.audit['padding_rule_test']['f1']}[key]:.1f}"
+
+    def lat(self, case, model, q, d=1):
+        return f"{self.prof[case][model][f'lat_ms_{q}']:.{d}f}"
+
+    def params(self, model):
+        return f"{self.prof['ieee39'][model]['params'] / 1e3:.0f}"
+
+    # ---- stress -----------------------------------------------------------------------------------
+    def st(self, case, part, *keys, d=1):
+        v = self.stress[case][part]
+        for k in keys:
+            v = v[k]
+        return f"{v[0]:.{d}f}"
+
+    def delta(self, case, cond, model, base=None):
+        """Loss of Loc-F1 (points) of altered test windows against the stored ones."""
+        o = self.stress[case]
+        base = o["altered"][base] if base else o["stored"]["test"]
+        return f"{base[model]['loc_f1'][0] - o['altered'][cond][model]['loc_f1'][0]:.1f}"
+
+    def drift(self, case):
+        """Load change (in % of the true injections) at which holding the last clean reading has the error of AMI."""
+        r = self.stress[case]["stored"]["test"]["AMI"]["recovery"]["all"]
+        a, h = r["AMI"]["pq_pu"][0], r["last clean window"]["pq_pu"][0]
+        return f"{100 * (a * a - h * h) ** 0.5 / r['pq_true_rms'][0]:.0f}"
+
+    # ---- reports ----------------------------------------------------------------------------------
+    def rc(self, split, a, b, d=1):
+        return f"{abs(self.rca['tests_accuracy'][split][f'{a} - {b}']['diff']):.{d}f}"
+
+    def rci(self, split, a, b):
+        lo, hi = self.rca["tests_accuracy"][split][f"{a} - {b}"]["ci95"]
+        return f"${lo:.1f}$ to ${hi:.1f}$"
+
+    def rp(self, split, a, b):
+        p = self.rca["tests_accuracy"][split][f"{a} - {b}"]["p_holm"]
+        return "<0.001" if p < 0.001 else f"={p:.3f}" if p < 0.1 else f"={p:.2f}"
+
+    # ---- tables -----------------------------------------------------------------------------------
+    def table_main(self):
+        cols = [(c, s, k) for c in CASES for s, k in (("test", "det_f1"), ("test", "far"), ("test", "loc_f1"),
+                                                      ("zeroday", "det_f1"), ("zeroday", "loc_f1"))]
+        rows = []
+        for m, label in METHODS:
+            cells = []
+            for c, s, k in cols:
+                v = {x: round(self.row(c, s, x)[k][0], 1) for x, _ in METHODS}
+                top = (min if k == "far" else max)(v.values())
+                mean, std = self.row(c, s, m)[k]
+                cells.append((f"\\textbf{{{mean:.1f}}}" if v[m] == top else f"{mean:.1f}") + f" ({std:.1f})")
+            rows.append(label + " & " + " & ".join(cells) + " \\\\")
+        rows.insert(4, "\\midrule"), rows.insert(-1, "\\midrule")
+        return "\n".join(rows)
+
+    def table_abl(self):
+        rows, err = [], lambda m: [self.m(c, "test", m, "pq_rmse_pu_recovered", 3) for c in CASES
+                                   if any(r["model"] == m for r in self.det[f"{c}/test"])]
+        for m, label in PARTS:
+            cells = []
+            for c in CASES:
+                for s in SPLITS:
+                    r = next((r for r in self.det[f"{c}/{s}"] if r["model"] == m), None)
+                    if r is None:
+                        cells.append("--")
+                        continue
+                    d, lo, hi = -r["d_loc"][0], -r["d_loc"][2], -r["d_loc"][1]
+                    mean = f"$\\mathbf{{{d:+.1f}}}$" if lo > 0 or hi < 0 else f"${d:+.1f}$"
+                    cells.append(f"{mean} [${lo:.1f}$, ${hi:.1f}$]")
+            rows.append(label + " & " + " & ".join(cells + (err(m) + ["--"])[:2]) + " \\\\")
+        rows.append("\\midrule")
+        rows.append("Nothing removed & " + " & ".join(["0"] * 4 + err("AMI")) + " \\\\")
+        return "\n".join(rows)
+
+    def table_ops(self):
+        rows = []
+        for k, label in ((1, "1 window"), (2, "2 windows"), (3, "3 windows")):
+            for m, name in (("AMI", "EdgePhyGraph"), ("PH-STGNN", "PH-STGNN")):
+                o = [self.stress[c]["stored"]["test"][m]["operating"][f"k{k}"] for c in CASES]
+                rows.append(f"{label if m == 'AMI' else ''} & {name} & " + " & ".join(
+                    f"{x['benign_with_alarm'][0]:.1f} & {x['attacks_caught'][0]:.1f}" for x in o) + " \\\\")
+        return "\n".join(rows)
+
+    def table_rec(self):
+        rows = []
+        for k, label in (("received", "Received (forged)"), ("window start", "Hold first frames of the window"),
+                         ("AMI", "EdgePhyGraph"), ("last clean window", "Hold last clean window$^\\ast$")):
+            cells = [f"{self.stress[c]['stored']['test']['AMI']['recovery'][w][k]['pq_pu'][0]:.3f}"
+                     for c in CASES for w in ("all", "onset", "ongoing")]
+            rows.append(label + " & " + " & ".join(cells) + " \\\\")
+        return "\n".join(rows)
+
+    def table_rca(self):
+        T, rows = self.rca["table"], []
+        cols = [(s, k) for s in SPLITS for k in ("accuracy", "target_f1")]
+        names = [("text", "Telemetry text only"), ("tokens", "\\quad + graph tokens"), ("hints", "\\quad + detector text"),
+                 ("full", "\\quad + both"), ("full_shuffled", "\\quad + both, wrong tokens$^\\ast$"),
+                 ("nearest_report", "Nearest training report"), ("template", "Detector + template")]
+        for n, label in names:
+            cells = []
+            for s, k in cols:
+                mean, std = T[s][n][k]
+                top = max(round(T[s][x][k][0], 1) for x, _ in names)
+                cells.append((f"\\textbf{{{mean:.1f}}}" if round(mean, 1) == top else f"{mean:.1f}") + f" ({std:.1f})")
+            rows.append(label + " & " + " & ".join(cells) + " \\\\")
+        rows.insert(5, "\\midrule")
+        return "\n".join(rows)
+
+
+def flat(s):
+    return re.sub(r"\s+", " ", s)
+
+
+def evaluate(expr, res):
+    env = {k: getattr(res, k) for k in dir(res) if not k.startswith("_")}
+    return eval(expr, {"__builtins__": {"abs": abs, "min": min, "max": max, "all": all, "any": any, "round": round, "float": float,
+                                        "len": len}, "CASES": CASES, "SPLITS": SPLITS, **env})
+
+
+def fill(draft, res):
+    """Replaces @@expression@@ by its value and @@!condition@@ (a claim made in words) by nothing."""
+    out, sources, pos = [], [], 0
+    for m in re.finditer(r"[ \t]*@@!(.+?)@@|@@(.+?)@@", draft, re.S):
+        out.append(draft[pos:m.start()])
+        pos = m.end()
+        if m.group(1):
+            if not evaluate(m.group(1), res):
+                raise SystemExit(f"claim is false: {m.group(1)}")
+            sources.append({"claim": m.group(1)})
+        else:
+            v = str(evaluate(m.group(2), res))
+            sources.append({"expr": m.group(2), "value": v, "at": sum(map(len, out))})
+            out.append(v)
+    out.append(draft[pos:])
+    tex = "".join(out)
+    for s in sources:
+        if "at" in s:
+            i = s.pop("at")
+            s["before"], s["after"] = flat(tex[max(0, i - 40):i]), flat(tex[i + len(s["value"]):i + len(s["value"]) + 25])
+    return tex, sources
+
+
+def check(tex, sources, res):
+    text, bad = flat(tex), []
+    for s in sources:
+        if "claim" in s:
+            if not evaluate(s["claim"], res):
+                bad.append(f"claim is false: {s['claim']}")
+            continue
+        now = str(evaluate(s["expr"], res))
+        if now != s["value"]:
+            bad.append(f"{s['expr']}: result files give {now!r}, the paper was built with {s['value']!r}")
+        elif flat(s["before"] + now + s["after"]) not in text:
+            bad.append(f"{s['expr']} = {now!r} not found after {s['before']!r}")
+    return bad
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--fill", metavar="DRAFT")
+    ap.add_argument("--tex", default=os.path.join(ROOT, "paper", "main.tex"))
+    ap.add_argument("--sources", default=os.path.join(ROOT, "paper", "number_sources.json"))
+    a = ap.parse_args()
+    res = Results()
+    if a.fill:
+        tex, sources = fill(open(a.fill, encoding="utf-8").read(), res)
+        with open(a.tex, "w", encoding="utf-8", newline="\n") as f:
+            f.write(tex)
+        with open(a.sources, "w", encoding="utf-8", newline="\n") as f:
+            json.dump(sources, f, indent=1)
+        print(f"wrote {a.tex} with {len(sources)} bound numbers, tables and claims")
+        return
+    sources = json.load(open(a.sources, encoding="utf-8"))
+    bad = check(open(a.tex, encoding="utf-8").read(), sources, res)
+    print("\n".join(bad) if bad else f"all {len(sources)} numbers, tables and claims agree with the result files")
+    sys.exit(bool(bad))
+
+
+if __name__ == "__main__":
+    main()
