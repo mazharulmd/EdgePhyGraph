@@ -110,8 +110,9 @@ python -m pytest
 | 3d. Facts about the datasets | `python scripts/dataset_facts.py --data data/*.pkl --out experiments/v2/dataset_facts.json` |
 | 3e. Attacks during benign events, attacker who queries the detector | `python scripts/adaptive_attack.py --data data/ieee39_s42.pkl`, then `python scripts/adaptive_attack.py --summarize experiments/v2/adaptive` |
 | 3f. Calibration of the forecast | `python scripts/calibration.py --data data/*.pkl --out experiments/v2/calibration.json` |
-| 3g. Fig. 2 | `python scripts/plot_stress.py` |
-| 3h. Check every number in the manuscript against the result files | `python scripts/paper_numbers.py` |
+| 3g. The example window of Fig. 2 | `python scripts/example_window.py --data data/ieee39_s43.pkl --out experiments/v2/example_window.json` |
+| 3h. Figures of the paper | `python scripts/generate_fig1_architecture.py`, `python scripts/plot_results.py`, `python scripts/plot_stress.py` |
+| 3i. Check every number in the manuscript against the result files | `python scripts/paper_numbers.py` |
 | 4. Cost on this device | `python scripts/profile_edge.py --data data/ieee39_s42.pkl --weights experiments/v2 experiments/v2/baselines --out experiments/v2/profile_ieee39` |
 | 5. Audit of the published run | `python scripts/audit_published_run.py --out experiments/audit_v1/audit.json` |
 | 6. Colab notebooks from their cells | `python scripts/build_notebook.py` |

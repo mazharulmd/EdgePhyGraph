@@ -8,7 +8,7 @@ This checklist covers every field and step required to submit **`EdgePhyGraph`**
 
 1. Upload **`paper/EdgePhyGraph_SLM_Overleaf.zip`** to Overleaf (`New Project -> Upload Project`).
 2. Set **Menu -> Compiler** to **`pdfLaTeX`** and **TeX Live** to **2024 or newer**.
-3. Open **`main.tex`** lines **28–36** and replace ONLY the 5 author metadata placeholders:
+3. Open **`main.tex`** lines **32–40** and replace ONLY the 5 author metadata placeholders:
    - Author names and IEEE membership grades (`Student Member, IEEE` / `Member, IEEE` / `Senior Member, IEEE`)
    - Corresponding author name
    - `[Department]`, `[University]`, `[City, Country]`, `[author@university.edu]`, `[0000-0000-0000-0000]`
@@ -18,7 +18,7 @@ This checklist covers every field and step required to submit **`EdgePhyGraph`**
 4. Recompile and verify:
    - **0 LaTeX/BibTeX errors** and **0 `[?]` / `??`** unresolved citations or cross-references
    - **Total page count <= 8 pages** (currently 8 pages with pdfLaTeX / TeX Live 2023; complimentary limit is 8 pages on Traditional/Subscription track)
-   - Tables I–VIII and Figs. 1–2 sit cleanly with no margin overflow
+   - Tables I–III and Figs. 1–6 sit cleanly with no margin overflow
 5. Download the Overleaf-compiled **`main.pdf`** — upload **that** PDF to IEEE Author Portal (`paper/EdgePhyGraph_SLM_Paper.pdf` is a local pdfLaTeX build that still has the author placeholders).
 6. Fill the same author details at the bottom of **`paper/cover_letter.tex`** (lines 38–40), compile or copy its text into the Cover Letter field.
 
@@ -33,8 +33,8 @@ This checklist covers every field and step required to submit **`EdgePhyGraph`**
 - **Publication Model:** `Traditional (Subscription)` — **\$0 APC** for <= 8 pages (mandatory overlength fee applies from page 9)
 - **Title:**
   > EdgePhyGraph: Locating Stealthy AC False Data Injection in Smart-Grid IIoT by Inverting the Attack Manifold
-- **Abstract (242 words — within IEEE IoT-J's 150–250 word single-paragraph limit, 0 citations):**
-  > Substation gateways and phasor measurement units make the smart grid an Industrial Internet of Things (IIoT) system, and an attacker on these links can forge telemetry that satisfies the AC power-flow equations. Such false data injection attacks (FDIAs) pass residual tests. Learned detectors classify them, although their form is known: a state bias mapped through the power-flow equations. We present EdgePhyGraph, a detector that inverts this map. A graph network forecasts the injections without an attack, their uncertainty, and a sparse prior. A differentiable layer solves for the state bias on the current AC Jacobian and returns alarm, location, and correction. We show that no snapshot test can beat its false-alarm rate on such attacks, and we bound any detector by how well the injections can be predicted. On our earlier benchmark, a nearest-neighbor lookup reaches 97.6% detection F1. We release a corrected one, where it reaches 45.9%. Over five dataset seeds, EdgePhyGraph localizes known targets on the 39-bus grid as well as the best of ten baselines. It improves localization F1 by 2.3 points for unseen targets and by 9.0 points on the 118-bus grid. With one gateway silent, it keeps 72.1% on 39 buses, and a tuned graph network 66.4%. The least visible of 100 random attacks of 25% size is still caught in 90.0% of cases on 39 buses, but only in 0.8% on 118 buses. A fixed template writes more accurate incident reports than a 7B language model.
+- **Abstract (240 words — within IEEE IoT-J's 150–250 word single-paragraph limit, 0 citations):**
+  > Substation gateways and phasor measurement units make the smart grid an Industrial Internet of Things (IIoT) system, and an attacker on these links can forge telemetry that satisfies the AC power-flow equations. Such false data injection attacks (FDIAs) pass residual tests. Their form is known, a state bias mapped through the power-flow equations, and our detector EdgePhyGraph inverts this map. A graph network forecasts the injections without an attack, their uncertainty, and a sparse prior. A differentiable layer solves for the state bias on the current AC Jacobian and returns alarm, location, and correction. We show that no snapshot test can beat its false-alarm rate on such attacks, and that any detector of the forged values is bounded by how well the injections can be predicted. A nearest-neighbor lookup reaches 97.6% detection F1 on our earlier benchmark. We release a corrected one, where it reaches 45.9%. Over five dataset seeds, EdgePhyGraph localizes known targets on the 39-bus grid as well as the best of ten baselines. It improves localization F1 by 2.3 points for unseen targets and by 9.0 points on the 118-bus grid. With one gateway silent, it keeps 72.1% on 39 buses, and a tuned graph network 66.4%. The least visible of 100 random attacks of 25% size is still caught in 90.0% of cases on 39 buses, but only in 0.8% on 118 buses. A fixed template writes more accurate incident reports than a 7B language model.
 - **Keywords (Alphabetical — IEEE IoT-J Style):**
   `AC state estimation`, `attack localization`, `cyber-physical security`, `false data injection attack (FDIA)`, `graph neural network`, `Industrial Internet of Things (IIoT)`, `physics-informed learning`, `smart grid`
 

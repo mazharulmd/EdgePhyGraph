@@ -189,6 +189,17 @@ class Results:
         """Highest share of caught attacks among the other detectors."""
         return max((self.ad(case, m, k, "all", size) for m in self.adaptive[case]["caught"] if m not in but), key=float)
 
+    def ex(self, key):
+        """Facts of the example window (scripts/example_window.py)."""
+        with open(os.path.join(self.root, "v2/example_window.json"), encoding="utf-8") as f:
+            e = json.load(f)
+        hit = [p > e["t_node"] for p in e["node_probability"]]
+        sizes = [(abs(t), abs(h)) for t, h in zip(e["true_dP"], e["estimated_dP"]) if abs(t) > 0.02]
+        return {"attacked_windows": str(e["attacked_windows"]), "changed": str(sum(e["y_node"])),
+                "found": str(sum(h and bool(y) for h, y in zip(hit, e["y_node"]))), "false": str(sum(h and not y for h, y in zip(hit, e["y_node"]))),
+                "targets": str(len(e["target_buses"])), "targets_found": str(sum(hit[b] for b in e["target_buses"])),
+                "shrunk": all(h < t for t, h in sizes)}[key]
+
     def outage(self, case, model):
         """Loss of Loc-F1 (points) in outage windows when the topology is stale."""
         o = self.stress[case]["altered"]
@@ -208,6 +219,9 @@ class Results:
     # ---- reports ----------------------------------------------------------------------------------
     def rc(self, split, a, b, d=1):
         return f"{abs(self.rca['tests_accuracy'][split][f'{a} - {b}']['diff']):.{d}f}"
+
+    def rm(self, split, name, d=1):
+        return f"{self.rca['table'][split][name]['accuracy'][0]:.{d}f}"
 
     def rci(self, split, a, b):
         lo, hi = self.rca["tests_accuracy"][split][f"{a} - {b}"]["ci95"]
@@ -233,6 +247,7 @@ class Results:
         rows.insert(4, "\\midrule"), rows.insert(-1, "\\midrule")
         return "\n".join(rows)
 
+    # The five tables below are not in the 8-page version, which shows these results in figures and text.
     def table_abl(self):
         rows, err = [], lambda m: [self.m(c, "test", m, "pq_rmse_pu_recovered", 3) for c in CASES
                                    if any(r["model"] == m for r in self.det[f"{c}/test"])]
@@ -265,7 +280,7 @@ class Results:
     def table_stress(self):
         rows, conditions = [], [
             ("simulated", "nominal=0", "None"), ("simulated", "no_delay=0", "No interception delay"),
-            ("simulated", "noise_db=30", "Noise 30~dB"), ("simulated", "noise_db=25", "Noise 25~dB"),
+            ("simulated", "noise_db=25", "Noise 25~dB"),
             ("simulated", "load_diversity=0.12", "Load spread 12\\%"), ("simulated", "load_diversity=0.16", "Load spread 16\\%"),
             None, ("stored", "test", "None"), ("altered", "line_error=0.1", "Line parameters $\\pm$10\\%"),
             ("altered", "lost_gateways=1", "One gateway lost"), ("altered", "lost_gateways=2", "Two gateways lost"),
