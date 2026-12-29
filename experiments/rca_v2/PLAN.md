@@ -31,7 +31,8 @@ The published run cannot answer this. Its text-only baseline lacked both the gra
 Primary metric `accuracy`: the mean of the statements a report makes, each scored in [0, 1].
 
 - Attack windows: alarm raised, attack type, target buses (F1), cut-set buses (F1), gateways (F1). A missed attack scores 0 on all.
-- Benign windows: no alarm, correct event type, no isolation ordered. A false alarm scores 0 on all.
+- Benign windows: normal operation reported, correct event type, no isolation ordered. A false alarm scores 0 on all.
+- Text that reports neither an attack nor normal operation scores 0.
 
 Secondary, reported without tests: every single statement, the bias signs, the paper's PCS and EG-HR, and the strict PCS. PCS is not primary because it accepts reports that name the wrong attack.
 

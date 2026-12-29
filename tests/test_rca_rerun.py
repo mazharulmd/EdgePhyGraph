@@ -165,6 +165,8 @@ def test_missed_attack_and_false_alarm_score_zero(epg, packs):
     assert field_scores(epg, ben["rca_text"], ben)["accuracy"] == 1.0
     assert field_scores(epg, ben["rca_text"], atk)["accuracy"] == 0.0
     assert field_scores(epg, atk["rca_text"], ben)["accuracy"] == 0.0
+    for text in ("", "GW-1 bus 7 voltage", "Abnormal voltage after a generator outage. Mitigation: none."):       # no verdict, no credit
+        assert field_scores(epg, text, atk)["accuracy"] == field_scores(epg, text, ben)["accuracy"] == 0.0
 
 
 def test_controls_use_only_what_the_language_model_gets(epg, packs, sims):

@@ -37,6 +37,7 @@ FAMILY = (("full", "hints"), ("full", "text"), ("tokens", "text"), ("full", "ful
 METRICS = ("accuracy", "alarm", "event", "target_f1", "cutset_f1", "gateway_f1", "sign", "PCS", "PCS_strict", "EG_HR")
 BENIGN = {"nominal": "NOMINAL OPERATION", "wan_congestion": "WAN CONGESTION", "n1_line_trip": "N-1 LINE",
           "gen_outage": "GENERATOR OUTAGE", "steep_load_ramp": "LOAD RAMP"}
+SAYS_NORMAL = re.compile(r"\bNORMAL\b|NO FDIA|NO FALSE DATA INJECTION|NO CYBER INTRUSION")
 _C = {}
 
 
@@ -55,7 +56,8 @@ def field_scores(epg, text, row):
     One value in [0, 1] per statement of the report. `accuracy` is their mean:
       attack: alarm, attack type, target buses (F1), cut-set buses (F1), gateways (F1);
       benign: no alarm, event type, no isolation ordered.
-    A missed attack scores 0 on every statement, because the report names none of them.
+    A missed attack or a false alarm scores 0 on every statement, and so does text that reports neither
+    an attack nor normal operation.
     """
     up = text.upper().replace("_", " ")
     alarm = epg.predict_event_class_from_text(text)
@@ -70,7 +72,7 @@ def field_scores(epg, text, row):
         m = epg.BIAS_RE.search(text)
         s["sign"] = ok * float(bool(m) and (m.group(1), m.group(2)) == (row["dv_sign"], row["ddeg_sign"]))
         return s
-    ok = float(alarm == 0)
+    ok = float(alarm == 0 and bool(SAYS_NORMAL.search(up)))       # saying nothing is not reporting normal operation
     s = {"alarm": ok, "event": ok * (BENIGN[row["scenario"]] in up),
          "action": ok * float(bool(mit) and not re.search(r"isolate\s+GW|quarantin|block", mit, re.IGNORECASE)
                               and not epg.UNSAFE_ACTION_RE.search(mit))}
@@ -203,8 +205,12 @@ def main():
 
     keys = [(k, sorted(v)) for k, v in texts.items()]
     jobs = [(k[1], [packs[k[1]][1][i] for i in ids], [texts[k][i] for i in ids]) for k, ids in keys]
+    scored, n_done, n_all = {}, 0, sum(len(ids) for _, ids in keys)
+    print(f"checking {n_all} reports, each with a power-flow test of its mitigation, on {a.workers} processes", flush=True)
     with ProcessPoolExecutor(a.workers, initializer=_init, initargs=(a.case, sorted(packs))) as ex:
-        scored = {k: dict(zip(ids, r)) for (k, ids), r in zip(keys, ex.map(_score, jobs))}
+        for (k, ids), r in zip(keys, ex.map(_score, jobs)):
+            scored[k], n_done = dict(zip(ids, r)), n_done + len(ids)
+            print(f"  {n_done}/{n_all}", flush=True)
 
     systems = [n for n in LLM + CONTROLS if any(k[0] == n for k in scored)]
     table, per_seed = {}, {}
@@ -243,6 +249,7 @@ def main():
                "Tests below are provisional and must not be reported.", ""]
     if shortened:
         md += [f"**NOT A RESULT: made with --max-train or --max-eval** ({', '.join(shortened)}).", ""]
+    pv = lambda p: f"{p:.4f}" if p >= 1e-4 else "<0.0001"
     show = ("accuracy", "alarm", "event", "target_f1", "cutset_f1", "gateway_f1", "sign", "PCS", "PCS_strict", "EG_HR")
     for s in SPLITS:
         md += [f"## {s}: mean over dataset seeds, % (sd)", "", "| System | " + " | ".join(show) + " |", "|" + "---|" * (len(show) + 1)]
@@ -254,7 +261,7 @@ def main():
             md += [f"Paired tests on `accuracy`, {s}" + (" (primary)" if s == "test" else " (secondary)") + ", unit = episode:", "",
                    "| Comparison | Difference (pp) | 95% CI | p | p (Holm) | per seed |", "|---|---|---|---|---|---|"]
             for k, r in tests[s].items():
-                md.append(f"| {k} | {r['diff']:+.1f} | {r['ci95'][0]:+.1f} to {r['ci95'][1]:+.1f} | {r['p']:.4f} | {r['p_holm']:.4f} | "
+                md.append(f"| {k} | {r['diff']:+.1f} | {r['ci95'][0]:+.1f} to {r['ci95'][1]:+.1f} | {pv(r['p'])} | {pv(r['p_holm'])} | "
                           + ", ".join(f"{v:+.1f}" for v in r["per_seed"].values()) + f" (n={r['episodes']}) |")
             md.append("")
     if cost:
