@@ -38,7 +38,9 @@ class Results:
         self.adaptive = load("v2/adaptive/summary.json")
         self.data, self.sets, self.calib = facts["mean"], facts["runs"], load("v2/calibration.json")["mean"]
         self.audit, self.rca = load("audit_v1/audit.json"), load("rca_v2/summary_7B.json")
-        self.prof = {c: {r["model"]: r for r in load(f"v2/profile_{c}.json")["rows"]} for c in CASES}
+        prof = {c: load(f"v2/profile_{c}.json") for c in CASES}
+        self.prof = {c: {r["model"]: r for r in p["rows"]} for c, p in prof.items()}
+        self.cpus = {p["hardware"]["cpu"] for p in prof.values()}
 
     def row(self, case, split, model, det=None):
         return next(r for r in (det or self.det)[f"{case}/{split}"] if r["model"] == model)
@@ -64,6 +66,12 @@ class Results:
             return f"${d:+.1f}$"
         assert d > 0, f"{model} is better than AMI on {case}/{split}"
         return f"{d:.1f}"
+
+    def loss(self, case, split, model):
+        """Points by which `model` is better than AMI."""
+        d = self.row(case, split, model)["d_loc"][0]
+        assert d < 0, f"{model} is not better than AMI on {case}/{split}"
+        return f"{-d:.1f}"
 
     def per_dataset(self, case, split, model=None):
         return list(self.row(case, split, model or self.best(case, split)["model"])["d_loc_seeds"].values())
@@ -124,6 +132,11 @@ class Results:
 
     def au(self, key):
         return f"{100 * {'nn_test': self.audit['one_nn_test_det_f1'], 'nn_zd': self.audit['one_nn_zeroday_det_f1'], 'pad_test': self.audit['padding_rule_test']['f1']}[key]:.1f}"
+
+    def ghz(self):
+        """Clock rate of the CPU on which both cost profiles were measured."""
+        assert len(self.cpus) == 1, f"profiles from different CPUs: {self.cpus}"
+        return f"{float(re.search(r'@ ([0-9.]+)GHz', *self.cpus)[1]):.1f}"
 
     def lat(self, case, model, q, d=1):
         return f"{self.prof[case][model][f'lat_ms_{q}']:.{d}f}"

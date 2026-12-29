@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT"
+title: "EdgePhyGraph: Locating Stealthy AC False Data Injection in Smart-Grid IIoT by Inverting the Attack Manifold"
 message: "If you use this codebase, co-simulation testbed, checkpoints, or results in your research, please cite this repository and associated manuscript."
 type: software
 authors:
@@ -8,23 +8,22 @@ authors:
 repository-code: "https://github.com/mazharulmd/EdgePhyGraph"
 url: "https://github.com/mazharulmd/EdgePhyGraph"
 abstract: >-
-  EdgePhyGraph-SLM is a dual-timescale graph-language framework for AC False Data
-  Injection Attack (FDIA) detection, bus-level localization, and Root-Cause
-  Analysis (RCA) in Smart Grid Industrial Internet of Things (SG-IIoT)
-  infrastructures. It couples a pure-Python Pandapower + SimPy co-simulation
-  testbed (C37.118-style gateway traffic on IEEE 39-bus and 118-bus grids), a
-  Physics-Weighted Heterogeneous Spatio-Temporal GNN (PH-STGNN), a SwiGLU
-  projector, and 4-bit NF4 QLoRA Small Language Models (Qwen2.5-7B and 3B). An
-  audit of the original benchmark and a corrected version (v2) are included.
+  EdgePhyGraph detects and locates stealthy AC False Data Injection Attacks (FDIA)
+  in Smart Grid Industrial Internet of Things (IIoT) telemetry. A graph network
+  forecasts the injections of an attack-free grid, and a differentiable layer solves
+  for the state bias of the attacker on the AC Jacobian of the current topology
+  (Attack-Manifold Inversion). The repository holds a pure-Python Pandapower + SimPy
+  co-simulation benchmark for the IEEE 39-bus and 118-bus grids, the audit of its
+  earlier version, tuned graph baselines, stress tests, and a study of incident
+  reports written by a Qwen2.5-7B language model.
 keywords:
   - smart grid security
   - false data injection attack
-  - heterogeneous graph neural network
-  - small language model
-  - root-cause analysis
+  - attack localization
+  - AC state estimation
+  - graph neural network
+  - physics-informed learning
   - industrial internet of things
-  - edge intelligence
-  - physics-grounded AI
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-28"

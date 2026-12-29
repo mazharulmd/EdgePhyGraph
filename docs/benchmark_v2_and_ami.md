@@ -53,7 +53,7 @@ $$\mathcal L = \mathcal L_{graph} + 1.5\,\mathcal L_{cutset} + 1.5\,\mathcal L_{
 
 **Cost.** Four Cholesky factorizations of size 2|F| and two solves of size 2|Z| per window, cubic in the number of buses. This is the price of the method; see Section 5.
 
-### Closest work found (abstracts only, Consensus search, 2026-12-28)
+### Closest work found (abstracts only; Consensus, Crossref and arXiv, 2026-12-28 and 2026-12-29)
 
 | Work | What the abstract describes | Difference from AMI |
 |---|---|---|
@@ -66,8 +66,15 @@ $$\mathcal L = \mathcal L_{graph} + 1.5\,\mathcal L_{cutset} + 1.5\,\mathcal L_{
 | [Hybrid Supervised Physics-Informed Neural Network for Robust Power System State Estimation](https://consensus.app/papers/details/w:8943adcf-462e-4df5-b9dc-36b5ee4cd44a/?utm_source=claude_desktop) (Xu et al., 2026) | Power-flow equations as decoder of a state estimator | Estimates the state, not which part was forged |
 | [LBSCA: Learning Real-Time Power System State Estimation Under Hidden Adversarial Attacks](https://consensus.app/papers/details/w:8df3bb4b-8f50-4e4a-9575-2cc63c513f95/?utm_source=claude_desktop) (Basulaiman et al., 2025) | Learned state estimation under attack | Same |
 | [Learning Without Adversarial Training: A Physics-Informed Neural Network for Secure Power System State Estimation under False Data Injection Attacks](https://consensus.app/papers/details/w:0c801bec-5806-4b6a-8a1c-670173bb7613/?utm_source=claude_desktop) (Falas et al., 2026) | Physics-informed state estimation without attack data | Same |
+| [A Physics-Guided Dynamic Graph Attention Network for False Data Injection Attacks Detection and Localization in Smart Grids](https://doi.org/10.1109/TSG.2026.3706685) (Hu et al., 2026) | Physics enters attention weights and the loss | Labels only |
+| [Localization of False Data Injection Attacks in Smart Grids With Renewable Energy Integration via Spatiotemporal Network](https://doi.org/10.1109/JIOT.2024.3436520) (Yu et al., 2024) | Gated temporal convolution and admittance-weighted graph convolution | Labels only. Used here as `TCN-GCN` (re-implementation) |
+| [An Optimization-Based Approach to Recover the Detected Attacked Grid Variables After False Data Injection Attack](https://doi.org/10.1109/TSG.2021.3103556) (Jorjani et al., 2021) | Recovers the attacked variables after detection by optimization on the AC model | **Closest in recovery.** A separate step after detection, not a layer of the detector |
+| [Optimization-Based Data Recovery After False Data Injection Attacks on State Estimators Using Measurements Inertia and Calibrated Predictions](https://doi.org/10.1109/TSG.2025.3649519) (Ommani et al., 2026) | Recovery from earlier measurements and calibrated predictions | Also a step after detection. It uses the information behind our hold control |
+| [A Graph and Diffusion Theory-Based Approach for Localization and Recovery of False Data Injection Attacks in Power Systems](https://doi.org/10.1016/j.epsr.2024.111184) (He et al., 2025) | Localization and recovery with a graph model and diffusion | Clean measurements are generated, not solved for |
+| [Defense of Massive False Data Injection Attack via Sparse Attack Points Considering Uncertain Topological Changes](https://doi.org/10.35833/MPCE.2020.000686) (Huang et al., 2022) | Sparse attack points and changing topology | Candidate matching |
+| [Limits of Residual-Based Detection for Physically Consistent False Data Injection](https://arxiv.org/abs/2602.10162) (Xiao and Weng, 2026) | Limits of residual tests for perturbations on the measurement manifold | Overlaps with Proposition 1 of the manuscript, which is stated for power of any snapshot test |
 
-Four searches were made. None of the abstracts returned describes solving for the attacker's state bias on the zero-injection-reduced AC Jacobian with a learned sparse prior. Full texts were not opened, IEEE Xplore was not searched directly, and this is **not** evidence that no such paper exists. An Xplore/Scopus search is still needed.
+None of the abstracts describes solving for the attacker's state bias on the zero-injection-reduced AC Jacobian with a learned sparse prior inside the detector. Recovery on the AC model after detection, sparse separation of attack and state under the linear model, and sparse Bayesian learning are all established. Full texts were not opened, IEEE Xplore and Scopus were not searched directly, and this is **not** evidence that no such paper exists. That search is still needed.
 
 ## 3. Code changes
 
@@ -86,112 +93,140 @@ The language-model stage was run separately on a GPU: [`experiments/rca_v2/`](..
 
 ## 4. Results
 
-Mean over three dataset seeds; each seed redraws attack targets, outages, load paths and noise. Files: `experiments/v2/summary.json` and one JSON per run. The 39-bus models were trained for 25 epochs and the 118-bus models for 10, on CPU, all with hidden size 64 and the same optimizer and budget. Baselines were not tuned separately, so better-tuned versions may close part of the gap.
+Five dataset seeds per grid. A seed redraws attack targets, held-out targets, outages, load paths and noise, and also the initialization. All tables, including every ablation, are generated: [`summary.md`](../experiments/v2/summary.md) (all seeds), [`summary_later_seeds.md`](../experiments/v2/summary_later_seeds.md) (without the development dataset), [`stress/summary.md`](../experiments/v2/stress/summary.md) (stress tests, recovery controls, alarms per episode), [`dataset_facts.json`](../experiments/v2/dataset_facts.json) and [`tuning.json`](../experiments/v2/tuning.json).
+
+**Protocol**
+
+- *Budget.* 25 epochs on the 39-bus grid, 10 on the 118-bus grid, on CPU, same optimizer and class weighting for all networks.
+- *Tuning.* Learning rate and width of every baseline were chosen among four settings by AUC-PR + Loc-F1 on the validation split of the first 39-bus dataset. AMI was not tuned this way. On the 118-bus validation split, 25 instead of 10 epochs changed that score by -1.0 points for PH-STGNN and +2.4 points for ARMA-GNN (one dataset, default settings).
+- *Development.* AMI was developed on dataset seed 42 of the 39-bus grid, whose test and unseen scores were visible. All other datasets were evaluated after the design was fixed.
+- *Statistics.* The difference in Loc-F1 is the mean of the per-seed differences. Its interval resamples episodes within each seed and treats trained models as fixed. Detection is tested with paired sign-flip tests over episodes and Holm correction.
+- *Earlier version of this file.* It reported three seeds, untuned baselines and a bootstrap over the pooled episodes. The models of that run are still in `experiments/v2/`, because the report study uses its PH-STGNN detectors. The tuned baselines are in `experiments/v2/baselines/`.
 
 **What holds**
 
-- *Localization.* AMI has a higher Loc-F1 than every baseline on both grids and both splits. Over PH-STGNN the gain is +2.8 and +4.2 points on 39 buses and +9.1 and +7.6 on 118 buses, and all four confidence intervals exclude zero.
-- *The inversion is the cause.* `AMI w/o inversion` keeps the encoder, the supervision, the AC map and the readout and removes only the solve. It loses 3.6 and 2.7 points on 39 buses and 10.4 and 7.8 on 118.
-- *State recovery.* The error of the injections on forged buses falls from 0.386 to 0.139 p.u. (39 buses) and from 0.080 to 0.035 p.u. (118 buses) on the test split. The same network without the solve recovers almost nothing on 39 buses.
-- *Detection.* Clearly better than all baselines on 118 buses.
+- *Localization, larger grid and unseen targets.* Loc-F1 of AMI minus the best tuned baseline: 9.0 points on the 118-bus test split and 5.5 for unseen targets, 2.3 for unseen targets on 39 buses. All three intervals exclude zero. The intervals treat the five datasets as given, so here is the difference per dataset as well: 2.1 to 16.8, 1.0 to 8.3 and -7.2 to 6.4 points. It is positive on five, five and four of five datasets.
+- *The inversion is the cause.* `AMI w/o inversion` keeps encoder, supervision, AC map and readout and removes only the solve. It loses 3.2 and 3.4 points on 39 buses and 8.6 and 6.8 on 118.
+- *Detection on 118 buses* is better than that of every baseline (Holm p ≤ 0.002).
+- *Correction.* The error of the injections on forged buses falls from 0.353 to 0.138 p.u. (39 buses) and from 0.076 to 0.033 p.u. (118 buses) on the test split.
+- *Attacks during benign events and an attacker who queries the detector* ([table](../experiments/v2/adaptive/summary.md)). Except for earlier line outages, training episodes hold an attack or a benign event, never both. During a generator outage, PH-STGNN catches 13.1% of the attacks of 25% size on 39 buses and 70.8% on 118, AMI 97.7% and 83.4%. If the attacker takes the least visible of 100 random attacks of 25% size, AMI still catches 90.0% on 39 buses and the other networks at most 20.8%. **On 118 buses this attacker evades every detector**, AMI included (0.8%, others at most 4.0%, which is about the false-alarm level). With the best of 10 attacks, AMI catches 27.2% there and the others at most 9.2%. At 50% size and 100 draws it is 74.4% against at most 32.4%. The solve makes evasion harder but does not prevent it. **This test was added after the main results were known.** It uses one benign window per episode (50 per dataset), no interception delay, and counts an attack as caught if any of the three windows into which it slides raises an alarm. For quiet windows, the injected attacks were compared with simulated ones of the same size on two datasets, and the recall was similar.
+- *Lost gateways.* With one gateway missing, AMI keeps 72.1% Loc-F1 on 39 buses and 63.7% on 118, PH-STGNN 66.4% and 56.0%.
 
 **What does not hold**
 
-- *Detection on 39 buses* is not significantly better than PH-STGNN on the test split (p = 0.93), and only marginally on the zero-day split (p = 0.040).
-- *Live topology does not help* on 39 buses. With the base-case graph AMI scores 0.8 points lower on the test split (interval includes zero) and 1.3 points *higher* on the zero-day split (interval excludes zero).
-- *Traffic features do not improve localization.* Without them AMI is 0.7 points lower on the test split (interval includes zero) and 2.2 points *higher* on zero-day (interval excludes zero). They may lower false alarms (2.1% against 5.8% on the test split, 1.0% against 2.7% on zero-day), but the difference in detection is not significant. So v2 gives no evidence that fusing traffic features helps localization.
-- *The sparse prior helps on known targets only* (+9.2 points on the test split, 0.0 on zero-day). On zero-day the angles are recovered better without it (0.184° against 0.235°).
-- *Angles on the 118-bus test split* improve little on average (0.259° to 0.239°). For seed 43 the error grows from 0.28° to 0.45°. In a one-off inspection, three windows of a single `partial_knowledge` episode caused 75% of that squared error. There the attacker misses a gateway, so the telemetry is not a consistent forgery and the inversion overcorrects. The median error in that run still falls, from 0.138° to 0.059°.
-- Cut-set localization is far from solved: Loc-F1 is about 68 to 78.
+- *Known targets on 39 buses.* The tuned PH-STGNN (734 k parameters) localizes as well as AMI (193 k): the difference is 0.8 points and its interval includes zero. Three-seed results with untuned baselines, reported earlier in this file, showed a larger gain.
+- *Correction against a trivial control.* Keeping the values of the last clean window for the flagged buses has an error of 0.028 p.u. on 39 buses, far below that of AMI. It needs a trusted window from before the attack. By our estimate it loses its advantage once the injections have moved by about 6% (39 buses) or 4% (118 buses).
+- *Different load behavior.* If the random load shift per episode has a spread of 12% instead of 8%, the 39-bus false-alarm rate of AMI rises to 21.9%, with 16% to 62.2%. PH-STGNN fails in the same way (19.9% and 50.3%). The detector has to be recalibrated when loads change.
+- *Noise.* At 25 dB instead of 35 dB, the 39-bus false-alarm rate of AMI is 11.7%, and the solve no longer helps: Loc-F1 with it 67.3% and 42.1% (39 and 118 buses), without it 68.3% and 45.1%.
+- *Very small attacks* (5% of the apparent power) are mostly missed: recall 20.1% on 39 buses, below PH-STGNN with 28.5%.
+- *Live topology* gives no gain in Loc-F1 on either grid under nominal conditions. *Traffic features* add only 1.4 and 1.3 points on 118 buses and nothing on 39. See the ablation rows below.
+- *The zero-injection reduction* has no consistent effect: it gains 3.1 points for unseen targets on 39 buses and costs 2.7 on 118. It makes the linear system smaller.
+- *The sparse prior* does not help for unseen 39-bus targets. On 118 buses it is essential: a ridge penalty instead costs 18.4 and 16.6 points, more than removing the solve.
+- *The learned uncertainty is not calibrated.* RMS of the forecast error divided by its predicted standard deviation, 39-bus test split: 0.62 on benign windows (too wide), 1.17 on windows that are forged from the first frame (too narrow). Source: [`calibration.json`](../experiments/v2/calibration.json).
+- *A variant with the first frames of the window as a second observation* did not help on the validation split of the development dataset (Loc-F1 82.8% with it, 85.0% without) and was dropped.
 
-Differences between models are paired and pool the episodes of all seeds, so they can differ by a few tenths from subtracting the seed means in the tables. The confidence intervals resample episodes and treat the trained models as fixed; they are not corrected for multiple comparisons. With three seeds, the spread over seeds is itself uncertain.
+**Not tested:** an attacker who optimizes the bias with gradients, recorded or hardware-in-the-loop data, more than one training run per dataset, and grids larger than 118 buses.
 
-### ieee39, unseen operating points (3 dataset seeds, mean ± sample std)
-
-| Model | Det-F1 ↑ | AUC-PR ↑ | FAR ↓ | Loc-F1 ↑ | θ RMSE deg ↓ | PQ RMSE p.u. ↓ | Phys. residual p.u. ↓ | AMI − model, Loc-F1 [95% CI] | p (det., Holm) |
-|---|---|---|---|---|---|---|---|---|---|
-| AMI | 93.7 ± 1.9 | 98.4 ± 0.8 | 2.1 ± 1.3 | 77.7 ± 2.2 | 0.227 ± 0.047 | 0.139 ± 0.014 | 1.7e-05 | – | – |
-| AMI w/o zero-injection reduction | 93.2 ± 0.3 | 97.6 ± 0.1 | 1.4 ± 0.5 | 77.6 ± 2.5 | 0.270 ± 0.036 | 0.152 ± 0.002 | 2.5e-02 | +0.1 [-1.3, +1.6] | 0.931 |
-| AMI phy-only | 91.9 ± 2.7 | 97.7 ± 0.2 | 5.8 ± 3.5 | 76.9 ± 2.8 | 0.229 ± 0.051 | 0.134 ± 0.008 | 1.7e-05 | +0.7 [-0.9, +2.4] | 0.931 |
-| AMI static topology | 94.2 ± 1.9 | 98.4 ± 0.7 | 1.6 ± 0.3 | 76.9 ± 3.2 | 0.225 ± 0.040 | 0.139 ± 0.008 | 1.7e-05 | +0.8 [-0.2, +1.7] | 0.931 |
-| PH-STGNN | 92.7 ± 1.9 | 97.7 ± 0.4 | 1.9 ± 0.1 | 75.0 ± 4.0 | – | – | – | +2.8 [+1.1, +4.5] | 0.931 |
-| AMI w/o inversion | 89.7 ± 3.5 | 96.3 ± 1.0 | 1.6 ± 0.4 | 74.1 ± 1.5 | 0.365 ± 0.019 | 0.384 ± 0.059 | 8.9e-04 | +3.6 [+2.2, +5.1] | <0.001 |
-| AMI w/o physics layer | 88.4 ± 2.2 | 96.0 ± 0.7 | 3.6 ± 2.3 | 69.7 ± 2.9 | 0.365 ± 0.019 | 0.384 ± 0.059 | 7.0e-04 | +8.1 [+6.4, +9.9] | <0.001 |
-| AMI w/o sparse prior | 90.8 ± 0.5 | 96.8 ± 0.2 | 2.8 ± 0.1 | 68.7 ± 3.5 | 0.248 ± 0.028 | 0.144 ± 0.006 | 1.7e-05 | +9.2 [+6.4, +12.0] | 0.007 |
-| ChebNet | 86.8 ± 3.4 | 93.2 ± 2.5 | 3.3 ± 1.5 | 67.4 ± 2.6 | – | – | – | +10.4 [+8.3, +12.5] | <0.001 |
-| ARMA-GNN | 85.3 ± 2.4 | 93.3 ± 1.9 | 3.6 ± 3.6 | 65.9 ± 2.1 | – | – | – | +12.0 [+10.1, +14.1] | <0.001 |
-| CNN-BiLSTM | 67.1 ± 7.8 | 76.7 ± 5.6 | 19.3 ± 5.4 | 47.3 ± 7.5 | – | – | – | +30.5 [+26.3, +34.8] | <0.001 |
-| 1-NN | 45.1 ± 2.1 | 41.3 ± 2.8 | 17.4 ± 4.1 | 32.9 ± 1.3 | – | – | – | +44.9 [+40.2, +49.9] | <0.001 |
-| WLS-LNR | 22.3 ± 1.5 | 41.8 ± 1.9 | 7.4 ± 0.4 | 10.9 ± 3.3 | – | – | – | +66.7 [+62.6, +71.2] | <0.001 |
-
-### ieee39, unseen target buses and N-1 lines (3 dataset seeds, mean ± sample std)
+### ieee39, unseen operating points (5 dataset seeds, mean ± sample std)
 
 | Model | Det-F1 ↑ | AUC-PR ↑ | FAR ↓ | Loc-F1 ↑ | θ RMSE deg ↓ | PQ RMSE p.u. ↓ | Phys. residual p.u. ↓ | AMI − model, Loc-F1 [95% CI] | p (det., Holm) |
 |---|---|---|---|---|---|---|---|---|---|
-| AMI phy-only | 93.8 ± 1.4 | 97.8 ± 0.8 | 2.7 ± 0.2 | 71.1 ± 2.7 | 0.223 ± 0.042 | 0.135 ± 0.015 | 1.7e-05 | -2.2 [-3.6, -0.7] | 0.091 |
-| AMI static topology | 95.1 ± 0.7 | 98.5 ± 0.7 | 1.0 ± 0.6 | 70.0 ± 6.6 | 0.234 ± 0.018 | 0.140 ± 0.010 | 1.8e-05 | -1.3 [-2.5, -0.1] | 0.915 |
-| AMI | 95.1 ± 1.1 | 98.6 ± 0.6 | 1.0 ± 0.4 | 68.9 ± 4.7 | 0.235 ± 0.033 | 0.140 ± 0.011 | 1.8e-05 | – | – |
-| AMI w/o sparse prior | 92.5 ± 2.9 | 97.4 ± 0.9 | 1.5 ± 1.8 | 68.8 ± 7.2 | 0.184 ± 0.028 | 0.129 ± 0.008 | 1.8e-05 | -0.0 [-2.5, +2.5] | <0.001 |
-| AMI w/o inversion | 92.2 ± 2.8 | 97.4 ± 1.1 | 1.1 ± 0.7 | 66.2 ± 3.1 | 0.339 ± 0.076 | 0.306 ± 0.018 | 9.1e-04 | +2.7 [+1.0, +4.5] | <0.001 |
-| AMI w/o physics layer | 90.0 ± 4.3 | 96.4 ± 1.8 | 3.2 ± 1.0 | 65.9 ± 2.7 | 0.339 ± 0.077 | 0.306 ± 0.018 | 8.3e-04 | +3.0 [+1.0, +5.0] | <0.001 |
-| ChebNet | 87.8 ± 0.7 | 94.1 ± 1.0 | 2.2 ± 1.4 | 65.6 ± 2.3 | – | – | – | +3.3 [+1.3, +5.5] | <0.001 |
-| ARMA-GNN | 88.5 ± 3.4 | 94.9 ± 1.2 | 3.1 ± 3.3 | 65.4 ± 3.5 | – | – | – | +3.4 [+1.2, +5.6] | <0.001 |
-| AMI w/o zero-injection reduction | 93.1 ± 1.3 | 97.9 ± 0.5 | 1.2 ± 0.8 | 65.0 ± 2.8 | 0.284 ± 0.078 | 0.150 ± 0.008 | 3.0e-02 | +3.9 [+2.2, +5.7] | 0.004 |
-| PH-STGNN | 93.3 ± 0.5 | 98.0 ± 0.8 | 1.9 ± 0.7 | 64.7 ± 1.6 | – | – | – | +4.2 [+2.3, +6.2] | 0.040 |
-| CNN-BiLSTM | 64.4 ± 4.9 | 76.2 ± 4.5 | 15.8 ± 4.7 | 28.3 ± 5.1 | – | – | – | +40.8 [+37.4, +44.5] | <0.001 |
-| 1-NN | 44.1 ± 9.9 | 42.4 ± 3.6 | 14.9 ± 2.2 | 17.7 ± 3.1 | – | – | – | +51.2 [+47.5, +55.0] | <0.001 |
-| WLS-LNR | 23.3 ± 3.6 | 44.0 ± 4.9 | 6.4 ± 0.5 | 13.3 ± 1.6 | – | – | – | +55.6 [+50.8, +60.3] | <0.001 |
+| AMI w/o zero-injection reduction | 92.9 ± 1.8 | 97.5 ± 0.7 | 1.8 ± 0.8 | 78.3 ± 2.1 | 0.243 ± 0.046 | 0.149 ± 0.005 | 2.2e-02 | -0.4 [-1.4, +0.7] | 1.000 |
+| AMI | 93.3 ± 2.7 | 98.4 ± 0.9 | 2.7 ± 2.3 | 77.9 ± 1.7 | 0.207 ± 0.045 | 0.137 ± 0.011 | 1.7e-05 | – | – |
+| AMI phy-only | 92.4 ± 2.4 | 97.7 ± 0.9 | 4.4 ± 3.2 | 77.7 ± 2.3 | 0.207 ± 0.048 | 0.135 ± 0.008 | 1.7e-05 | +0.2 [-0.9, +1.4] | 1.000 |
+| AMI static topology | 93.9 ± 2.4 | 98.3 ± 0.9 | 1.4 ± 0.4 | 77.6 ± 2.5 | 0.206 ± 0.040 | 0.138 ± 0.006 | 1.7e-05 | +0.3 [-0.4, +1.0] | 1.000 |
+| PH-STGNN | 91.2 ± 1.0 | 97.2 ± 0.8 | 3.3 ± 1.6 | 77.2 ± 2.9 | – | – | – | +0.8 [-0.4, +2.0] | 0.048 |
+| AMI w/o inversion | 90.0 ± 3.5 | 96.4 ± 1.2 | 2.0 ± 0.9 | 74.7 ± 1.7 | 0.354 ± 0.031 | 0.373 ± 0.046 | 8.8e-04 | +3.2 [+2.1, +4.3] | <0.001 |
+| ChebNet | 87.9 ± 2.1 | 95.2 ± 1.7 | 3.2 ± 2.6 | 71.6 ± 1.7 | – | – | – | +6.4 [+4.9, +7.8] | <0.001 |
+| ARMA-GNN | 86.5 ± 2.0 | 94.2 ± 1.7 | 2.6 ± 0.8 | 71.5 ± 2.3 | – | – | – | +6.4 [+4.9, +8.0] | <0.001 |
+| AMI w/o physics layer | 88.9 ± 2.3 | 95.7 ± 1.5 | 2.8 ± 2.0 | 70.9 ± 2.7 | 0.354 ± 0.031 | 0.373 ± 0.046 | 5.7e-04 | +7.1 [+5.9, +8.3] | <0.001 |
+| AMI w/o sparse prior | 90.1 ± 1.7 | 96.7 ± 0.7 | 3.1 ± 1.1 | 69.0 ± 2.6 | 0.215 ± 0.050 | 0.141 ± 0.007 | 1.7e-05 | +8.9 [+6.9, +11.0] | <0.001 |
+| TCN-GCN | 87.1 ± 4.5 | 94.1 ± 2.9 | 3.6 ± 1.0 | 66.7 ± 3.6 | – | – | – | +11.2 [+9.7, +12.9] | <0.001 |
+| Transformer | 90.9 ± 1.3 | 96.8 ± 0.6 | 2.3 ± 0.9 | 56.8 ± 4.4 | – | – | – | +21.1 [+18.9, +23.4] | 0.031 |
+| CNN-BiLSTM | 69.9 ± 6.8 | 79.0 ± 7.0 | 15.3 ± 2.6 | 50.2 ± 7.7 | – | – | – | +27.7 [+24.7, +31.1] | <0.001 |
+| 1-NN | 45.9 ± 1.8 | 42.5 ± 2.8 | 15.7 ± 4.1 | 30.4 ± 3.5 | – | – | – | +47.5 [+43.9, +51.2] | <0.001 |
+| Change rule | 59.8 ± 2.3 | 55.0 ± 1.4 | 16.4 ± 8.4 | 25.9 ± 1.0 | – | – | – | +52.0 [+48.8, +55.0] | <0.001 |
+| Delay rule | 56.2 ± 2.3 | 60.7 ± 4.1 | 39.7 ± 12.0 | 22.2 ± 1.9 | – | – | – | +55.7 [+53.3, +58.2] | <0.001 |
+| WLS-LNR | 22.8 ± 1.5 | 42.9 ± 2.0 | 6.8 ± 0.8 | 12.0 ± 2.9 | – | – | – | +66.0 [+62.8, +69.4] | <0.001 |
 
-### ieee118, unseen operating points (3 dataset seeds, mean ± sample std)
-
-| Model | Det-F1 ↑ | AUC-PR ↑ | FAR ↓ | Loc-F1 ↑ | θ RMSE deg ↓ | PQ RMSE p.u. ↓ | Phys. residual p.u. ↓ | AMI − model, Loc-F1 [95% CI] | p (det., Holm) |
-|---|---|---|---|---|---|---|---|---|---|
-| AMI | 85.8 ± 2.0 | 93.4 ± 1.4 | 5.2 ± 1.3 | 67.8 ± 4.4 | 0.239 ± 0.181 | 0.035 ± 0.008 | 7.2e-06 | – | – |
-| PH-STGNN | 78.2 ± 0.2 | 89.5 ± 0.4 | 10.7 ± 3.5 | 58.5 ± 3.8 | – | – | – | +9.1 [+5.5, +12.6] | <0.001 |
-| AMI w/o inversion | 81.5 ± 1.4 | 90.8 ± 0.8 | 5.4 ± 1.7 | 57.2 ± 2.0 | 0.243 ± 0.009 | 0.071 ± 0.007 | 2.1e-03 | +10.4 [+7.0, +14.0] | <0.001 |
-| ARMA-GNN | 78.3 ± 2.6 | 87.1 ± 1.2 | 6.0 ± 1.3 | 56.2 ± 4.4 | – | – | – | +11.3 [+7.6, +14.9] | <0.001 |
-| 1-NN | 38.6 ± 3.8 | 39.3 ± 1.5 | 14.2 ± 2.5 | 10.1 ± 3.2 | – | – | – | +57.7 [+51.6, +63.4] | <0.001 |
-| WLS-LNR | 19.9 ± 5.8 | 37.5 ± 5.0 | 10.0 ± 2.6 | 7.4 ± 1.7 | – | – | – | +60.3 [+55.5, +65.0] | <0.001 |
-
-### ieee118, unseen target buses and N-1 lines (3 dataset seeds, mean ± sample std)
+### ieee39, unseen target buses and N-1 lines (5 dataset seeds, mean ± sample std)
 
 | Model | Det-F1 ↑ | AUC-PR ↑ | FAR ↓ | Loc-F1 ↑ | θ RMSE deg ↓ | PQ RMSE p.u. ↓ | Phys. residual p.u. ↓ | AMI − model, Loc-F1 [95% CI] | p (det., Holm) |
 |---|---|---|---|---|---|---|---|---|---|
-| AMI | 91.3 ± 1.2 | 96.9 ± 0.6 | 3.3 ± 1.1 | 68.7 ± 4.0 | 0.139 ± 0.012 | 0.035 ± 0.001 | 7.0e-06 | – | – |
-| PH-STGNN | 83.7 ± 3.9 | 93.8 ± 0.4 | 10.8 ± 7.6 | 60.9 ± 3.5 | – | – | – | +7.6 [+3.8, +11.4] | <0.001 |
-| AMI w/o inversion | 85.7 ± 2.9 | 93.4 ± 0.9 | 5.5 ± 3.7 | 60.4 ± 0.9 | 0.242 ± 0.047 | 0.066 ± 0.015 | 2.2e-03 | +7.8 [+4.7, +11.1] | <0.001 |
-| ARMA-GNN | 83.0 ± 1.7 | 90.8 ± 0.7 | 5.6 ± 2.7 | 59.7 ± 4.0 | – | – | – | +8.7 [+4.8, +12.7] | <0.001 |
-| WLS-LNR | 21.8 ± 4.2 | 40.9 ± 2.5 | 9.9 ± 0.6 | 9.4 ± 2.8 | – | – | – | +58.8 [+53.8, +64.0] | <0.001 |
-| 1-NN | 30.0 ± 4.0 | 36.2 ± 0.8 | 15.7 ± 3.8 | 3.2 ± 1.3 | – | – | – | +64.9 [+60.6, +69.2] | <0.001 |
+| AMI phy-only | 93.9 ± 1.1 | 98.0 ± 0.6 | 2.8 ± 0.6 | 68.5 ± 4.5 | 0.325 ± 0.159 | 0.143 ± 0.020 | 1.8e-05 | -1.0 [-1.9, -0.0] | 0.202 |
+| AMI static topology | 94.3 ± 2.0 | 98.4 ± 0.6 | 1.5 ± 1.2 | 67.7 ± 6.3 | 0.337 ± 0.162 | 0.147 ± 0.016 | 1.8e-05 | -0.1 [-0.9, +0.6] | 0.388 |
+| AMI | 94.6 ± 1.2 | 98.5 ± 0.6 | 1.8 ± 1.3 | 67.6 ± 4.6 | 0.330 ± 0.146 | 0.146 ± 0.015 | 1.8e-05 | – | – |
+| AMI w/o sparse prior | 92.5 ± 3.0 | 97.5 ± 1.1 | 1.9 ± 1.6 | 67.0 ± 7.0 | 0.315 ± 0.205 | 0.139 ± 0.020 | 1.7e-05 | +0.6 [-1.0, +2.2] | 0.001 |
+| ARMA-GNN | 89.1 ± 3.0 | 94.9 ± 1.4 | 2.1 ± 1.1 | 65.2 ± 6.2 | – | – | – | +2.3 [+0.8, +3.9] | <0.001 |
+| AMI w/o zero-injection reduction | 92.8 ± 1.8 | 97.7 ± 0.9 | 1.8 ± 1.3 | 64.4 ± 3.1 | 0.398 ± 0.195 | 0.158 ± 0.021 | 2.7e-02 | +3.1 [+1.9, +4.4] | 0.004 |
+| AMI w/o inversion | 91.3 ± 3.2 | 96.9 ± 1.4 | 2.4 ± 1.9 | 64.2 ± 5.1 | 0.450 ± 0.197 | 0.314 ± 0.036 | 8.6e-04 | +3.4 [+2.2, +4.7] | <0.001 |
+| AMI w/o physics layer | 90.1 ± 3.5 | 96.5 ± 1.6 | 3.4 ± 1.2 | 63.8 ± 4.8 | 0.450 ± 0.197 | 0.314 ± 0.036 | 6.3e-04 | +3.8 [+2.3, +5.2] | <0.001 |
+| ChebNet | 88.5 ± 3.5 | 94.5 ± 2.0 | 2.4 ± 2.6 | 63.8 ± 5.5 | – | – | – | +3.8 [+2.3, +5.3] | <0.001 |
+| PH-STGNN | 93.0 ± 1.5 | 97.8 ± 1.2 | 2.2 ± 0.8 | 63.4 ± 3.1 | – | – | – | +4.2 [+2.9, +5.5] | 0.017 |
+| TCN-GCN | 90.0 ± 2.4 | 95.4 ± 1.0 | 2.1 ± 1.3 | 50.7 ± 3.0 | – | – | – | +16.8 [+15.3, +18.4] | <0.001 |
+| Transformer | 91.0 ± 2.4 | 96.6 ± 1.7 | 2.1 ± 1.1 | 40.0 ± 6.8 | – | – | – | +27.6 [+25.8, +29.5] | <0.001 |
+| Change rule | 62.8 ± 2.2 | 57.6 ± 1.5 | 15.6 ± 7.6 | 30.2 ± 2.6 | – | – | – | +37.3 [+34.1, +40.4] | <0.001 |
+| CNN-BiLSTM | 64.6 ± 6.6 | 75.3 ± 6.5 | 12.2 ± 2.2 | 26.6 ± 6.6 | – | – | – | +41.0 [+38.3, +43.9] | <0.001 |
+| Delay rule | 59.0 ± 1.1 | 63.6 ± 2.3 | 39.0 ± 10.6 | 25.5 ± 1.8 | – | – | – | +42.1 [+39.5, +44.9] | <0.001 |
+| 1-NN | 40.1 ± 8.9 | 40.3 ± 3.9 | 15.5 ± 2.4 | 15.1 ± 4.2 | – | – | – | +52.5 [+49.7, +55.4] | <0.001 |
+| WLS-LNR | 23.5 ± 3.7 | 43.6 ± 4.6 | 6.3 ± 1.1 | 13.4 ± 2.2 | – | – | – | +54.1 [+51.1, +57.9] | <0.001 |
 
-How the design was chosen: AMI was developed on dataset seed 42 of the 39-bus grid. Its test and zero-day scores for that seed were visible during development, so seed 42 is not fully independent evidence. The final choice (combined cut-set readout) was made on a split carved from the *training* data with held-out target buses. Seeds 43 and 44 and the whole 118-bus grid were first evaluated after the design was frozen. One idea, a prior that cannot see which bus it is judging, was tested in the same way, generalized worse and was dropped.
+### ieee118, unseen operating points (5 dataset seeds, mean ± sample std)
+
+| Model | Det-F1 ↑ | AUC-PR ↑ | FAR ↓ | Loc-F1 ↑ | θ RMSE deg ↓ | PQ RMSE p.u. ↓ | Phys. residual p.u. ↓ | AMI − model, Loc-F1 [95% CI] | p (det., Holm) |
+|---|---|---|---|---|---|---|---|---|---|
+| AMI w/o zero-injection reduction | 85.9 ± 2.5 | 93.6 ± 1.3 | 3.7 ± 2.2 | 69.2 ± 2.0 | 0.205 ± 0.144 | 0.033 ± 0.005 | 6.8e-03 | -1.5 [-3.2, +0.2] | 1.000 |
+| AMI static topology | 85.6 ± 2.7 | 93.7 ± 1.5 | 6.4 ± 2.4 | 68.2 ± 3.1 | 0.196 ± 0.137 | 0.033 ± 0.006 | 7.0e-06 | -0.5 [-1.0, +0.1] | 1.000 |
+| AMI | 85.6 ± 2.8 | 93.5 ± 1.8 | 4.8 ± 2.6 | 67.7 ± 3.2 | 0.198 ± 0.140 | 0.033 ± 0.006 | 7.1e-06 | – | – |
+| AMI phy-only | 83.6 ± 3.4 | 91.6 ± 1.6 | 6.7 ± 3.4 | 66.3 ± 3.7 | 0.203 ± 0.134 | 0.034 ± 0.007 | 7.1e-06 | +1.4 [+0.5, +2.4] | 0.012 |
+| AMI w/o physics layer | 81.7 ± 4.1 | 90.8 ± 2.2 | 5.7 ± 2.5 | 60.8 ± 3.8 | 0.245 ± 0.045 | 0.060 ± 0.011 | 2.8e-03 | +6.9 [+4.6, +9.3] | <0.001 |
+| AMI w/o inversion | 83.1 ± 3.6 | 91.8 ± 2.0 | 4.9 ± 1.4 | 59.1 ± 3.6 | 0.251 ± 0.035 | 0.063 ± 0.013 | 2.6e-03 | +8.6 [+6.5, +10.9] | 0.016 |
+| PH-STGNN | 79.2 ± 5.2 | 89.7 ± 3.9 | 10.2 ± 8.6 | 58.8 ± 4.9 | – | – | – | +9.0 [+6.5, +11.4] | <0.001 |
+| ARMA-GNN | 78.7 ± 4.0 | 88.6 ± 2.8 | 5.5 ± 4.3 | 58.5 ± 6.0 | – | – | – | +9.2 [+6.8, +11.7] | <0.001 |
+| ChebNet | 77.8 ± 4.7 | 88.4 ± 3.1 | 7.2 ± 5.6 | 54.1 ± 6.0 | – | – | – | +13.6 [+11.0, +16.3] | <0.001 |
+| AMI w/o sparse prior | 75.1 ± 6.6 | 87.0 ± 3.3 | 9.1 ± 8.1 | 49.3 ± 7.2 | 0.186 ± 0.044 | 0.036 ± 0.006 | 7.1e-06 | +18.4 [+15.5, +21.4] | <0.001 |
+| Transformer | 81.4 ± 3.3 | 90.9 ± 2.1 | 6.1 ± 4.5 | 37.4 ± 3.8 | – | – | – | +30.4 [+27.4, +33.1] | 0.001 |
+| TCN-GCN | 77.4 ± 4.7 | 87.9 ± 2.8 | 7.4 ± 4.4 | 36.5 ± 3.7 | – | – | – | +31.2 [+28.4, +33.9] | <0.001 |
+| Change rule | 56.7 ± 2.4 | 61.9 ± 1.9 | 25.5 ± 17.1 | 29.0 ± 1.2 | – | – | – | +38.7 [+35.5, +41.8] | <0.001 |
+| 1-NN | 37.8 ± 3.4 | 38.7 ± 1.3 | 16.2 ± 4.3 | 11.0 ± 4.2 | – | – | – | +56.7 [+52.6, +60.9] | <0.001 |
+| CNN-BiLSTM | 53.9 ± 4.2 | 52.2 ± 4.2 | 50.7 ± 20.9 | 8.7 ± 1.1 | – | – | – | +59.0 [+55.5, +62.5] | <0.001 |
+| WLS-LNR | 19.1 ± 4.4 | 37.0 ± 4.1 | 10.4 ± 1.9 | 7.8 ± 1.7 | – | – | – | +60.0 [+56.6, +63.5] | <0.001 |
+| Delay rule | 60.0 ± 0.3 | 48.2 ± 0.3 | 48.6 ± 4.5 | 5.6 ± 0.2 | – | – | – | +62.1 [+58.8, +65.3] | <0.001 |
+
+### ieee118, unseen target buses and N-1 lines (5 dataset seeds, mean ± sample std)
+
+| Model | Det-F1 ↑ | AUC-PR ↑ | FAR ↓ | Loc-F1 ↑ | θ RMSE deg ↓ | PQ RMSE p.u. ↓ | Phys. residual p.u. ↓ | AMI − model, Loc-F1 [95% CI] | p (det., Holm) |
+|---|---|---|---|---|---|---|---|---|---|
+| AMI w/o zero-injection reduction | 89.5 ± 2.5 | 95.6 ± 1.2 | 3.1 ± 2.7 | 68.5 ± 5.2 | 0.143 ± 0.011 | 0.033 ± 0.004 | 7.3e-03 | -2.7 [-4.6, -0.7] | 0.919 |
+| AMI static topology | 89.6 ± 1.5 | 96.4 ± 0.8 | 5.1 ± 1.0 | 66.5 ± 6.9 | 0.137 ± 0.008 | 0.033 ± 0.004 | 6.9e-06 | -0.7 [-1.3, -0.1] | 0.979 |
+| AMI | 89.7 ± 2.4 | 96.2 ± 1.1 | 3.2 ± 1.9 | 65.8 ± 6.4 | 0.138 ± 0.009 | 0.032 ± 0.004 | 7.1e-06 | – | – |
+| AMI phy-only | 87.5 ± 3.2 | 95.1 ± 1.2 | 6.2 ± 4.8 | 64.5 ± 6.4 | 0.142 ± 0.010 | 0.033 ± 0.004 | 7.1e-06 | +1.3 [+0.5, +2.2] | 0.002 |
+| AMI w/o physics layer | 85.3 ± 2.3 | 92.6 ± 1.5 | 5.9 ± 4.6 | 61.3 ± 4.2 | 0.233 ± 0.031 | 0.056 ± 0.002 | 2.9e-03 | +4.5 [+2.1, +7.0] | <0.001 |
+| PH-STGNN | 82.8 ± 3.9 | 93.0 ± 0.7 | 10.9 ± 9.6 | 60.3 ± 4.5 | – | – | – | +5.5 [+3.1, +8.1] | <0.001 |
+| ARMA-GNN | 83.1 ± 1.3 | 90.9 ± 1.4 | 5.2 ± 3.3 | 60.0 ± 4.4 | – | – | – | +5.8 [+3.5, +8.2] | <0.001 |
+| AMI w/o inversion | 86.0 ± 2.4 | 93.4 ± 0.9 | 5.0 ± 2.7 | 59.0 ± 2.1 | 0.239 ± 0.034 | 0.061 ± 0.013 | 2.6e-03 | +6.8 [+4.8, +8.9] | <0.001 |
+| ChebNet | 82.3 ± 2.1 | 90.6 ± 1.6 | 6.1 ± 3.1 | 55.6 ± 3.5 | – | – | – | +10.2 [+7.4, +13.1] | <0.001 |
+| AMI w/o sparse prior | 78.0 ± 2.5 | 89.8 ± 1.2 | 7.8 ± 6.2 | 49.2 ± 3.5 | 0.167 ± 0.006 | 0.036 ± 0.005 | 7.2e-06 | +16.6 [+13.4, +19.9] | <0.001 |
+| TCN-GCN | 80.8 ± 1.5 | 90.1 ± 1.1 | 8.3 ± 4.4 | 37.2 ± 4.6 | – | – | – | +28.6 [+25.6, +31.5] | <0.001 |
+| Transformer | 81.7 ± 3.0 | 90.9 ± 1.9 | 7.4 ± 3.6 | 32.8 ± 3.1 | – | – | – | +33.0 [+30.2, +35.8] | <0.001 |
+| Change rule | 57.8 ± 2.9 | 62.5 ± 1.9 | 24.6 ± 14.0 | 28.9 ± 3.2 | – | – | – | +36.9 [+33.8, +39.9] | <0.001 |
+| WLS-LNR | 22.5 ± 3.1 | 40.7 ± 2.1 | 9.6 ± 0.9 | 9.2 ± 2.1 | – | – | – | +56.6 [+53.1, +60.5] | <0.001 |
+| Delay rule | 59.7 ± 1.2 | 46.5 ± 1.5 | 48.9 ± 4.5 | 5.8 ± 0.9 | – | – | – | +60.0 [+56.9, +63.1] | <0.001 |
+| CNN-BiLSTM | 51.0 ± 2.1 | 49.8 ± 4.5 | 54.0 ± 19.1 | 4.6 ± 1.3 | – | – | – | +61.3 [+58.0, +64.6] | <0.001 |
+| 1-NN | 32.6 ± 4.6 | 36.7 ± 1.5 | 16.6 ± 3.7 | 4.4 ± 2.7 | – | – | – | +61.4 [+58.0, +64.8] | <0.001 |
+
 
 ## 5. Cost
 
-One thread of a server CPU, one window at a time (`scripts/profile_edge.py`). This is not an embedded device. AMI costs about twice the time of PH-STGNN and stays below the 33.3 ms PMU period in every run. No power sensor was readable, so energy is not reported.
+One thread of a server CPU, one window at a time (`scripts/profile_edge.py`). This is not an embedded device. No power sensor was readable, so energy is not reported. PH-STGNN and ARMA-GNN are the tuned versions with 128 hidden units.
 
-Device: Intel(R) Xeon(R) Processor @ 2.10GHz (cpu, 1 thread(s)), ieee39, batch 1, 300 runs, power: n/m. FLOPs: matmul and convolution only, linear solves are not counted.
+PROFILE
 
-| Model | Det-F1 | Loc-F1 | θ RMSE (deg) | Phys. residual (p.u.) | Params | FLOPs | p50 ms | p95 ms | p99 ms | Miss 33 ms (%) | Working mem (MB) | Energy (mJ) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| WLS-LNR | 21.9 | 14.0 | – | – | 0 | n/m | 1.95 | 2.25 | 2.60 | 0.0 | n/m | n/m |
-| ARMA-GNN | 83.0 | 65.6 | – | – | 71,938 | 30,626,176 | 1.48 | 1.58 | 1.65 | 0.0 | 0.7 | n/m |
-| PH-STGNN | 92.5 | 77.7 | – | – | 186,771 | 27,445,760 | 2.76 | 2.92 | 3.12 | 0.0 | 0.5 | n/m |
-| AMI w/o inversion | 85.7 | 75.5 | 0.385 | 7.9e-04 | 211,037 | 29,316,322 | 3.38 | 3.70 | 5.23 | 0.0 | 1.1 | n/m |
-| AMI | 94.5 | 80.1 | 0.242 | 1.7e-05 | 193,021 | 28,548,258 | 5.09 | 5.26 | 5.69 | 0.0 | 1.1 | n/m |
-
-Device: Intel(R) Xeon(R) Processor @ 2.10GHz (cpu, 1 thread(s)), ieee118, batch 1, 300 runs, power: n/m. FLOPs: matmul and convolution only, linear solves are not counted.
-
-| Model | Det-F1 | Loc-F1 | θ RMSE (deg) | Phys. residual (p.u.) | Params | FLOPs | p50 ms | p95 ms | p99 ms | Miss 33 ms (%) | Working mem (MB) | Energy (mJ) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| WLS-LNR | 13.6 | 5.9 | – | – | 0 | n/m | 13.15 | 17.75 | 18.69 | 0.0 | n/m | n/m |
-| ARMA-GNN | 76.4 | 53.4 | – | – | 71,938 | 121,300,480 | 2.86 | 3.17 | 4.19 | 0.0 | 2.1 | n/m |
-| PH-STGNN | 78.2 | 55.6 | – | – | 186,771 | 77,113,984 | 5.02 | 5.45 | 5.64 | 0.0 | 2.1 | n/m |
-| AMI w/o inversion | 81.5 | 56.5 | 0.238 | 9.5e-04 | 211,037 | 82,791,240 | 5.63 | 5.86 | 6.17 | 0.0 | 4.3 | n/m |
-| AMI | 83.9 | 69.2 | 0.131 | 7.3e-06 | 193,021 | 143,515,512 | 9.10 | 10.13 | 10.63 | 0.0 | 3.4 | n/m |
 
 ## 6. Next steps
 
-- Find out whether a language model adds anything beyond a fixed template: in the [RCA rerun on v2](../experiments/rca_v2/README.md) the template was more accurate.
 - Profile on an embedded device with `scripts/profile_edge.py`.
-- Compare detectors with a KL-based detectability floor: sweep the bias size and `mitm_delay_scale`.
+- Replace the simulated loads by recorded load data, and study how the detector can be recalibrated when loads change.
+- Test an attacker who optimizes the bias with gradients against the detector.
+- Add training episodes in which attacks and benign events coincide, for all models.
+- Calibrate the predicted uncertainty.

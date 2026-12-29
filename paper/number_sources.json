@@ -1,0 +1,884 @@
+[
+ {
+  "expr": "m('ieee39','test','1-NN','det_f1')",
+  "value": "45.9",
+  "before": "lease a corrected one, where it reaches ",
+  "after": "\\%. Over five dataset see"
+ },
+ {
+  "expr": "nseeds()",
+  "value": "five",
+  "before": "cted one, where it reaches 45.9\\%. Over ",
+  "after": " dataset seeds, EdgePhyGr"
+ },
+ {
+  "expr": "nbase()",
+  "value": "ten",
+  "before": " the 39-bus grid as well as the best of ",
+  "after": " baselines. It improves l"
+ },
+ {
+  "expr": "best_gain('ieee39','zeroday')",
+  "value": "2.3",
+  "before": "selines. It improves localization F1 by ",
+  "after": " points for unseen target"
+ },
+ {
+  "expr": "best_gain('ieee118','test')",
+  "value": "9.0",
+  "before": "by 2.3 points for unseen targets and by ",
+  "after": " points on the 118-bus gr"
+ },
+ {
+  "expr": "ad('ieee39','AMI',100)",
+  "value": "90.0",
+  "before": "attacks of 25\\% size is still caught in ",
+  "after": "\\% of cases on 39 buses, "
+ },
+ {
+  "expr": "ad('ieee118','AMI',100)",
+  "value": "0.8",
+  "before": "0.0\\% of cases on 39 buses, but only in ",
+  "after": "\\% on 118 buses. A 7B lan"
+ },
+ {
+  "expr": "gain('ieee39','test','AMI w/o inversion')",
+  "value": "3.2",
+  "before": "method}). Removing only the solve costs ",
+  "after": " and 8.6 points of locali"
+ },
+ {
+  "expr": "gain('ieee118','test','AMI w/o inversion')",
+  "value": "8.6",
+  "before": ". Removing only the solve costs 3.2 and ",
+  "after": " points of localization F"
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": "item \\textbf{Evaluation with controls.} ",
+  "after": " dataset seeds, two grids"
+ },
+ {
+  "expr": "nbaseW()",
+  "value": "ten",
+  "before": "ntrols.} Five dataset seeds, two grids, ",
+  "after": " baselines with separatel"
+ },
+ {
+  "expr": "fact('ieee39','S_min_singular_median',d=2)",
+  "value": "0.72",
+  "before": "llest singular value of $\\mathbf{S}$ is ",
+  "after": " in the median over test "
+ },
+ {
+  "expr": "fact('ieee118','S_min_singular_median',d=2)",
+  "value": "0.08",
+  "before": "ver test windows of the 39-bus grid and ",
+  "after": " on the 118-bus grid (p.u"
+ },
+ {
+  "expr": "fact('ieee39','linearization_error_pct_median')",
+  "value": "0.4",
+  "before": "iffers from the exact $\\mathbf{a}_F$ by ",
+  "after": "\\% and 0.2\\% in the media"
+ },
+ {
+  "expr": "fact('ieee118','linearization_error_pct_median')",
+  "value": "0.2",
+  "before": "m the exact $\\mathbf{a}_F$ by 0.4\\% and ",
+  "after": "\\% in the median. % ----"
+ },
+ {
+  "expr": "au('nn_test')",
+  "value": "97.6",
+  "before": " Nearest training window, Det-F1 (\\%) & ",
+  "after": " & 45.9 \\\\ \\quad with hel"
+ },
+ {
+  "expr": "m('ieee39','test','1-NN','det_f1')",
+  "value": "45.9",
+  "before": "t training window, Det-F1 (\\%) & 97.6 & ",
+  "after": " \\\\ \\quad with held-out t"
+ },
+ {
+  "expr": "au('nn_zd')",
+  "value": "50.8",
+  "before": "& 45.9 \\\\ \\quad with held-out targets & ",
+  "after": " & 40.1 \\\\ Rule ``any pad"
+ },
+ {
+  "expr": "m('ieee39','zeroday','1-NN','det_f1')",
+  "value": "40.1",
+  "before": "\\\\ \\quad with held-out targets & 50.8 & ",
+  "after": " \\\\ Rule ``any padded fra"
+ },
+ {
+  "expr": "au('pad_test')",
+  "value": "79.5",
+  "before": "ule ``any padded frame'', Det-F1 (\\%) & ",
+  "after": " & no padding \\\\ Test att"
+ },
+ {
+  "expr": "fact('ieee39','test','attacks_with_new_target_set')",
+  "value": "4.7",
+  "before": "ttacks with a new target set (\\%) & 0 & ",
+  "after": " \\\\ \\quad on the 118-bus "
+ },
+ {
+  "expr": "fact('ieee118','test','attacks_with_new_target_set')",
+  "value": "54.0",
+  "before": " 4.7 \\\\ \\quad on the 118-bus grid & 0 & ",
+  "after": " \\\\ Largest forged inject"
+ },
+ {
+  "expr": "maxforge('ieee39')",
+  "value": "8.0",
+  "before": "forged injection at a bus (p.u.) & 91 & ",
+  "after": " \\\\ Kirchhoff mismatch, 1"
+ },
+ {
+  "expr": "au('nn_test')",
+  "value": "97.6",
+  "before": ", and a nearest-neighbor lookup reaches ",
+  "after": "\\%. The corrected version"
+ },
+ {
+  "expr": "m('ieee39','test','1-NN','det_f1')",
+  "value": "45.9",
+  "before": " and the learning-free controls fall to ",
+  "after": "\\% (lookup), 59.8\\% (larg"
+ },
+ {
+  "expr": "m('ieee39','test','Change rule','det_f1')",
+  "value": "59.8",
+  "before": "-free controls fall to 45.9\\% (lookup), ",
+  "after": "\\% (largest change inside"
+ },
+ {
+  "expr": "m('ieee39','test','Delay rule','det_f1')",
+  "value": "56.2",
+  "before": "(largest change inside the window), and ",
+  "after": "\\% (slowest gateway), whe"
+ },
+ {
+  "expr": "fact('ieee39','test','always_alarm_f1')",
+  "value": "50.5",
+  "before": "way), where flagging every window gives ",
+  "after": "\\%. We suggest that FDIA "
+ },
+ {
+  "expr": "nseeds()",
+  "value": "five",
+  "before": "mean and sample standard deviation over ",
+  "after": " dataset seeds. Windows o"
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": "orrected Benchmark (\\%, Mean (Std) Over ",
+  "after": " Dataset Seeds; Best in B"
+ },
+ {
+  "expr": "table_main()",
+  "value": "Residual test (WLS) & 22.8 (1.5) & 6.8 (0.8) & 12.0 (2.9) & 23.5 (3.7) & 13.4 (2.2) & 19.1 (4.4) & 10.4 (1.9) & 7.8 (1.7) & 22.5 (3.1) & 9.2 (2.1) \\\\\nNearest window & 45.9 (1.8) & 15.7 (4.1) & 30.4 (3.5) & 40.1 (8.9) & 15.1 (4.2) & 37.8 (3.4) & 16.2 (4.3) & 11.0 (4.2) & 32.6 (4.6) & 4.4 (2.7) \\\\\nLargest change & 59.8 (2.3) & 16.4 (8.4) & 25.9 (1.0) & 62.8 (2.2) & 30.2 (2.6) & 56.7 (2.4) & 25.5 (17.1) & 29.0 (1.2) & 57.8 (2.9) & 28.9 (3.2) \\\\\nSlowest gateway & 56.2 (2.3) & 39.7 (12.0) & 22.2 (1.9) & 59.0 (1.1) & 25.5 (1.8) & 60.0 (0.3) & 48.6 (4.5) & 5.6 (0.2) & 59.7 (1.2) & 5.8 (0.9) \\\\\n\\midrule\nCNN-BiLSTM & 69.9 (6.8) & 15.3 (2.6) & 50.2 (7.7) & 64.6 (6.6) & 26.6 (6.6) & 53.9 (4.2) & 50.7 (20.9) & 8.7 (1.1) & 51.0 (2.1) & 4.6 (1.3) \\\\\nTransformer & 90.9 (1.3) & \\textbf{2.3} (0.9) & 56.8 (4.4) & 91.0 (2.4) & 40.0 (6.8) & 81.4 (3.3) & 6.1 (4.5) & 37.4 (3.8) & 81.7 (3.0) & 32.8 (3.1) \\\\\nChebNet~\\cite{defferrard2016chebnet} & 87.9 (2.1) & 3.2 (2.6) & 71.6 (1.7) & 88.5 (3.5) & 63.8 (5.5) & 77.8 (4.7) & 7.2 (5.6) & 54.1 (6.0) & 82.3 (2.1) & 55.6 (3.5) \\\\\nARMA-GNN~\\cite{boyaci2022joint} & 86.5 (2.0) & 2.6 (0.8) & 71.5 (2.3) & 89.1 (3.0) & 65.2 (6.2) & 78.7 (4.0) & 5.5 (4.3) & 58.5 (6.0) & 83.1 (1.3) & 60.0 (4.4) \\\\\nTCN-GCN~\\cite{yu2024localization} & 87.1 (4.5) & 3.6 (1.0) & 66.7 (3.6) & 90.0 (2.4) & 50.7 (3.0) & 77.4 (4.7) & 7.4 (4.4) & 36.5 (3.7) & 80.8 (1.5) & 37.2 (4.6) \\\\\nPH-STGNN (our encoder) & 91.2 (1.0) & 3.3 (1.6) & 77.2 (2.9) & 93.0 (1.5) & 63.4 (3.1) & 79.2 (5.2) & 10.2 (8.6) & 58.8 (4.9) & 82.8 (3.9) & 60.3 (4.5) \\\\\n\\midrule\n\\textbf{EdgePhyGraph} & \\textbf{93.3} (2.7) & 2.7 (2.3) & \\textbf{77.9} (1.7) & \\textbf{94.6} (1.2) & \\textbf{67.6} (4.6) & \\textbf{85.6} (2.8) & \\textbf{4.8} (2.6) & \\textbf{67.7} (3.2) & \\textbf{89.7} (2.4) & \\textbf{65.8} (6.4) \\\\",
+  "before": " & Loc-F1 & Det-F1 & Loc-F1 \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "expr": "gain('ieee39','test','PH-STGNN',signed=True)",
+  "value": "$+0.8$",
+  "before": "well within the uncertainty (difference ",
+  "after": " points, 95\\% CI $-0.4$ t"
+ },
+ {
+  "expr": "ci('ieee39','test','PH-STGNN')",
+  "value": "$-0.4$ to $2.0$",
+  "before": "inty (difference $+0.8$ points, 95\\% CI ",
+  "after": "). Here, only 5\\% of the "
+ },
+ {
+  "claim": "row('ieee39','test','PH-STGNN')['d_loc'][1] < 0 < row('ieee39','test','PH-STGNN')['d_loc'][2] and best('ieee39','test')['model'] == 'PH-STGNN'"
+ },
+ {
+  "expr": "fact('ieee39','test','attacks_with_new_target_set',d=0)",
+  "value": "5",
+  "before": "s, 95\\% CI $-0.4$ to $2.0$). Here, only ",
+  "after": "\\% of the test attacks ha"
+ },
+ {
+  "expr": "best_gain('ieee39','zeroday')",
+  "value": "2.3",
+  "before": "ame grid, it leads the best baseline by ",
+  "after": " points (CI $0.8$ to $3.9"
+ },
+ {
+  "expr": "best_ci('ieee39','zeroday')",
+  "value": "$0.8$ to $3.9$",
+  "before": "ads the best baseline by 2.3 points (CI ",
+  "after": "). On the 118-bus grid, w"
+ },
+ {
+  "claim": "row('ieee39','zeroday',best('ieee39','zeroday')['model'])['d_loc'][1] > 0"
+ },
+ {
+  "expr": "fact('ieee118','test','attacks_with_new_target_set',d=0)",
+  "value": "54",
+  "before": "$ to $3.9$). On the 118-bus grid, where ",
+  "after": "\\% of the test attacks ha"
+ },
+ {
+  "expr": "best_gain('ieee118','test')",
+  "value": "9.0",
+  "before": "est attacks have a new one, it leads by ",
+  "after": " points on the test split"
+ },
+ {
+  "expr": "best_ci('ieee118','test')",
+  "value": "$6.5$ to $11.4$",
+  "before": "ads by 9.0 points on the test split (CI ",
+  "after": ") and by 5.5 points for u"
+ },
+ {
+  "expr": "best_gain('ieee118','zeroday')",
+  "value": "5.5",
+  "before": " test split (CI $6.5$ to $11.4$) and by ",
+  "after": " points for unseen target"
+ },
+ {
+  "expr": "best_ci('ieee118','zeroday')",
+  "value": "$3.1$ to $8.1$",
+  "before": "nd by 5.5 points for unseen targets (CI ",
+  "after": "). The lead holds on four"
+ },
+ {
+  "claim": "all(row('ieee118',s,best('ieee118',s)['model'])['d_loc'][1] > 0 for s in SPLITS)"
+ },
+ {
+  "expr": "wins('ieee39','zeroday')",
+  "value": "four",
+  "before": " (CI $3.1$ to $8.1$). The lead holds on ",
+  "after": " of five datasets for uns"
+ },
+ {
+  "expr": "nseeds()",
+  "value": "five",
+  "before": "1$ to $8.1$). The lead holds on four of ",
+  "after": " datasets for unseen 39-b"
+ },
+ {
+  "expr": "wins('ieee118','test')",
+  "value": "five",
+  "before": "ts for unseen 39-bus targets and on all ",
+  "after": " for 118 buses (2.1 to 16"
+ },
+ {
+  "expr": "span('ieee118','test')",
+  "value": "2.1 to 16.8",
+  "before": " targets and on all five for 118 buses (",
+  "after": " points on the test split"
+ },
+ {
+  "claim": "all(wins('ieee118',s) == nseeds() for s in SPLITS)"
+ },
+ {
+  "expr": "params('AMI')",
+  "value": "193",
+  "before": "ts on the test split). EdgePhyGraph has ",
+  "after": "~k parameters, PH-STGNN 7"
+ },
+ {
+  "expr": "params('PH-STGNN')",
+  "value": "734",
+  "before": "PhyGraph has 193~k parameters, PH-STGNN ",
+  "after": "~k. Without the first dat"
+ },
+ {
+  "expr": "gain('ieee39','test','PH-STGNN',later=True,signed=True)",
+  "value": "$+0.9$",
+  "before": " the 39-bus differences to PH-STGNN are ",
+  "after": " and $+5.5$ points. In d"
+ },
+ {
+  "expr": "gain('ieee39','zeroday','PH-STGNN',later=True,signed=True)",
+  "value": "$+5.5$",
+  "before": " differences to PH-STGNN are $+0.9$ and ",
+  "after": " points. In detection, E"
+ },
+ {
+  "expr": "p_max('ieee118')",
+  "value": "0.002",
+  "before": "on the 118-bus grid (all corrected $p\\le",
+  "after": "$), with a FAR of 4.8\\% a"
+ },
+ {
+  "claim": "all(r['p_det_holm'] < 0.01 and r['det_f1'][0] < row('ieee118',s,'AMI')['det_f1'][0] for s in SPLITS for r in baselines('ieee118',s))"
+ },
+ {
+  "expr": "m('ieee118','test','AMI','far')",
+  "value": "4.8",
+  "before": "l corrected $p\\le0.002$), with a FAR of ",
+  "after": "\\% against 10.2\\% for PH-"
+ },
+ {
+  "expr": "m('ieee118','test','PH-STGNN','far')",
+  "value": "10.2",
+  "before": "\\le0.002$), with a FAR of 4.8\\% against ",
+  "after": "\\% for PH-STGNN. On the 3"
+ },
+ {
+  "expr": "p('ieee39','test','PH-STGNN')",
+  "value": "=0.048",
+  "before": "rence to PH-STGNN is small (corrected $p",
+  "after": "$ and $p=0.017$). The res"
+ },
+ {
+  "expr": "p('ieee39','zeroday','PH-STGNN')",
+  "value": "=0.017",
+  "before": "GNN is small (corrected $p=0.048$ and $p",
+  "after": "$). The residual test beh"
+ },
+ {
+  "expr": "st('ieee39','stored','test','WLS-LNR','recall_full_knowledge')",
+  "value": "6.8",
+  "before": "a fully informed attacker, it alarms in ",
+  "after": "\\% of the attacked window"
+ },
+ {
+  "expr": "st('ieee39','stored','test','WLS-LNR','far')",
+  "value": "6.8",
+  "before": "indows on the 39-bus test split, and in ",
+  "after": "\\% of the benign ones. It"
+ },
+ {
+  "expr": "st('ieee39','stored','test','WLS-LNR','recall','partial_knowledge')",
+  "value": "54.1",
+  "before": "d in 6.8\\% of the benign ones. It finds ",
+  "after": "\\% of the partial-knowled"
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": "cted Injections When a Part Is Removed (",
+  "after": " Seeds, 95\\% CI Over Epis"
+ },
+ {
+  "expr": "table_abl()",
+  "value": "Inversion (MLP predicts bias) & $\\mathbf{-3.2}$ [$-4.3$, $-2.1$] & $\\mathbf{-3.4}$ [$-4.7$, $-2.2$] & $\\mathbf{-8.6}$ [$-10.9$, $-6.5$] & $\\mathbf{-6.8}$ [$-8.9$, $-4.8$] & 0.373 & 0.063 \\\\\n\\quad and physics readout & $\\mathbf{-7.1}$ [$-8.3$, $-5.9$] & $\\mathbf{-3.8}$ [$-5.2$, $-2.3$] & $\\mathbf{-6.9}$ [$-9.3$, $-4.6$] & $\\mathbf{-4.5}$ [$-7.0$, $-2.1$] & 0.373 & 0.060 \\\\\nSparse prior (ridge instead) & $\\mathbf{-8.9}$ [$-11.0$, $-6.9$] & $-0.6$ [$-2.2$, $1.0$] & $\\mathbf{-18.4}$ [$-21.4$, $-15.5$] & $\\mathbf{-16.6}$ [$-19.9$, $-13.4$] & 0.141 & 0.036 \\\\\nZero-injection reduction & $+0.4$ [$-0.7$, $1.4$] & $\\mathbf{-3.1}$ [$-4.4$, $-1.9$] & $+1.5$ [$-0.2$, $3.2$] & $\\mathbf{+2.7}$ [$0.7$, $4.6$] & 0.149 & 0.033 \\\\\nCurrent topology & $-0.3$ [$-1.0$, $0.4$] & $+0.1$ [$-0.6$, $0.9$] & $+0.5$ [$-0.1$, $1.0$] & $\\mathbf{+0.7}$ [$0.1$, $1.3$] & 0.138 & 0.033 \\\\\nTraffic features & $-0.2$ [$-1.4$, $0.9$] & $+1.0$ [$0.0$, $1.9$] & $\\mathbf{-1.4}$ [$-2.4$, $-0.5$] & $\\mathbf{-1.3}$ [$-2.2$, $-0.5$] & 0.135 & 0.034 \\\\\n\\midrule\nNothing removed & 0 & 0 & 0 & 0 & 0.137 & 0.033 \\\\",
+  "before": ", unseen & 39-bus & 118-bus \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "claim": "all(row(c,s,'AMI w/o inversion')['d_loc'][1] > 0 for c in CASES for s in SPLITS)"
+ },
+ {
+  "expr": "gain('ieee39','test','AMI w/o inversion')",
+  "value": "3.2",
+  "before": " lowers Loc-F1 in all four settings, by ",
+  "after": " and 3.4 points on 39 bus"
+ },
+ {
+  "expr": "gain('ieee39','zeroday','AMI w/o inversion')",
+  "value": "3.4",
+  "before": "Loc-F1 in all four settings, by 3.2 and ",
+  "after": " points on 39 buses and b"
+ },
+ {
+  "expr": "gain('ieee118','test','AMI w/o inversion')",
+  "value": "8.6",
+  "before": "y 3.2 and 3.4 points on 39 buses and by ",
+  "after": " and 6.8 points on 118 bu"
+ },
+ {
+  "expr": "gain('ieee118','zeroday','AMI w/o inversion')",
+  "value": "6.8",
+  "before": "d 3.4 points on 39 buses and by 8.6 and ",
+  "after": " points on 118 buses, and"
+ },
+ {
+  "claim": "float(m('ieee39','test','AMI w/o inversion','pq_rmse_pu_recovered',3)) > 2 * float(m('ieee39','test','AMI','pq_rmse_pu_recovered',3))"
+ },
+ {
+  "expr": "gain('ieee118','test','AMI w/o sparse prior')",
+  "value": "18.4",
+  "before": "Replacing it with a ridge penalty costs ",
+  "after": " and 16.6 points there, m"
+ },
+ {
+  "expr": "gain('ieee118','zeroday','AMI w/o sparse prior')",
+  "value": "16.6",
+  "before": " it with a ridge penalty costs 18.4 and ",
+  "after": " points there, more than "
+ },
+ {
+  "claim": "all(row('ieee118',s,'AMI w/o sparse prior')['loc_f1'][0] < row('ieee118',s,'AMI w/o inversion')['loc_f1'][0] for s in SPLITS)"
+ },
+ {
+  "claim": "row('ieee39','test','AMI w/o sparse prior')['d_loc'][1] > 0 > row('ieee39','zeroday','AMI w/o sparse prior')['d_loc'][1]"
+ },
+ {
+  "claim": "all(row(c,s,'AMI static topology')['d_loc'][1] < 0 for c in CASES for s in SPLITS)"
+ },
+ {
+  "expr": "gain('ieee118','test','AMI phy-only')",
+  "value": "1.4",
+  "before": "gle line. The traffic features add only ",
+  "after": " and 1.3 points on 118 bu"
+ },
+ {
+  "expr": "gain('ieee118','zeroday','AMI phy-only')",
+  "value": "1.3",
+  "before": ". The traffic features add only 1.4 and ",
+  "after": " points on 118 buses and "
+ },
+ {
+  "claim": "all(row('ieee118',s,'AMI phy-only')['d_loc'][1] > 0 > row('ieee39',s,'AMI phy-only')['d_loc'][1] for s in SPLITS)"
+ },
+ {
+  "expr": "gain('ieee39','zeroday','AMI w/o zero-injection reduction')",
+  "value": "3.1",
+  "before": "ays. The zero-injection reduction gains ",
+  "after": " points for unseen target"
+ },
+ {
+  "expr": "loss('ieee118','zeroday','AMI w/o zero-injection reduction')",
+  "value": "2.7",
+  "before": "or unseen targets on 39 buses and costs ",
+  "after": " on 118. It makes the lin"
+ },
+ {
+  "claim": "row('ieee39','zeroday','AMI w/o zero-injection reduction')['d_loc'][1] > 0 > row('ieee118','zeroday','AMI w/o zero-injection reduction')['d_loc'][2] and all(row(c,'test','AMI w/o zero-injection reduction')['d_loc'][1] < 0 < row(c,'test','AMI w/o zero-injection reduction')['d_loc'][2] for c in CASES)"
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": "Alarms on the Test Split (\\%, Mean Over ",
+  "after": " Seeds, 50 Benign and 60 "
+ },
+ {
+  "expr": "table_ops()",
+  "value": "1 window & EdgePhyGraph & 12.0 & 99.3 & 19.2 & 93.7 \\\\\n & PH-STGNN & 13.6 & 97.7 & 34.0 & 88.7 \\\\\n2 windows & EdgePhyGraph & 6.4 & 98.0 & 12.4 & 88.0 \\\\\n & PH-STGNN & 6.8 & 94.7 & 19.2 & 84.7 \\\\",
+  "before": "e & Caught & False & Caught \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "expr": "st('ieee39','stored','test','AMI','by','slow_ramp','recall')",
+  "value": "80.6",
+  "before": " attack. On the 39-bus test split it is ",
+  "after": "\\% for slow ramps, which "
+ },
+ {
+  "expr": "recall_rest('ieee39','test','AMI','slow_ramp')",
+  "value": "92.7",
+  "before": "tenth of their final size, and at least ",
+  "after": "\\% for the other five att"
+ },
+ {
+  "expr": "st('ieee39','stored','test','PH-STGNN','by','slow_ramp','recall')",
+  "value": "69.9",
+  "before": "he other five attacks. PH-STGNN reaches ",
+  "after": "\\% on slow ramps. Windows"
+ },
+ {
+  "expr": "st('ieee39','stored','test','AMI','by','onset','loc_f1')",
+  "value": "82.6",
+  "before": " in which all frames are forged (Loc-F1 ",
+  "after": " against 74.9\\%), as Prop"
+ },
+ {
+  "expr": "st('ieee39','stored','test','AMI','by','ongoing','loc_f1')",
+  "value": "74.9",
+  "before": " frames are forged (Loc-F1 82.6 against ",
+  "after": "\\%), as Proposition~\\ref{"
+ },
+ {
+  "claim": "all(float(st(c,'stored','test',x,'by','onset','loc_f1')) > float(st(c,'stored','test',x,'by','ongoing','loc_f1')) for c in CASES for x in ('AMI','PH-STGNN'))"
+ },
+ {
+  "claim": "0.35 < stress['ieee39']['stored']['test']['AMI']['operating']['k2']['benign_with_alarm'][0] / stress['ieee39']['stored']['test']['AMI']['operating']['k1']['benign_with_alarm'][0] < 0.6"
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": "rged Buses, Test Split (RMSE, Mean Over ",
+  "after": " Seeds)} \\label{tab:recov"
+ },
+ {
+  "expr": "table_rec()",
+  "value": "Received (forged) & 0.353 & 0.362 & 0.346 & 0.076 & 0.080 & 0.073 \\\\\nHold first frames of the window & 0.249 & 0.102 & 0.321 & 0.055 & 0.030 & 0.065 \\\\\nEdgePhyGraph & 0.138 & 0.122 & 0.150 & 0.033 & 0.031 & 0.034 \\\\\nHold last clean window$^\\ast$ & 0.028 & 0.027 & 0.028 & 0.008 & 0.009 & 0.008 \\\\",
+  "before": "ing & All & Onset & Ongoing \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "expr": "st('ieee39','stored','test','AMI','recovery','all','received','pq_pu',d=3)",
+  "value": "0.353",
+  "before": " of the injections on forged buses from ",
+  "after": " to 0.138~p.u.\\ on 39 bus"
+ },
+ {
+  "expr": "st('ieee39','stored','test','AMI','recovery','all','AMI','pq_pu',d=3)",
+  "value": "0.138",
+  "before": "njections on forged buses from 0.353 to ",
+  "after": "~p.u.\\ on 39 buses and fr"
+ },
+ {
+  "expr": "st('ieee118','stored','test','AMI','recovery','all','received','pq_pu',d=3)",
+  "value": "0.076",
+  "before": "353 to 0.138~p.u.\\ on 39 buses and from ",
+  "after": " to 0.033~p.u.\\ on 118 bu"
+ },
+ {
+  "expr": "st('ieee118','stored','test','AMI','recovery','all','AMI','pq_pu',d=3)",
+  "value": "0.033",
+  "before": "138~p.u.\\ on 39 buses and from 0.076 to ",
+  "after": "~p.u.\\ on 118 buses (Tabl"
+ },
+ {
+  "claim": "all(3 * float(st(c,'stored','test','AMI','recovery','all','last clean window','pq_pu',d=4)) < float(st(c,'stored','test','AMI','recovery','all','AMI','pq_pu',d=4)) for c in CASES)"
+ },
+ {
+  "expr": "drift('ieee39')",
+  "value": "6",
+  "before": "the true injections have moved by about ",
+  "after": "\\% (39-bus) or 4\\% (118-b"
+ },
+ {
+  "expr": "drift('ieee118')",
+  "value": "4",
+  "before": "ons have moved by about 6\\% (39-bus) or ",
+  "after": "\\% (118-bus). Inversion i"
+ },
+ {
+  "expr": "nseeds()",
+  "value": "five",
+  "before": "without retraining (mean and range over ",
+  "after": " dataset seeds). Attack s"
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": "tions Without Retraining (\\%, Mean Over ",
+  "after": " Seeds)} \\label{tab:stres"
+ },
+ {
+  "expr": "table_stress()",
+  "value": "None & 1.7 & 77.2 & 2.3 & 77.3 & 5.1 & 66.2 & 10.0 & 58.0 \\\\\nNo interception delay & 1.6 & 75.4 & 1.2 & 73.7 & 0.3 & 67.4 & 3.0 & 60.5 \\\\\nNoise 30~dB & 2.2 & 75.2 & 1.6 & 71.2 & 6.1 & 57.2 & 8.3 & 52.6 \\\\\nNoise 25~dB & 11.7 & 67.3 & 0.4 & 53.1 & 6.8 & 42.1 & 14.5 & 38.3 \\\\\nLoad spread 12\\% & 21.9 & 67.1 & 19.9 & 64.8 & 33.8 & 47.9 & 46.6 & 38.0 \\\\\nLoad spread 16\\% & 62.2 & 46.0 & 50.3 & 44.5 & 67.9 & 22.2 & 74.9 & 19.5 \\\\\n\\midrule\nNone & 2.7 & 77.9 & 3.3 & 77.2 & 4.8 & 67.7 & 10.2 & 58.8 \\\\\nLine parameters $\\pm$10\\% & 3.3 & 77.4 & 4.3 & 75.3 & 4.9 & 67.5 & 10.2 & 58.8 \\\\\nOne gateway lost & 3.0 & 72.1 & 25.7 & 66.4 & 4.4 & 63.7 & 10.5 & 56.0 \\\\\nTwo gateways lost & 3.4 & 65.5 & 33.7 & 56.7 & 3.5 & 59.7 & 10.3 & 52.7 \\\\\n\\midrule\nLine out, topology known & 1.4 & 74.0 & 2.8 & 71.2 & 7.0 & 64.8 & 11.9 & 51.2 \\\\\nLine out, topology stale & 12.8 & 69.4 & 25.0 & 60.2 & 8.3 & 62.8 & 21.0 & 47.0 \\\\",
+  "before": "FAR & Loc-F1 & FAR & Loc-F1 \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "expr": "st('ieee39','simulated','attack_size=0.05','AMI','recall')",
+  "value": "20.1",
+  "before": " of the apparent power, recall falls to ",
+  "after": "\\% on 39 buses and 11.8\\%"
+ },
+ {
+  "expr": "st('ieee118','simulated','attack_size=0.05','AMI','recall')",
+  "value": "11.8",
+  "before": " recall falls to 20.1\\% on 39 buses and ",
+  "after": "\\% on 118 buses, and no m"
+ },
+ {
+  "expr": "st('ieee39','simulated','attack_size=0.05','PH-STGNN','recall')",
+  "value": "28.5",
+  "before": "h attacks. PH-STGNN finds more of them (",
+  "after": "\\% and 23.0\\%). \\textit{"
+ },
+ {
+  "expr": "st('ieee118','simulated','attack_size=0.05','PH-STGNN','recall')",
+  "value": "23.0",
+  "before": "PH-STGNN finds more of them (28.5\\% and ",
+  "after": "\\%). \\textit{Load behavi"
+ },
+ {
+  "claim": "all(float(st(c,'simulated','attack_size=0.05','PH-STGNN','recall')) > float(st(c,'simulated','attack_size=0.05','AMI','recall')) for c in CASES)"
+ },
+ {
+  "expr": "st('ieee39','simulated','load_diversity=0.12','AMI','far')",
+  "value": "21.9",
+  "before": "the 39-bus FAR of EdgePhyGraph rises to ",
+  "after": "\\%, and with 16\\% to 62.2"
+ },
+ {
+  "expr": "st('ieee39','simulated','load_diversity=0.16','AMI','far')",
+  "value": "62.2",
+  "before": "Graph rises to 21.9\\%, and with 16\\% to ",
+  "after": "\\%. PH-STGNN fails in the"
+ },
+ {
+  "expr": "st('ieee39','simulated','noise_db=25','AMI','far')",
+  "value": "11.7",
+  "before": "oise} of 25~dB raises our 39-bus FAR to ",
+  "after": "\\%, whereas PH-STGNN keep"
+ },
+ {
+  "expr": "st('ieee39','simulated','noise_db=25','PH-STGNN','recall')",
+  "value": "57.4",
+  "before": "STGNN keeps a low FAR and loses recall (",
+  "after": "\\%). At this noise level "
+ },
+ {
+  "expr": "st('ieee39','simulated','noise_db=25','AMI','loc_f1')",
+  "value": "67.3",
+  "before": "el the solve no longer helps: Loc-F1 is ",
+  "after": "\\% and 42.1\\% on the two "
+ },
+ {
+  "expr": "st('ieee118','simulated','noise_db=25','AMI','loc_f1')",
+  "value": "42.1",
+  "before": "e no longer helps: Loc-F1 is 67.3\\% and ",
+  "after": "\\% on the two grids with "
+ },
+ {
+  "expr": "st('ieee39','simulated','noise_db=25','AMI w/o inversion','loc_f1')",
+  "value": "68.3",
+  "before": "nd 42.1\\% on the two grids with it, and ",
+  "after": "\\% and 45.1\\% without it."
+ },
+ {
+  "expr": "st('ieee118','simulated','noise_db=25','AMI w/o inversion','loc_f1')",
+  "value": "45.1",
+  "before": "n the two grids with it, and 68.3\\% and ",
+  "after": "\\% without it. \\textit{Li"
+ },
+ {
+  "claim": "all(float(st(c,'simulated','noise_db=25','AMI w/o inversion','loc_f1')) > float(st(c,'simulated','noise_db=25','AMI','loc_f1')) for c in CASES)"
+ },
+ {
+  "expr": "delta('ieee39','line_error=0.1','AMI')",
+  "value": "0.5",
+  "before": ": random errors of 10\\% cost our method ",
+  "after": " and 0.2 points of Loc-F1"
+ },
+ {
+  "expr": "delta('ieee118','line_error=0.1','AMI')",
+  "value": "0.2",
+  "before": " errors of 10\\% cost our method 0.5 and ",
+  "after": " points of Loc-F1. A \\tex"
+ },
+ {
+  "expr": "outage('ieee39','AMI')",
+  "value": "4.6",
+  "before": " topology} during an outage costs more, ",
+  "after": " and 2.0 points. When the"
+ },
+ {
+  "expr": "outage('ieee118','AMI')",
+  "value": "2.0",
+  "before": "y} during an outage costs more, 4.6 and ",
+  "after": " points. When the data of"
+ },
+ {
+  "expr": "st('ieee39','altered','lost_gateways=1','AMI','loc_f1')",
+  "value": "72.1",
+  "before": "t{gateway} are lost, EdgePhyGraph keeps ",
+  "after": "\\% Loc-F1 on 39 buses, an"
+ },
+ {
+  "expr": "st('ieee39','altered','lost_gateways=1','PH-STGNN','loc_f1')",
+  "value": "66.4",
+  "before": " Loc-F1 on 39 buses, and PH-STGNN keeps ",
+  "after": "\\%. \\subsection{Attacks "
+ },
+ {
+  "expr": "nseedsW()",
+  "value": "Five",
+  "before": " Are Selected by Queries (\\%, Mean Over ",
+  "after": " Seeds, No Delay)} \\label"
+ },
+ {
+  "expr": "table_adaptive()",
+  "value": "39-bus & EdgePhyGraph & 4.0 & 100.0 & 99.7 & 97.7 & 96.7 & 90.0 & 100.0 & 99.6 \\\\\n & \\quad w/o inversion & 3.6 & 92.7 & 81.0 & 52.7 & 40.0 & 11.6 & 91.1 & 77.2 \\\\\n & PH-STGNN & 6.0 & 95.9 & 78.9 & 13.1 & 53.1 & 20.8 & 77.8 & 76.0 \\\\\n & ARMA-GNN & 2.4 & 94.0 & 73.3 & 1.8 & 39.4 & 7.6 & 74.4 & 72.0 \\\\\n\\midrule\n118-bus & EdgePhyGraph & 0.8 & 83.7 & 60.7 & 83.4 & 27.2 & 0.8 & 92.0 & 74.4 \\\\\n & \\quad w/o inversion & 2.4 & 64.1 & 34.7 & 61.9 & 3.9 & 2.0 & 70.2 & 32.4 \\\\\n & PH-STGNN & 5.6 & 69.3 & 51.8 & 70.8 & 9.2 & 4.0 & 79.2 & 31.6 \\\\\n & ARMA-GNN & 2.4 & 63.7 & 37.2 & 64.5 & 5.0 & 2.4 & 69.1 & 25.2 \\\\",
+  "before": "100$ & $K{=}10$ & $K{=}100$ \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "expr": "ad('ieee39','PH-STGNN',1,'gen_outage')",
+  "value": "13.1",
+  "before": "gether with an attack, PH-STGNN catches ",
+  "after": "\\% of the attacks on 39 b"
+ },
+ {
+  "expr": "ad('ieee39','AMI',1,'gen_outage')",
+  "value": "97.7",
+  "before": "he attacks on 39 buses and EdgePhyGraph ",
+  "after": "\\% (Table~\\ref{tab:adapti"
+ },
+ {
+  "expr": "ad('ieee118','PH-STGNN',1,'gen_outage')",
+  "value": "70.8",
+  "before": "aptive}). On 118 buses, the numbers are ",
+  "after": "\\% and 83.4\\%. If the att"
+ },
+ {
+  "expr": "ad('ieee118','AMI',1,'gen_outage')",
+  "value": "83.4",
+  "before": "n 118 buses, the numbers are 70.8\\% and ",
+  "after": "\\%. If the attacker takes"
+ },
+ {
+  "expr": "ad('ieee39','AMI',100)",
+  "value": "90.0",
+  "before": "100 attacks, EdgePhyGraph still catches ",
+  "after": "\\% on 39 buses, and the o"
+ },
+ {
+  "expr": "ad_rest('ieee39',100)",
+  "value": "20.8",
+  "before": "9 buses, and the other networks at most ",
+  "after": "\\%. On 118 buses, this at"
+ },
+ {
+  "expr": "ad('ieee118','AMI',100)",
+  "value": "0.8",
+  "before": "r evades every detector, ours included (",
+  "after": "\\% caught). With attacks "
+ },
+ {
+  "claim": "max(float(ad('ieee118','AMI',100)), float(ad_rest('ieee118',100))) < 10"
+ },
+ {
+  "expr": "ad('ieee118','AMI',100,'all','0.5')",
+  "value": "74.4",
+  "before": "acks of 50\\% size, EdgePhyGraph catches ",
+  "after": "\\% there and the others a"
+ },
+ {
+  "expr": "ad_rest('ieee118',100,'0.5')",
+  "value": "32.4",
+  "before": "hes 74.4\\% there and the others at most ",
+  "after": "\\%. Without the solve, ou"
+ },
+ {
+  "claim": "float(ad('ieee118','AMI',100,'all','0.5')) > 1.5 * float(ad_rest('ieee118',100,'0.5'))"
+ },
+ {
+  "claim": "all(float(ad(c,'AMI',k,'all',z)) > float(ad(c,'AMI w/o inversion',k,'all',z)) for c in CASES for k,z in ((1,'0.25'),(10,'0.25'),(10,'0.5'),(100,'0.5')))"
+ },
+ {
+  "expr": "ghz()",
+  "value": "2.3",
+  "before": ". \\subsection{Cost} On one thread of a ",
+  "after": "~GHz server CPU, a window"
+ },
+ {
+  "expr": "lat('ieee39','AMI','p50')",
+  "value": "4.5",
+  "before": "of a 2.3~GHz server CPU, a window takes ",
+  "after": "~ms (99th percentile 6.4~"
+ },
+ {
+  "expr": "lat('ieee39','AMI','p99')",
+  "value": "6.4",
+  "before": " a window takes 4.5~ms (99th percentile ",
+  "after": "~ms) on 39 buses and 10.3"
+ },
+ {
+  "expr": "lat('ieee118','AMI','p50')",
+  "value": "10.3",
+  "before": "99th percentile 6.4~ms) on 39 buses and ",
+  "after": "~ms (13.2~ms) on 118 buse"
+ },
+ {
+  "expr": "lat('ieee118','AMI','p99')",
+  "value": "13.2",
+  "before": "entile 6.4~ms) on 39 buses and 10.3~ms (",
+  "after": "~ms) on 118 buses. PH-STG"
+ },
+ {
+  "expr": "lat('ieee39','PH-STGNN','p50')",
+  "value": "3.1",
+  "before": " (13.2~ms) on 118 buses. PH-STGNN takes ",
+  "after": " and 10.1~ms. Both are be"
+ },
+ {
+  "expr": "lat('ieee118','PH-STGNN','p50')",
+  "value": "10.1",
+  "before": "s) on 118 buses. PH-STGNN takes 3.1 and ",
+  "after": "~ms. Both are below the 3"
+ },
+ {
+  "claim": "all(prof[c][x]['lat_ms_p99'] < 33 for c in CASES for x in ('AMI','PH-STGNN'))"
+ },
+ {
+  "expr": "table_rca()",
+  "value": "Telemetry text only & 33.6 (0.6) & 0.0 (0.0) & 32.8 (1.4) & 0.0 (0.0) \\\\\n\\quad + graph tokens & 63.4 (1.6) & 42.2 (2.8) & 54.5 (0.5) & 1.2 (1.1) \\\\\n\\quad + detector text & 66.1 (4.5) & 52.2 (13.9) & 59.9 (1.2) & 6.0 (1.8) \\\\\n\\quad + both & 68.3 (4.3) & 56.1 (12.2) & 60.7 (3.2) & 8.2 (3.5) \\\\\n\\quad + both, wrong tokens$^\\ast$ & 66.1 (4.0) & 53.1 (12.9) & 59.4 (1.5) & 8.6 (3.7) \\\\\n\\midrule\nNearest training report & 44.3 (1.4) & 17.8 (3.5) & 37.9 (1.8) & 0.0 (0.0) \\\\\nDetector + template & \\textbf{73.2} (3.5) & \\textbf{57.7} (8.6) & \\textbf{73.0} (1.2) & \\textbf{52.0} (2.1) \\\\",
+  "before": "t F1 & Accuracy & Target F1 \\\\ \\midrule ",
+  "after": " \\bottomrule \\end{tabular"
+ },
+ {
+  "expr": "rc('test','full','hints')",
+  "value": "2.2",
+  "before": "ixed before training. Graph tokens add ",
+  "after": " points to the detector t"
+ },
+ {
+  "expr": "rci('test','full','hints')",
+  "value": "$0.7$ to $3.6$",
+  "before": " split (Table~\\ref{tab:rca_v2}, 95\\% CI ",
+  "after": ", $p=0.003$), and tokens "
+ },
+ {
+  "expr": "rp('test','full','hints')",
+  "value": "=0.003",
+  "before": "{tab:rca_v2}, 95\\% CI $0.7$ to $3.6$, $p",
+  "after": "$), and tokens of another"
+ },
+ {
+  "expr": "rp('test','full','full_shuffled')",
+  "value": "=0.002",
+  "before": "s of another window remove this gain ($p",
+  "after": "$). With unseen targets, "
+ },
+ {
+  "expr": "rc('zeroday','full','hints')",
+  "value": "0.7",
+  "before": "002$). With unseen targets, the gain is ",
+  "after": " points and not significa"
+ },
+ {
+  "expr": "rp('zeroday','full','hints')",
+  "value": "=0.25",
+  "before": "in is 0.7 points and not significant ($p",
+  "after": "$). However, a fixed temp"
+ },
+ {
+  "expr": "rc('test','full','template')",
+  "value": "4.9",
+  "before": "ictions of four logistic regressions is ",
+  "after": " and 12.3 points more acc"
+ },
+ {
+  "expr": "rc('zeroday','full','template')",
+  "value": "12.3",
+  "before": "of four logistic regressions is 4.9 and ",
+  "after": " points more accurate tha"
+ },
+ {
+  "claim": "all(rca['tests_accuracy'][s]['full - template']['p_holm'] < 0.001 and rca['tests_accuracy'][s]['full - template']['diff'] < 0 for s in SPLITS)"
+ },
+ {
+  "expr": "cal('ieee39','test','benign')",
+  "value": "0.62",
+  "before": "the 39-bus forecast error has an RMS of ",
+  "after": " on benign test windows a"
+ },
+ {
+  "expr": "cal('ieee39','test','ongoing')",
+  "value": "1.17",
+  "before": " RMS of 0.62 on benign test windows and ",
+  "after": " on windows that are forg"
+ },
+ {
+  "claim": "calib['ieee39']['test']['benign'] < 0.9 and calib['ieee39']['test']['ongoing'] > 1.1"
+ },
+ {
+  "expr": "nbase()",
+  "value": "ten",
+  "before": " the 39-bus grid as well as the best of ",
+  "after": " baselines, and it is bet"
+ },
+ {
+  "claim": "max(float(ad('ieee118','AMI',100)), float(ad_rest('ieee118',100))) < 10"
+ }
+]

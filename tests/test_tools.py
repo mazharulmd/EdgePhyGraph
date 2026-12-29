@@ -126,3 +126,12 @@ def test_overleaf_zip_holds_the_current_paper():
     with zipfile.ZipFile(os.path.join(paper, "EdgePhyGraph_SLM_Overleaf.zip")) as z:
         assert set(z.namelist()) == {"main.tex", "references.bib", *figures} and figures
         assert all(z.read(n) == read(n) for n in z.namelist())
+
+
+def test_paper_agrees_with_the_result_files(capsys, monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["paper_numbers.py"])
+    with pytest.raises(SystemExit) as e:
+        paper_numbers.main()
+    assert e.value.code == 0, capsys.readouterr().out
+
+

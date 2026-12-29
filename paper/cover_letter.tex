@@ -10,25 +10,26 @@
 \textbf{Editor-in-Chief}\\
 \textit{IEEE Internet of Things Journal}
 
-\textbf{Subject:} Manuscript Submission --- ``EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT''
+\textbf{Subject:} Manuscript Submission --- ``EdgePhyGraph: Locating Stealthy AC False Data Injection in Smart-Grid IIoT by Inverting the Attack Manifold''
 
 Dear Editor-in-Chief,
 
-We submit our original manuscript, \textit{``EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT,''} for consideration as a regular paper in the \textit{IEEE Internet of Things Journal} under the \textbf{IoT Security and Edge Intelligence} area.
+We submit the manuscript named above for consideration as a regular paper in the \textit{IEEE Internet of Things Journal}.
 
-Smart Grid Industrial IoT (SG-IIoT) deployments connect PMUs, RTUs, substation gateways, and regional Phasor Data Concentrators (PDCs) over wide-area networks. Nonlinear AC False Data Injection Attacks (FDIAs) can bypass residual-based Bad Data Detectors (BDD), and most learned detectors raise alarms without a diagnosis.
-
-The manuscript contributes:
+Substation gateways and phasor measurement units turn the transmission grid into an Industrial IoT system, and an attacker on these links can forge telemetry that satisfies the AC power-flow equations. Learned detectors treat such forgeries as a classification problem. Our manuscript uses the fact that their form is known. It contributes:
 \begin{enumerate}
-  \item A reproducible Pandapower + SimPy testbed on the IEEE 39-bus and 118-bus systems with six AC-FDIA modes, four benign confounders, and a zero-day split with held-out target buses, together with a corrected second version;
-  \item A Physics-Weighted Heterogeneous Spatio-Temporal GNN (PH-STGNN) with admittance-biased GATv2 attention and gated cross-layer fusion for FDIA detection and bus-level localization;
-  \item A projector that connects the localized subgraph embeddings to 4-bit NF4 QLoRA Small Language Models (Qwen2.5-7B and Qwen2.5-3B) for Root-Cause Analysis (RCA); and
-  \item An evaluation against eight baselines with a Physics-Consistency Score (PCS), an Entity-Grounded Hallucination Rate (EG-HR), and latency and memory measurements on an NVIDIA L4 GPU, followed by an audit of our own benchmark and metrics with learning-free controls.
+  \item a differentiable layer that solves for the attacker's state bias on the AC Jacobian of the current topology with a learned sparse prior, so that alarm, location, and corrected telemetry come from one estimate;
+  \item an analysis of what any detector can achieve against a fully informed attacker, and of when the bias can be identified;
+  \item a corrected co-simulation benchmark on the IEEE 39-bus and 118-bus systems, with an audit of the shortcuts in our earlier version; and
+  \item an evaluation over five dataset seeds against ten baselines, with stress tests, a query-based attacker, and learning-free controls.
 \end{enumerate}
 
-We point out openly that the audit limits several results. On the original benchmark, training and test attacks share their targets, and a nearest-neighbor lookup comes close to the detector. On the corrected benchmark, detection and localization scores are clearly lower. There, graph tokens improve the RCA reports by 2.2 points over the detector text alone, but a fixed template filled by the detector is more accurate than the language model.
+Localization F1 improves over the best baseline by 9.0 points on the 118-bus grid and by 2.3 points for unseen targets on the 39-bus grid. Under an attacker who queries the detector and picks the least visible of 100 random attacks of 25\% size, it still catches 90.0\% on the 39-bus grid and the other networks at most 20.8\%. We also report where the method does not help: on the 118-bus grid, the same attacker evades every detector that we tested; for known targets on the 39-bus grid, a tuned graph network localizes equally well; holding the last trusted reading corrects telemetry better over short attacks; and a fixed template writes more accurate incident reports than a fine-tuned 7B language model. All data are simulated, and we state this as the main limitation.
 
-The manuscript is formatted in standard IEEE double-column style within the 8-page complimentary limit (Traditional/Subscription publication track), has not been published elsewhere, is not under review at any other venue, and all co-authors have approved this submission and registered their ORCID identifiers. The code, the Google Colab notebook, the result files, the audit scripts, and the corrected benchmark are publicly available at \texttt{https://github.com/mazharulmd/EdgePhyGraph}.
+The manuscript keeps to the 8-page limit of the journal. The code, the benchmark, the audit, and all result files are available at \texttt{https://github.com/mazharulmd/EdgePhyGraph}.
+
+% Keep the next sentence only if it is true at the time of submission.
+The manuscript has not been published elsewhere and is not under review at any other venue, and all co-authors have approved this submission.
 
 Thank you for your time and consideration.
 

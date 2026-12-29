@@ -1,14 +1,14 @@
 # EdgePhyGraph
 
-**Detecting, localizing and undoing stealthy false data injection attacks on power-grid telemetry, with optional on-device root-cause reports.**
+**Detecting and locating stealthy false data injection attacks on power-grid telemetry by inverting the power-flow map.**
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-EE4C2C.svg)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-> **Read this first.** The repository holds two generations of results.
-> **Benchmark v1** (`results/full_paper/`) is the run behind the current manuscript. An audit found that it leaks the attack label and tests on the training attacks, so its near-perfect scores do not show generalization ([details](docs/benchmark_v2_and_ami.md#1-defects-of-v1)).
-> **Benchmark v2** (`experiments/v2/`) fixes this and is the one to use for new work. Its language-model stage ([`experiments/rca_v2/`](experiments/rca_v2/README.md)) shows a small gain from graph tokens and a fixed template that beats the language model.
+> **Two generations of results.**
+> **Benchmark v2** (`experiments/v2/`) is behind the current manuscript and is the one to use for new work.
+> **Benchmark v1** (`results/full_paper/`) is an earlier run, kept unchanged. An audit found that it leaks the attack label and tests on the training attacks, so its near-perfect scores do not show generalization ([details](docs/benchmark_v2_and_ami.md#1-defects-of-v1)).
 
 ## Contents
 
@@ -100,10 +100,19 @@ python -m pytest
 
 | Step | Command |
 |---|---|
-| 1. Datasets (seeds 42, 43, 44) | `python scripts/make_dataset.py --case ieee39 --seed 42 --out data/ieee39_s42.pkl` |
-| 2. All models and ablations | `python scripts/train_eval.py --data data/ieee39_s42.pkl --out experiments/v2 --save-weights` |
-| 3. Tables, confidence intervals, tests | `python scripts/summarize.py --runs experiments/v2 --out experiments/v2/summary` |
-| 4. Cost on this device | `python scripts/profile_edge.py --data data/ieee39_s42.pkl --weights experiments/v2 --out experiments/v2/profile_ieee39` |
+| 1. Datasets (seeds 42 to 46) | `python scripts/make_dataset.py --case ieee39 --seed 42 --out data/ieee39_s42.pkl` |
+| 2. AMI and its ablations | `python scripts/train_eval.py --data data/ieee39_s42.pkl --models AMI "AMI w/o inversion" --out experiments/v2 --save-weights` |
+| 2b. Baselines with their tuned settings | `python scripts/train_eval.py --data data/ieee39_s42.pkl --models CNN-BiLSTM Transformer ChebNet ARMA-GNN TCN-GCN PH-STGNN --out experiments/v2/baselines --save-weights` |
+| 2c. Learning-free controls | `python scripts/train_eval.py --data data/ieee39_s42.pkl --models 1-NN WLS-LNR "Change rule" "Delay rule" --out experiments/v2` |
+| 3. Tables, confidence intervals, tests | `python scripts/summarize.py --runs experiments/v2 experiments/v2/baselines --out experiments/v2/summary` |
+| 3b. The same without the development dataset | add `--seeds 43 44 45 46` and use `--out experiments/v2/summary_later_seeds` |
+| 3c. Stress tests, controls for correction, alarms per episode | `python scripts/stress_v2.py --data data/ieee39_s42.pkl --out experiments/v2/stress`, then `python scripts/stress_v2.py --summarize experiments/v2/stress` |
+| 3d. Facts about the datasets | `python scripts/dataset_facts.py --data data/*.pkl --out experiments/v2/dataset_facts.json` |
+| 3e. Attacks during benign events, attacker who queries the detector | `python scripts/adaptive_attack.py --data data/ieee39_s42.pkl`, then `python scripts/adaptive_attack.py --summarize experiments/v2/adaptive` |
+| 3f. Calibration of the forecast | `python scripts/calibration.py --data data/*.pkl --out experiments/v2/calibration.json` |
+| 3g. Fig. 2 | `python scripts/plot_stress.py` |
+| 3h. Check every number in the manuscript against the result files | `python scripts/paper_numbers.py` |
+| 4. Cost on this device | `python scripts/profile_edge.py --data data/ieee39_s42.pkl --weights experiments/v2 experiments/v2/baselines --out experiments/v2/profile_ieee39` |
 | 5. Audit of the published run | `python scripts/audit_published_run.py --out experiments/audit_v1/audit.json` |
 | 6. Colab notebooks from their cells | `python scripts/build_notebook.py` |
 | 7. RCA rerun on v2 (GPU) | [`notebooks/RCA_Rerun_v2_Colab_L4.ipynb`](notebooks/RCA_Rerun_v2_Colab_L4.ipynb), see [`experiments/rca_v2/`](experiments/rca_v2/README.md) |
@@ -111,48 +120,62 @@ python -m pytest
 
 Repeat steps 1, 2 and 4 with `--case ieee118` data. The reported 118-bus runs used `--epochs 10` and the models in the table below. On one CPU thread a 39-bus model trains in 4 to 6 minutes and AMI on 118 buses in about 14.
 
-For the full pipeline with language models, open `notebooks/EdgePhyGraph_SLM_Colab_L4.ipynb` on a Colab L4 and run all cells. `CONFIG["benchmark"]` selects `"v1"` (default, reproduces the manuscript) or `"v2"`.
+For the full pipeline with language models, open `notebooks/EdgePhyGraph_SLM_Colab_L4.ipynb` on a Colab L4 and run all cells. `CONFIG["benchmark"]` selects `"v1"` (default, the earlier published run) or `"v2"`.
 
 **Protocol.** Thresholds and checkpoints are chosen on validation data only. Scaling uses clean training windows only. Seeds change the dataset (attack targets, outages, load paths, noise) *and* the initialization. Tables show mean ± sample standard deviation. Significance tests resample episodes, not overlapping windows.
 
 ## Results
 
-**Benchmark v2**, three dataset seeds, mean ± sample standard deviation. Full tables with all ablations, confidence intervals and tests: [`experiments/v2/summary.md`](experiments/v2/summary.md).
+**Benchmark v2**, five dataset seeds, mean ± sample standard deviation in %. All ablations, confidence intervals and tests: [`experiments/v2/summary.md`](experiments/v2/summary.md). Baselines are re-implementations with learning rate and width tuned on validation data.
 
-| Grid | Model | Det-F1 test | Loc-F1 test | Det-F1 zero-day | Loc-F1 zero-day | Forged P/Q error test (p.u.) |
+| Grid | Method | Det-F1 test | False alarms test | Loc-F1 test | Det-F1 unseen targets | Loc-F1 unseen targets |
 |---|---|---:|---:|---:|---:|---:|
-| 39 | AMI | **93.7 ± 1.9** | **77.7 ± 2.2** | **95.1 ± 1.1** | **68.9 ± 4.7** | **0.139 ± 0.014** |
-| 39 | AMI w/o inversion | 89.7 ± 3.5 | 74.1 ± 1.5 | 92.2 ± 2.8 | 66.2 ± 3.1 | 0.384 ± 0.059 |
-| 39 | PH-STGNN | 92.7 ± 1.9 | 75.0 ± 4.0 | 93.3 ± 0.5 | 64.7 ± 1.6 | – |
-| 39 | ARMA-GNN | 85.3 ± 2.4 | 65.9 ± 2.1 | 88.5 ± 3.4 | 65.4 ± 3.5 | – |
-| 39 | WLS-LNR | 22.3 ± 1.5 | 10.9 ± 3.3 | 23.3 ± 3.6 | 13.3 ± 1.6 | – |
-| 39 | 1-NN | 45.1 ± 2.1 | 32.9 ± 1.3 | 44.1 ± 9.9 | 17.7 ± 3.1 | – |
-| 118 | AMI | **85.8 ± 2.0** | **67.8 ± 4.4** | **91.3 ± 1.2** | **68.7 ± 4.0** | **0.035 ± 0.008** |
-| 118 | AMI w/o inversion | 81.5 ± 1.4 | 57.2 ± 2.0 | 85.7 ± 2.9 | 60.4 ± 0.9 | 0.071 ± 0.007 |
-| 118 | PH-STGNN | 78.2 ± 0.2 | 58.5 ± 3.8 | 83.7 ± 3.9 | 60.9 ± 3.5 | – |
-| 118 | ARMA-GNN | 78.3 ± 2.6 | 56.2 ± 4.4 | 83.0 ± 1.7 | 59.7 ± 4.0 | – |
-| 118 | WLS-LNR | 19.9 ± 5.8 | 7.4 ± 1.7 | 21.8 ± 4.2 | 9.4 ± 2.8 | – |
-| 118 | 1-NN | 38.6 ± 3.8 | 10.1 ± 3.2 | 30.0 ± 4.0 | 3.2 ± 1.3 | – |
+| 39 | **AMI (EdgePhyGraph)** | 93.3 ± 2.7 | 2.7 ± 2.3 | 77.9 ± 1.7 | 94.6 ± 1.2 | 67.6 ± 4.6 |
+| 39 | AMI w/o inversion | 90.0 ± 3.5 | 2.0 ± 0.9 | 74.7 ± 1.7 | 91.3 ± 3.2 | 64.2 ± 5.1 |
+| 39 | PH-STGNN | 91.2 ± 1.0 | 3.3 ± 1.6 | 77.2 ± 2.9 | 93.0 ± 1.5 | 63.4 ± 3.1 |
+| 39 | TCN-GCN | 87.1 ± 4.5 | 3.6 ± 1.0 | 66.7 ± 3.6 | 90.0 ± 2.4 | 50.7 ± 3.0 |
+| 39 | ARMA-GNN | 86.5 ± 2.0 | 2.6 ± 0.8 | 71.5 ± 2.3 | 89.1 ± 3.0 | 65.2 ± 6.2 |
+| 39 | ChebNet | 87.9 ± 2.1 | 3.2 ± 2.6 | 71.6 ± 1.7 | 88.5 ± 3.5 | 63.8 ± 5.5 |
+| 39 | Transformer | 90.9 ± 1.3 | 2.3 ± 0.9 | 56.8 ± 4.4 | 91.0 ± 2.4 | 40.0 ± 6.8 |
+| 39 | CNN-BiLSTM | 69.9 ± 6.8 | 15.3 ± 2.6 | 50.2 ± 7.7 | 64.6 ± 6.6 | 26.6 ± 6.6 |
+| 39 | Slowest gateway | 56.2 ± 2.3 | 39.7 ± 12.0 | 22.2 ± 1.9 | 59.0 ± 1.1 | 25.5 ± 1.8 |
+| 39 | Largest change in the window | 59.8 ± 2.3 | 16.4 ± 8.4 | 25.9 ± 1.0 | 62.8 ± 2.2 | 30.2 ± 2.6 |
+| 39 | Nearest training window | 45.9 ± 1.8 | 15.7 ± 4.1 | 30.4 ± 3.5 | 40.1 ± 8.9 | 15.1 ± 4.2 |
+| 39 | Residual test (WLS-LNR) | 22.8 ± 1.5 | 6.8 ± 0.8 | 12.0 ± 2.9 | 23.5 ± 3.7 | 13.4 ± 2.2 |
+| 118 | **AMI (EdgePhyGraph)** | 85.6 ± 2.8 | 4.8 ± 2.6 | 67.7 ± 3.2 | 89.7 ± 2.4 | 65.8 ± 6.4 |
+| 118 | AMI w/o inversion | 83.1 ± 3.6 | 4.9 ± 1.4 | 59.1 ± 3.6 | 86.0 ± 2.4 | 59.0 ± 2.1 |
+| 118 | PH-STGNN | 79.2 ± 5.2 | 10.2 ± 8.6 | 58.8 ± 4.9 | 82.8 ± 3.9 | 60.3 ± 4.5 |
+| 118 | TCN-GCN | 77.4 ± 4.7 | 7.4 ± 4.4 | 36.5 ± 3.7 | 80.8 ± 1.5 | 37.2 ± 4.6 |
+| 118 | ARMA-GNN | 78.7 ± 4.0 | 5.5 ± 4.3 | 58.5 ± 6.0 | 83.1 ± 1.3 | 60.0 ± 4.4 |
+| 118 | ChebNet | 77.8 ± 4.7 | 7.2 ± 5.6 | 54.1 ± 6.0 | 82.3 ± 2.1 | 55.6 ± 3.5 |
+| 118 | Transformer | 81.4 ± 3.3 | 6.1 ± 4.5 | 37.4 ± 3.8 | 81.7 ± 3.0 | 32.8 ± 3.1 |
+| 118 | CNN-BiLSTM | 53.9 ± 4.2 | 50.7 ± 20.9 | 8.7 ± 1.1 | 51.0 ± 2.1 | 4.6 ± 1.3 |
+| 118 | Slowest gateway | 60.0 ± 0.3 | 48.6 ± 4.5 | 5.6 ± 0.2 | 59.7 ± 1.2 | 5.8 ± 0.9 |
+| 118 | Largest change in the window | 56.7 ± 2.4 | 25.5 ± 17.1 | 29.0 ± 1.2 | 57.8 ± 2.9 | 28.9 ± 3.2 |
+| 118 | Nearest training window | 37.8 ± 3.4 | 16.2 ± 4.3 | 11.0 ± 4.2 | 32.6 ± 4.6 | 4.4 ± 2.7 |
+| 118 | Residual test (WLS-LNR) | 19.1 ± 4.4 | 10.4 ± 1.9 | 7.8 ± 1.7 | 22.5 ± 3.1 | 9.2 ± 2.1 |
 
-*Forged P/Q error*: RMSE on forged buses after correction; the received telemetry is at 0.386 (39 buses) and 0.080 p.u. (118 buses).
+What the tests say (Loc-F1 differences are means of the per-seed differences, 95% CI over episodes):
 
-What the ablations say (paired differences over the pooled episodes, so they differ slightly from subtracting the means above):
-
-- Removing only the inversion costs 2.7 to 10.4 points of Loc-F1. It is the component that matters.
-- Detection on the 39-bus grid is **not** significantly better than PH-STGNN on the test split.
-- Live topology and traffic features did **not** improve localization on the 39-bus grid. On its zero-day split AMI scored 1.3 and 2.2 points higher without them.
-- If the attacker misses a gateway, the forgery is inconsistent and AMI can overcorrect single buses.
-
-Details: [results and failures](docs/benchmark_v2_and_ami.md#4-results).
+- **118-bus grid:** AMI is better than the best baseline by 9.0 points on the test split and 5.5 points for unseen targets. Both intervals exclude zero.
+- **39-bus grid:** AMI is better by 2.3 points for unseen targets. For known targets, the tuned PH-STGNN is **as good** (difference 0.8 points, the interval includes zero).
+- Removing only the inversion costs 3.2 to 8.6 points in the four settings.
+- **Attacker who queries the detector:** if the least visible of 100 random attacks of 25% size is chosen, AMI still catches 90.0% on 39 buses (other networks at most 20.8%). On 118 buses this attacker **evades every detector**, AMI included (0.8% caught). At 50% size AMI catches 74.4% there, the others at most 32.4%. [Table](experiments/v2/adaptive/summary.md)
+- The **zero-injection reduction** gains 3.1 points for unseen targets on 39 buses and costs 2.7 on 118, so its effect on accuracy is not consistent.
+- The learned **sparse prior** is essential on 118 buses: a ridge penalty instead costs 18.4 and 16.6 points.
+- **Live topology** does **not** improve Loc-F1 on either grid, and **traffic features** add only 1.4 and 1.3 points on 118 buses and nothing on 39.
+- **Noise:** at 25 dB instead of 35 dB the inversion no longer improves localization.
+- **False alarms rise when loads change:** from 1.7% to 21.9% if the random load shift per episode has a spread of 12% instead of 8% (39 buses). PH-STGNN fails in the same way.
+- **Correction:** the injection error on forged buses falls from 0.353 to 0.138 p.u. (39 buses). Keeping the last clean reading reaches 0.028, if such a trusted reading exists.
 
 **Cost**, one thread of a 2.1 GHz Xeon, one window at a time (`experiments/v2/profile_*.md`). Not an embedded device.
 
-| Model | Parameters | MFLOPs 39 / 118 | p50 / p99 ms, 39 | p50 / p99 ms, 118 | Working memory 118 (MB) |
-|---|---:|---:|---:|---:|---:|
-| AMI | 193,021 | 28.5 / 143.5 | 5.1 / 5.7 | 9.1 / 10.6 | 3.4 |
-| AMI w/o inversion | 211,037 | 29.3 / 82.8 | 3.4 / 5.2 | 5.6 / 6.2 | 4.3 |
-| PH-STGNN | 186,771 | 27.4 / 77.1 | 2.8 / 3.1 | 5.0 / 5.6 | 2.1 |
-| ARMA-GNN | 71,938 | 30.6 / 121.3 | 1.5 / 1.7 | 2.9 / 4.2 | 2.1 |
+| Model | Parameters | MFLOPs 39 / 118 | p50 / p99 ms, 39 | p50 / p99 ms, 118 |
+|---|---:|---:|---:|---:|
+| AMI | 193,021 | 28.5 / 143.5 | 4.5 / 6.4 | 10.3 / 13.2 |
+| AMI w/o inversion | 211,037 | 29.3 / 82.8 | 2.5 / 2.9 | 5.1 / 6.6 |
+| PH-STGNN | 733,971 | 104.8 / 292.0 | 3.1 / 3.3 | 10.1 / 11.4 |
+| ARMA-GNN | 283,138 | 110.5 / 391.5 | 2.0 / 2.0 | 4.6 / 5.0 |
 
 FLOPs exclude the linear solves of AMI.
 
@@ -160,7 +183,7 @@ FLOPs exclude the linear solves of AMI.
 
 Qwen2.5-7B, 39-bus grid, three dataset seeds, mean (sample standard deviation) in %. The metric, the tests and the conclusion rules were [fixed before the run](experiments/rca_v2/PLAN.md). Full tables: [`summary_7B.md`](experiments/rca_v2/summary_7B.md).
 
-| System | Accuracy, test | Target F1, test | PCS strict, test | Accuracy, zero-day | Target F1, zero-day |
+| System | Accuracy, test | Target F1, test | PCS strict, test | Accuracy, unseen | Target F1, unseen |
 |---|---:|---:|---:|---:|---:|
 | Detector + fixed template, no language model | **73.2 (3.5)** | **57.7** | **24.5** | **73.0 (1.2)** | **52.0** |
 | QLoRA with detector text and graph tokens (full) | 68.3 (4.3) | 56.1 | 13.6 | 60.7 (3.2) | 8.2 |
@@ -170,8 +193,8 @@ Qwen2.5-7B, 39-bus grid, three dataset seeds, mean (sample standard deviation) i
 | Nearest training report | 44.3 (1.4) | 17.8 | 17.9 | 37.9 (1.8) | 0.0 |
 | Zero-shot | 12.0 (0.5) | 0.0 | 0.0 | 12.4 (0.1) | 0.0 |
 
-- Graph tokens add 2.2 points to the detector text on the test split (95% CI 0.7 to 3.6, Holm p = 0.003, positive in all seeds). On the zero-day split the gain is 0.7 points and not significant (p = 0.25).
-- The template is 4.9 points (test) and 12.3 points (zero-day) more accurate than the full model, both p < 0.001. **Use the template, not the language model, if accuracy is what you need.**
+- Graph tokens add 2.2 points to the detector text on the test split (95% CI 0.7 to 3.6, Holm p = 0.003, positive in all seeds). On the unseen split the gain is 0.7 points and not significant (p = 0.25).
+- The template is 4.9 points (test) and 12.3 points (unseen) more accurate than the full model, both p < 0.001. **Use the template, not the language model, if accuracy is what you need.**
 - The telemetry-only model reports normal operation in all 660 windows, so the large margin over it says little about graph tokens.
 
 ### Published v1 run (kept for the record)
@@ -209,7 +232,7 @@ Fill these only from files written by the scripts. "–" means not run.
 | Label of a window | Attacked for ≥ 60% of the steps | State at the end; ambiguous windows dropped |
 | 118-bus shunts | Counted twice | Mismatch 1.1e-10 p.u. |
 
-Per seed and grid: 605 episodes (330 train, 55 validation, 110 test, 110 zero-day) from 11 scenarios (5 benign, 6 attacks); `test` has unseen operating points, `zeroday` also has unseen target buses and unseen line outages.
+Per seed and grid: 605 episodes (330 train, 55 validation, 110 test, 110 unseen) from 11 scenarios (5 benign, 6 attacks); `test` has unseen operating points, `zeroday` also has unseen target buses and unseen line outages.
 
 ## Layout
 
@@ -229,6 +252,9 @@ paper/               manuscript sources
 - Simulated grids and traffic only. No field data and no hardware in the loop.
 - The attacker of v2 keeps known injections intact and stays below 50% of a bus's load. Other attackers are not covered.
 - AMI needs correct breaker status and `Y_bus`, and PMU angles at every bus.
+- The detector learns what is normal from its training loads. If loads behave differently, it raises many false alarms and has to be recalibrated.
+- The query-based attacker chooses among random attacks. An attacker who optimizes the bias with gradients was not tested.
+- The predicted uncertainty is not calibrated ([`calibration.json`](experiments/v2/calibration.json)).
 - The language-model stage was evaluated on one grid with one base model (Qwen2.5-7B) and three training runs per condition. A fixed template was more accurate.
 - Costs were measured on a server CPU. Nothing has been measured on an embedded device.
 
