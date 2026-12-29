@@ -64,6 +64,17 @@ class Results:
         assert d > 0, f"{model} is better than AMI on {case}/{split}"
         return f"{d:.1f}"
 
+    def per_dataset(self, case, split, model=None):
+        return list(self.row(case, split, model or self.best(case, split)["model"])["d_loc_seeds"].values())
+
+    def wins(self, case, split, model=None):
+        """On how many datasets AMI has the higher Loc-F1 (default: against the best baseline)."""
+        return WORDS[sum(d > 0 for d in self.per_dataset(case, split, model))]
+
+    def span(self, case, split, model=None):
+        d = self.per_dataset(case, split, model)
+        return f"{min(d):.1f} to {max(d):.1f}"
+
     def best_gain(self, case, split):
         return self.gain(case, split, self.best(case, split)["model"])
 
