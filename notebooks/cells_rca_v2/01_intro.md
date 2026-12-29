@@ -11,6 +11,6 @@ Plus `zero_shot` (untrained) and `full_shuffled` (the trained `full` model, show
 
 **How to run**
 1. Runtime → Change runtime type → **L4 GPU**.
-2. Run the cells from top to bottom. The smoke test (cell 3) prints a time forecast for the whole queue on your GPU.
+2. Run the cells from top to bottom. The smoke test (cell 2) prints a time forecast for the whole queue on your GPU.
 3. If Colab disconnects, run the cells again. With Google Drive switched on in cell 1, finished jobs are kept and skipped.
 4. The last cell downloads `rca_v2_results_7B.zip`. It contains every generated report, so all scores can be recomputed without a GPU.
