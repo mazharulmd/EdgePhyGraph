@@ -30,7 +30,7 @@ def main():
         runs.setdefault(r["case"], []).append(r["simulated"])
     plt.rcParams.update({"font.family": "Liberation Sans", "font.size": 7, "pdf.fonttype": 42, "axes.linewidth": 0.6,
                          "text.color": INK, "axes.labelcolor": INK, "xtick.color": MUTED, "ytick.color": MUTED})
-    fig, axes = plt.subplots(2, 2, figsize=(3.45, 2.95), sharex="col", sharey="row")
+    fig, axes = plt.subplots(2, 2, figsize=(3.45, 2.45), sharex="col", sharey="row")
     x = np.arange(len(SIZES))
     for j, (case, title) in enumerate(CASES):
         for i, (key, label) in enumerate((("recall", "Recall (%)"), ("loc_f1", "Loc-F1 (%)"))):
@@ -52,7 +52,7 @@ def main():
                 ax.set_ylabel(label)
     h, l = axes[0, 0].get_legend_handles_labels()
     fig.legend(h, l, ncol=3, loc="upper center", frameon=False, handlelength=1.8, columnspacing=1.4, bbox_to_anchor=(0.53, 1.0))
-    fig.tight_layout(pad=0.3, w_pad=0.9, h_pad=0.7, rect=(0, 0, 1, 0.93))
+    fig.tight_layout(pad=0.3, w_pad=0.9, h_pad=0.7, rect=(0, 0, 1, 0.915))
     fig.savefig(a.out, metadata={"CreationDate": None} if a.out.endswith("pdf") else None)
 
 

@@ -202,7 +202,7 @@ class Results:
 
     def table_ops(self):
         rows = []
-        for k, label in ((1, "1 window"), (2, "2 windows"), (3, "3 windows")):
+        for k, label in ((1, "1 window"), (2, "2 windows")):
             for m, name in (("AMI", "EdgePhyGraph"), ("PH-STGNN", "PH-STGNN")):
                 o = [self.stress[c]["stored"]["test"][m]["operating"][f"k{k}"] for c in CASES]
                 rows.append(f"{label if m == 'AMI' else ''} & {name} & " + " & ".join(
