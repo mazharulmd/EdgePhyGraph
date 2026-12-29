@@ -291,5 +291,36 @@
     "lr": 0.0015
    }
   }
+ },
+ "epochs_118_bus": {
+  "data": "ieee118, dataset seed 42, validation split, hidden 64, lr 1.5e-3",
+  "10": {
+   "PH-STGNN": {
+    "det_f1": 81.53,
+    "det_auc_pr": 91.24,
+    "far": 11.03,
+    "loc_f1": 62.95
+   },
+   "ARMA-GNN": {
+    "det_f1": 73.52,
+    "det_auc_pr": 83.19,
+    "far": 7.59,
+    "loc_f1": 59.36
+   }
+  },
+  "25": {
+   "PH-STGNN": {
+    "det_f1": 82.91,
+    "det_auc_pr": 91.37,
+    "far": 7.93,
+    "loc_f1": 61.78
+   },
+   "ARMA-GNN": {
+    "det_f1": 75.83,
+    "det_auc_pr": 84.22,
+    "far": 3.79,
+    "loc_f1": 60.8
+   }
+  }
  }
 }
