@@ -70,11 +70,17 @@ def test_peak_memory_sees_a_known_allocation():
 def test_profiler_skips_only_untrained_defaults(tmp_path):
     import profile_edge as pe
     (tmp_path / "ieee39_s1_AMI_wo_inversion.pt").write_bytes(b"")
-    run, missing = pe.select_models(None, str(tmp_path), "ieee39", 1)
+    run, missing = pe.select_models(None, [str(tmp_path)], "ieee39", 1)
     assert run == ["WLS-LNR", "AMI w/o inversion"] and missing == ["ARMA-GNN", "PH-STGNN", "AMI"]
     assert pe.select_models(None, None, "ieee39", 1) == (pe.DEFAULT_MODELS, [])     # no weights: cost only
     with pytest.raises(FileNotFoundError, match="AMI"):                             # control: asked for by name
-        pe.select_models(["AMI"], str(tmp_path), "ieee39", 1)
+        pe.select_models(["AMI"], [str(tmp_path)], "ieee39", 1)
+    tuned = tmp_path / "baselines"                                                  # a tuned run replaces the default one
+    tuned.mkdir()
+    for d in (tmp_path, tuned):
+        (d / "ieee39_s1_PH-STGNN.pt").write_bytes(b"")
+    path = lambda name: os.path.dirname(pe.record_path([str(tmp_path), str(tuned)], "ieee39", 1, name, ".pt"))
+    assert path("PH-STGNN") == str(tuned) and path("AMI w/o inversion") == str(tmp_path)
 
 
 def test_alarm_after_k_windows():

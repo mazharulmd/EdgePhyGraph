@@ -34,7 +34,7 @@ class Results:
         load = lambda p: json.load(open(os.path.join(root, "experiments", p), encoding="utf-8"))
         self.det, self.dev_free = load("v2/summary.json"), load("v2/summary_later_seeds.json")
         self.stress, facts = load("v2/stress/summary.json"), load("v2/dataset_facts.json")
-        self.data, self.sets = facts["mean"], facts["runs"]
+        self.data, self.sets, self.calib = facts["mean"], facts["runs"], load("v2/calibration.json")["mean"]
         self.audit, self.rca = load("audit_v1/audit.json"), load("rca_v2/summary_7B.json")
         self.prof = {c: {r["model"]: r for r in load(f"v2/profile_{c}.json")["rows"]} for c in CASES}
 
@@ -55,11 +55,19 @@ class Results:
     def best(self, case, split, metric="loc_f1"):
         return max(self.baselines(case, split), key=lambda r: r[metric][0])
 
-    def best_gain(self, case, split):
-        return f"{self.row(case, split, 'AMI')['loc_f1'][0] - self.best(case, split)['loc_f1'][0]:.1f}"
+    def gain(self, case, split, model, later=False, signed=False):
+        """Loc-F1 of AMI minus that of `model` in points. A gain quoted without its sign must be positive."""
+        d = self.row(case, split, model, self.dev_free if later else None)["d_loc"][0]
+        if signed:
+            return f"${d:+.1f}$"
+        assert d > 0, f"{model} is better than AMI on {case}/{split}"
+        return f"{d:.1f}"
 
-    def gain(self, case, split, model, later=False):
-        return f"{abs(self.row(case, split, model, self.dev_free if later else None)['d_loc'][0]):.1f}"
+    def best_gain(self, case, split):
+        return self.gain(case, split, self.best(case, split)["model"])
+
+    def best_ci(self, case, split):
+        return self.ci(case, split, self.best(case, split)["model"])
 
     def ci(self, case, split, model, later=False):
         _, lo, hi = self.row(case, split, model, self.dev_free if later else None)["d_loc"]
@@ -102,6 +110,10 @@ class Results:
     def lat(self, case, model, q, d=1):
         return f"{self.prof[case][model][f'lat_ms_{q}']:.{d}f}"
 
+    def cal(self, case, split, kind):
+        """RMS of the forecast error divided by the predicted standard deviation (1 = calibrated)."""
+        return f"{self.calib[case][split][kind]:.2f}"
+
     def params(self, model):
         return f"{self.prof['ieee39'][model]['params'] / 1e3:.0f}"
 
@@ -117,6 +129,16 @@ class Results:
         o = self.stress[case]
         base = o["altered"][base] if base else o["stored"]["test"]
         return f"{base[model]['loc_f1'][0] - o['altered'][cond][model]['loc_f1'][0]:.1f}"
+
+    def outage(self, case, model):
+        """Loss of Loc-F1 (points) in outage windows when the topology is stale."""
+        o = self.stress[case]["altered"]
+        return f"{o['outage windows, live'][model]['loc_f1'][0] - o['outage windows, stale'][model]['loc_f1'][0]:.1f}"
+
+    def recall_rest(self, case, split, model, without):
+        """Lowest recall over all attack types except `without`."""
+        by = self.stress[case]["stored"][split][model]["by"]
+        return f"{min(v['recall'][0] for k, v in by.items() if k not in (without, 'onset', 'ongoing')):.1f}"
 
     def drift(self, case):
         """Load change (in % of the true injections) at which holding the last clean reading has the error of AMI."""
@@ -164,6 +186,7 @@ class Results:
                         cells.append("--")
                         continue
                     d, lo, hi = -r["d_loc"][0], -r["d_loc"][2], -r["d_loc"][1]
+                    d, lo, hi = (round(v, 1) + 0.0 for v in (d, lo, hi))                    # no "-0.0"
                     mean = f"$\\mathbf{{{d:+.1f}}}$" if lo > 0 or hi < 0 else f"${d:+.1f}$"
                     cells.append(f"{mean} [${lo:.1f}$, ${hi:.1f}$]")
             rows.append(label + " & " + " & ".join(cells + (err(m) + ["--"])[:2]) + " \\\\")
@@ -178,6 +201,24 @@ class Results:
                 o = [self.stress[c]["stored"]["test"][m]["operating"][f"k{k}"] for c in CASES]
                 rows.append(f"{label if m == 'AMI' else ''} & {name} & " + " & ".join(
                     f"{x['benign_with_alarm'][0]:.1f} & {x['attacks_caught'][0]:.1f}" for x in o) + " \\\\")
+        return "\n".join(rows)
+
+    def table_stress(self):
+        rows, conditions = [], [
+            ("simulated", "nominal=0", "None"), ("simulated", "no_delay=0", "No interception delay"),
+            ("simulated", "noise_db=30", "Noise 30~dB"), ("simulated", "noise_db=25", "Noise 25~dB"),
+            ("simulated", "load_diversity=0.12", "Load spread 12\\%"), ("simulated", "load_diversity=0.16", "Load spread 16\\%"),
+            None, ("stored", "test", "None"), ("altered", "line_error=0.1", "Line parameters $\\pm$10\\%"),
+            ("altered", "lost_gateways=1", "One gateway lost"), ("altered", "lost_gateways=2", "Two gateways lost"),
+            None, ("altered", "outage windows, live", "Line out, topology known"),
+            ("altered", "outage windows, stale", "Line out, topology stale")]
+        for x in conditions:
+            if x is None:
+                rows.append("\\midrule")
+                continue
+            part, cond, label = x
+            cells = [f"{self.stress[c][part][cond][m][k][0]:.1f}" for c in CASES for m in ("AMI", "PH-STGNN") for k in ("far", "loc_f1")]
+            rows.append(label + " & " + " & ".join(cells) + " \\\\")
         return "\n".join(rows)
 
     def table_rec(self):

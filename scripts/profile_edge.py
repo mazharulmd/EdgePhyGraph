@@ -2,7 +2,7 @@
 Standard benchmark for one device: accuracy, state RMSE, physics residual, parameters,
 FLOPs, latency percentiles, memory and energy, for every detector on the same windows.
 
-    python scripts/profile_edge.py --data data/ieee39_s42.pkl --weights experiments/v2 --out experiments/v2/profile
+    python scripts/profile_edge.py --data data/ieee39_s42.pkl --weights experiments/v2 experiments/v2/baselines --out experiments/v2/profile_ieee39
 
 Run it unchanged on the target (Jetson, Raspberry Pi, x86 gateway). Every quantity is
 measured on the machine that runs the script; anything the machine cannot measure is
@@ -159,8 +159,9 @@ DEFAULT_MODELS = ["WLS-LNR", "ARMA-GNN", "PH-STGNN", "AMI w/o inversion", "AMI"]
 
 
 def record_path(weights, case, seed, name, ext):
-    """Same file names as train_eval.py."""
-    return os.path.join(weights, f"{case}_s{seed}_{name.replace(' ', '_').replace('/', '')}{ext}")
+    """File of a training run, named as in train_eval.py. If several directories hold it, the last one counts (tuned baselines)."""
+    paths = [os.path.join(d, f"{case}_s{seed}_{name.replace(' ', '_').replace('/', '')}{ext}") for d in weights]
+    return next((p for p in reversed(paths) if os.path.exists(p)), paths[-1])
 
 
 def select_models(requested, weights, case, seed):
@@ -176,7 +177,7 @@ def select_models(requested, weights, case, seed):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", required=True)
-    ap.add_argument("--weights", help="directory written by train_eval.py --save-weights; without it only cost is reported")
+    ap.add_argument("--weights", nargs="+", help="directories written by train_eval.py --save-weights; without it only cost is reported")
     ap.add_argument("--models", nargs="+", help="default: " + ", ".join(DEFAULT_MODELS) + " (those with saved weights)")
     ap.add_argument("--device", default="cpu", choices=["cpu", "cuda"])
     ap.add_argument("--threads", type=int, default=1)
