@@ -73,3 +73,25 @@ def test_stress_options_change_only_what_they_name(epg, windows39, sim39):
     assert [w["target_buses"] for w in small] == [w["target_buses"] for w in base]
     assert np.array_equal(base[0]["x_phy"], run(load_diversity=0.08)[0]["x_phy"])      # the default, written out
     assert not np.array_equal(base[0]["x_phy"], run(load_diversity=0.16)[0]["x_phy"])
+
+
+def test_injected_attack_is_consistent_and_leaves_the_rest_alone(windows39, sim39, bank39):
+    from types import SimpleNamespace
+
+    import adaptive_attack as aa
+    ws = SimpleNamespace(sim=sim39, bank=bank39, splits={"test": [
+        w for w in windows39[2] if w["split"] == "test" and w["topo_line"] in bank39["index"]]})
+    base = aa.base_windows(ws)
+    assert base and all(w["scenario"] == w["base_scenario"] and not w["y_graph"] for w, _ in base)
+    w, Y = next(b for b in base if b[0]["scenario"] == "nominal")
+    zero = np.zeros((sim39.n_buses, 4))
+    np.testing.assert_allclose(aa.forge_window(ws, w, zero, 5, Y)["x_phy"], w["x_phy"], atol=1e-3)
+    atk = aa.draw_attack(ws, w, Y, 0.25, np.random.default_rng(0))
+    true = np.hypot(*w["clean_last"][:, 2:].T)
+    size = np.hypot(atk[:, 2], atk[:, 3]) / np.maximum(true, sim39.s_floor)
+    assert abs(size.max() - 0.25) < 0.01
+    forged = aa.forge_window(ws, w, atk, 5, Y)["x_phy"]
+    np.testing.assert_allclose(forged[:, :5], w["x_phy"][:, :5], atol=1e-3)      # frames before the onset
+    moved = lambda bias: np.abs(aa.forge_window(ws, w, bias, 5, Y)["x_phy"][:, 5:, 5] - w["x_phy"][:, 5:, 5]).max()
+    assert moved(atk) < 0.2 * np.abs(atk[:, 2]).max()                            # P still fits the power flow
+    assert moved(np.c_[atk[:, :2], zero[:, 2:]]) > 0.8 * np.abs(atk[:, 2]).max()  # control: state moved, P not
