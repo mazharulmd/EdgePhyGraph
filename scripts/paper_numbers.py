@@ -34,6 +34,7 @@ class Results:
         load = lambda p: json.load(open(os.path.join(root, "experiments", p), encoding="utf-8"))
         self.det, self.dev_free = load("v2/summary.json"), load("v2/summary_later_seeds.json")
         self.stress, facts = load("v2/stress/summary.json"), load("v2/dataset_facts.json")
+        self.adaptive = load("v2/adaptive/summary.json")
         self.data, self.sets, self.calib = facts["mean"], facts["runs"], load("v2/calibration.json")["mean"]
         self.audit, self.rca = load("audit_v1/audit.json"), load("rca_v2/summary_7B.json")
         self.prof = {c: {r["model"]: r for r in load(f"v2/profile_{c}.json")["rows"]} for c in CASES}
@@ -130,6 +131,11 @@ class Results:
         base = o["altered"][base] if base else o["stored"]["test"]
         return f"{base[model]['loc_f1'][0] - o['altered'][cond][model]['loc_f1'][0]:.1f}"
 
+    def ad(self, case, model, k=1, event="all", size="0.25"):
+        """Attacks caught (%) if they slide into benign windows; best of k random attacks. k = 0: false alarms."""
+        o = self.adaptive[case]
+        return f"{(o['caught'][model][size][f'K{k}'] if k else o['false_alarms'][model])[event][0]:.1f}"
+
     def outage(self, case, model):
         """Loss of Loc-F1 (points) in outage windows when the topology is stale."""
         o = self.stress[case]["altered"]
@@ -220,6 +226,15 @@ class Results:
             cells = [f"{self.stress[c][part][cond][m][k][0]:.1f}" for c in CASES for m in ("AMI", "PH-STGNN") for k in ("far", "loc_f1")]
             rows.append(label + " & " + " & ".join(cells) + " \\\\")
         return "\n".join(rows)
+
+    def table_adaptive(self):
+        rows, cols = [], [(0, "all"), (1, "nominal"), (1, "steep_load_ramp"), (1, "gen_outage"), (10, "all"), (100, "all")]
+        for c, title in zip(CASES, ("39-bus", "118-bus")):
+            for i, (m, label) in enumerate((("AMI", "EdgePhyGraph"), ("AMI w/o inversion", "\\quad w/o inversion"),
+                                            ("PH-STGNN", "PH-STGNN"), ("ARMA-GNN", "ARMA-GNN"))):
+                rows.append(f"{title if i == 0 else ''} & {label} & " + " & ".join(self.ad(c, m, k, e) for k, e in cols) + " \\\\")
+            rows.append("\\midrule")
+        return "\n".join(rows[:-1])
 
     def table_rec(self):
         rows = []
