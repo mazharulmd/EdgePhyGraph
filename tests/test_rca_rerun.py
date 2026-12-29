@@ -108,6 +108,28 @@ def test_batched_generation_equals_single_and_tokens_matter(tiny_model):
     assert changed.min() >= pre and changed.max() < pre + 8   # the eight graph slots and nothing else
 
 
+def test_training_loss_and_decoding_use_the_same_positions(tiny_model):
+    """The loss equals the library's own causal loss, and greedy decoding emits what that loss scores as most likely."""
+    import torch
+    r = R.Runner(_args(tiny_model), PACKS[0])
+    model = r.load_base().eval().requires_grad_(False)
+    r.emb = model.get_input_embeddings()
+    i = r.idx["test"][0]
+    p = r.prompt_embeds(i, False, True)
+    e, ids = r.embed(r.rows[i]["rca_text"] + "<|im_end|>")
+    x, mask = torch.cat([p, e])[None].detach(), torch.ones(1, len(p) + len(e), dtype=torch.long)
+    lab = torch.full_like(mask, -100)
+    lab[0, len(p):] = ids
+    ours = r.d.compute_masked_lm_weighted_loss(model, x, mask, lab, torch.ones(1, x.size(1)))
+    assert abs(float(ours) - float(model(inputs_embeds=x, attention_mask=mask, labels=lab).loss)) < 1e-5
+    late = torch.roll(lab, 1, 1)                             # control: labels off by one position
+    assert abs(float(r.d.compute_masked_lm_weighted_loss(model, x, mask, late, torch.ones(1, x.size(1)))) - float(ours)) > 1e-4
+    toks = r.generate(model, [p], 20)[0][0]
+    full = torch.cat([p, model.get_input_embeddings()(torch.tensor(toks))])[None]
+    top = model(inputs_embeds=full).logits[0, len(p) - 1: -1].argmax(-1).tolist()
+    assert len(toks) == 20 and top == toks
+
+
 def test_run_resumes_and_refuses_mixed_settings(tiny_model, tmp_path):
     cmd = [sys.executable, os.path.join(ROOT, "scripts", "rca_v2_run.py"), "--model", tiny_model, "--no-quant", "--seeds", "42",
            "--conditions", "full", "--max-train", "12", "--max-eval", "3", "--latency-windows", "1", "--gen-batch", "3", "--out", str(tmp_path)]
