@@ -164,6 +164,7 @@ What the tests say (Loc-F1 differences are means of the per-seed differences, 95
 - The **zero-injection reduction** gains 3.1 points for unseen targets on 39 buses and costs 2.7 on 118, so its effect on accuracy is not consistent.
 - The learned **sparse prior** is essential on 118 buses: a ridge penalty instead costs 18.4 and 16.6 points.
 - **Live topology** does **not** improve Loc-F1 on either grid, and **traffic features** add only 1.4 and 1.3 points on 118 buses and nothing on 39.
+- **Lost gateways:** With one of the gateways silent, AMI keeps 72.1% Loc-F1 on 39 buses and 63.7% on 118 (PH-STGNN 66.4% and 56.0%). With one or two silent, its false-alarm rate stays at or below 7.6% on every dataset, while that of PH-STGNN reaches 91.0% on one.
 - **Noise:** at 25 dB instead of 35 dB the inversion no longer improves localization.
 - **False alarms rise when loads change:** from 1.7% to 21.9% if the random load shift per episode has a spread of 12% instead of 8% (39 buses). PH-STGNN fails in the same way.
 - **Correction:** the injection error on forged buses falls from 0.353 to 0.138 p.u. (39 buses). Keeping the last clean reading reaches 0.028, if such a trusted reading exists.

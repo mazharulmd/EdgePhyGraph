@@ -30,6 +30,18 @@
   "after": " points on the 118-bus gr"
  },
  {
+  "expr": "st('ieee39','altered','lost_gateways=1','AMI','loc_f1')",
+  "value": "72.1",
+  "before": "grid. With one gateway silent, it keeps ",
+  "after": "\\% on 39 buses, and a tun"
+ },
+ {
+  "expr": "st('ieee39','altered','lost_gateways=1','PH-STGNN','loc_f1')",
+  "value": "66.4",
+  "before": " on 39 buses, and a tuned graph network ",
+  "after": "\\%. The least visible of "
+ },
+ {
   "expr": "ad('ieee39','AMI',100)",
   "value": "90.0",
   "before": "attacks of 25\\% size is still caught in ",
@@ -39,7 +51,7 @@
   "expr": "ad('ieee118','AMI',100)",
   "value": "0.8",
   "before": "0.0\\% of cases on 39 buses, but only in ",
-  "after": "\\% on 118 buses. A 7B lan"
+  "after": "\\% on 118 buses. A fixed "
  },
  {
   "expr": "gain('ieee39','test','AMI w/o inversion')",
@@ -64,6 +76,9 @@
   "value": "ten",
   "before": "ntrols.} Five dataset seeds, two grids, ",
   "after": " baselines with separatel"
+ },
+ {
+  "claim": "all(float(st(c,'altered',k,'AMI','loc_f1')) > float(st(c,'altered',k,m,'loc_f1')) for c in CASES for k in ('lost_gateways=1','lost_gateways=2') for m in ('AMI w/o inversion','PH-STGNN','ARMA-GNN'))"
  },
  {
   "expr": "fact('ieee39','S_min_singular_median',d=2)",
@@ -359,8 +374,8 @@
  {
   "expr": "nseedsW()",
   "value": "Five",
-  "before": "cted Injections When a Part Is Removed (",
-  "after": " Seeds, 95\\% CI Over Epis"
+  "before": "ion: Change in Loc-F1 (Points, 95\\% CI, ",
+  "after": " Seeds) When a Part Is Re"
  },
  {
   "expr": "table_abl()",
@@ -452,8 +467,8 @@
  {
   "expr": "nseedsW()",
   "value": "Five",
-  "before": "Alarms on the Test Split (\\%, Mean Over ",
-  "after": " Seeds, 50 Benign and 60 "
+  "before": "arms per Episode on the Test Split (\\%, ",
+  "after": " Seeds)} \\label{tab:ops} "
  },
  {
   "expr": "table_ops()",
@@ -496,12 +511,6 @@
  },
  {
   "claim": "0.35 < stress['ieee39']['stored']['test']['AMI']['operating']['k2']['benign_with_alarm'][0] / stress['ieee39']['stored']['test']['AMI']['operating']['k1']['benign_with_alarm'][0] < 0.6"
- },
- {
-  "expr": "nseedsW()",
-  "value": "Five",
-  "before": "rged Buses, Test Split (RMSE, Mean Over ",
-  "after": " Seeds)} \\label{tab:recov"
  },
  {
   "expr": "table_rec()",
@@ -557,7 +566,7 @@
  {
   "expr": "nseedsW()",
   "value": "Five",
-  "before": "tions Without Retraining (\\%, Mean Over ",
+  "before": "nged Conditions Without Retraining (\\%, ",
   "after": " Seeds)} \\label{tab:stres"
  },
  {
@@ -660,31 +669,133 @@
   "expr": "outage('ieee39','AMI')",
   "value": "4.6",
   "before": " topology} during an outage costs more, ",
-  "after": " and 2.0 points. When the"
+  "after": " and 2.0 points. \\subsec"
  },
  {
   "expr": "outage('ieee118','AMI')",
   "value": "2.0",
   "before": "y} during an outage costs more, 4.6 and ",
-  "after": " points. When the data of"
+  "after": " points. \\subsection{Gat"
  },
  {
   "expr": "st('ieee39','altered','lost_gateways=1','AMI','loc_f1')",
   "value": "72.1",
-  "before": "t{gateway} are lost, EdgePhyGraph keeps ",
-  "after": "\\% Loc-F1 on 39 buses, an"
+  "before": "extit{lost gateway}, EdgePhyGraph keeps ",
+  "after": "\\% Loc-F1 on 39 buses and"
+ },
+ {
+  "expr": "st('ieee118','altered','lost_gateways=1','AMI','loc_f1')",
+  "value": "63.7",
+  "before": "aph keeps 72.1\\% Loc-F1 on 39 buses and ",
+  "after": "\\% on 118, against 66.4\\%"
  },
  {
   "expr": "st('ieee39','altered','lost_gateways=1','PH-STGNN','loc_f1')",
   "value": "66.4",
-  "before": " Loc-F1 on 39 buses, and PH-STGNN keeps ",
-  "after": "\\%. \\subsection{Attacks "
+  "before": " on 39 buses and 63.7\\% on 118, against ",
+  "after": "\\% and 56.0\\% for PH-STGN"
  },
  {
-  "expr": "nseedsW()",
-  "value": "Five",
-  "before": " Are Selected by Queries (\\%, Mean Over ",
-  "after": " Seeds, No Delay)} \\label"
+  "expr": "st('ieee118','altered','lost_gateways=1','PH-STGNN','loc_f1')",
+  "value": "56.0",
+  "before": "s and 63.7\\% on 118, against 66.4\\% and ",
+  "after": "\\% for PH-STGNN, and lead"
+ },
+ {
+  "claim": "all(float(st(c,'altered',k,'AMI','loc_f1')) > float(st(c,'altered',k,m,'loc_f1')) for c in CASES for k in ('lost_gateways=1','lost_gateways=2') for m in ('AMI w/o inversion','PH-STGNN','ARMA-GNN'))"
+ },
+ {
+  "expr": "ahead('ieee39','lost_gateways=1')",
+  "value": "four",
+  "before": "% and 56.0\\% for PH-STGNN, and leads on ",
+  "after": " and five of the five dat"
+ },
+ {
+  "expr": "ahead('ieee118','lost_gateways=1')",
+  "value": "five",
+  "before": "0\\% for PH-STGNN, and leads on four and ",
+  "after": " of the five datasets. Wi"
+ },
+ {
+  "expr": "worst('lost_gateways','AMI')",
+  "value": "7.6",
+  "before": " or two lost, its FAR stays at or below ",
+  "after": "\\% on every dataset, wher"
+ },
+ {
+  "expr": "worst('lost_gateways','PH-STGNN')",
+  "value": "91.0",
+  "before": "taset, whereas that of PH-STGNN reaches ",
+  "after": "\\% on one. \\textit{Frame "
+ },
+ {
+  "expr": "st('ieee39','simulated','no_delay=0','AMI','loc_f1')",
+  "value": "75.4",
+  "before": "n attacker who adds no delay, Loc-F1 is ",
+  "after": "\\% and 67.4\\%, compared w"
+ },
+ {
+  "expr": "st('ieee118','simulated','no_delay=0','AMI','loc_f1')",
+  "value": "67.4",
+  "before": "who adds no delay, Loc-F1 is 75.4\\% and ",
+  "after": "\\%, compared with 77.2\\% "
+ },
+ {
+  "expr": "st('ieee39','simulated','nominal=0','AMI','loc_f1')",
+  "value": "77.2",
+  "before": "-F1 is 75.4\\% and 67.4\\%, compared with ",
+  "after": "\\% and 66.2\\% otherwise. "
+ },
+ {
+  "expr": "st('ieee118','simulated','nominal=0','AMI','loc_f1')",
+  "value": "66.2",
+  "before": "\\% and 67.4\\%, compared with 77.2\\% and ",
+  "after": "\\% otherwise. The evidenc"
+ },
+ {
+  "expr": "ghz()",
+  "value": "2.3",
+  "before": "hem. \\textit{Cost.} On one thread of a ",
+  "after": "~GHz server CPU, a window"
+ },
+ {
+  "expr": "lat('ieee39','AMI','p50')",
+  "value": "4.5",
+  "before": "of a 2.3~GHz server CPU, a window takes ",
+  "after": "~ms (99th percentile 6.4~"
+ },
+ {
+  "expr": "lat('ieee39','AMI','p99')",
+  "value": "6.4",
+  "before": " a window takes 4.5~ms (99th percentile ",
+  "after": "~ms) on 39 buses and 10.3"
+ },
+ {
+  "expr": "lat('ieee118','AMI','p50')",
+  "value": "10.3",
+  "before": "99th percentile 6.4~ms) on 39 buses and ",
+  "after": "~ms (13.2~ms) on 118 buse"
+ },
+ {
+  "expr": "lat('ieee118','AMI','p99')",
+  "value": "13.2",
+  "before": "entile 6.4~ms) on 39 buses and 10.3~ms (",
+  "after": "~ms) on 118 buses. PH-STG"
+ },
+ {
+  "expr": "lat('ieee39','PH-STGNN','p50')",
+  "value": "3.1",
+  "before": " (13.2~ms) on 118 buses. PH-STGNN takes ",
+  "after": " and 10.1~ms. Both are be"
+ },
+ {
+  "expr": "lat('ieee118','PH-STGNN','p50')",
+  "value": "10.1",
+  "before": "s) on 118 buses. PH-STGNN takes 3.1 and ",
+  "after": "~ms. Both are below the 3"
+ },
+ {
+  "claim": "all(prof[c][x]['lat_ms_p99'] < 33 for c in CASES for x in ('AMI','PH-STGNN'))"
  },
  {
   "expr": "table_adaptive()",
@@ -747,58 +858,13 @@
   "expr": "ad_rest('ieee118',100,'0.5')",
   "value": "32.4",
   "before": "hes 74.4\\% there and the others at most ",
-  "after": "\\%. Without the solve, ou"
+  "after": "\\%. The solve makes evasi"
  },
  {
   "claim": "float(ad('ieee118','AMI',100,'all','0.5')) > 1.5 * float(ad_rest('ieee118',100,'0.5'))"
  },
  {
   "claim": "all(float(ad(c,'AMI',k,'all',z)) > float(ad(c,'AMI w/o inversion',k,'all',z)) for c in CASES for k,z in ((1,'0.25'),(10,'0.25'),(10,'0.5'),(100,'0.5')))"
- },
- {
-  "expr": "ghz()",
-  "value": "2.3",
-  "before": ". \\subsection{Cost} On one thread of a ",
-  "after": "~GHz server CPU, a window"
- },
- {
-  "expr": "lat('ieee39','AMI','p50')",
-  "value": "4.5",
-  "before": "of a 2.3~GHz server CPU, a window takes ",
-  "after": "~ms (99th percentile 6.4~"
- },
- {
-  "expr": "lat('ieee39','AMI','p99')",
-  "value": "6.4",
-  "before": " a window takes 4.5~ms (99th percentile ",
-  "after": "~ms) on 39 buses and 10.3"
- },
- {
-  "expr": "lat('ieee118','AMI','p50')",
-  "value": "10.3",
-  "before": "99th percentile 6.4~ms) on 39 buses and ",
-  "after": "~ms (13.2~ms) on 118 buse"
- },
- {
-  "expr": "lat('ieee118','AMI','p99')",
-  "value": "13.2",
-  "before": "entile 6.4~ms) on 39 buses and 10.3~ms (",
-  "after": "~ms) on 118 buses. PH-STG"
- },
- {
-  "expr": "lat('ieee39','PH-STGNN','p50')",
-  "value": "3.1",
-  "before": " (13.2~ms) on 118 buses. PH-STGNN takes ",
-  "after": " and 10.1~ms. Both are be"
- },
- {
-  "expr": "lat('ieee118','PH-STGNN','p50')",
-  "value": "10.1",
-  "before": "s) on 118 buses. PH-STGNN takes 3.1 and ",
-  "after": "~ms. Both are below the 3"
- },
- {
-  "claim": "all(prof[c][x]['lat_ms_p99'] < 33 for c in CASES for x in ('AMI','PH-STGNN'))"
  },
  {
   "expr": "table_rca()",
@@ -840,7 +906,7 @@
   "expr": "rp('zeroday','full','hints')",
   "value": "=0.25",
   "before": "in is 0.7 points and not significant ($p",
-  "after": "$). However, a fixed temp"
+  "after": "$). A fixed template that"
  },
  {
   "expr": "rc('test','full','template')",
@@ -877,6 +943,9 @@
   "value": "ten",
   "before": " the 39-bus grid as well as the best of ",
   "after": " baselines, and it is bet"
+ },
+ {
+  "claim": "all(float(st(c,'altered',k,'AMI','loc_f1')) > float(st(c,'altered',k,m,'loc_f1')) for c in CASES for k in ('lost_gateways=1','lost_gateways=2') for m in ('PH-STGNN','ARMA-GNN'))"
  },
  {
   "claim": "max(float(ad('ieee118','AMI',100)), float(ad_rest('ieee118',100))) < 10"

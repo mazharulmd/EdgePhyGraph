@@ -32,6 +32,7 @@ class Results:
     """Every method returns the string that is printed in the paper."""
 
     def __init__(self, root=ROOT):
+        self.root = os.path.join(root, "experiments")
         load = lambda p: json.load(open(os.path.join(root, "experiments", p), encoding="utf-8"))
         self.det, self.dev_free = load("v2/summary.json"), load("v2/summary_later_seeds.json")
         self.stress, facts = load("v2/stress/summary.json"), load("v2/dataset_facts.json")
@@ -154,6 +155,24 @@ class Results:
         for k in keys:
             v = v[k]
         return f"{v[0]:.{d}f}"
+
+    def altered_seeds(self, case, cond):
+        """Results on altered test windows, one entry per dataset and condition starting with `cond`."""
+        v = []
+        for s in self.stress[case]["seeds"]:
+            with open(os.path.join(self.root, "v2", "stress", f"{case}_s{s}.json"), encoding="utf-8") as f:
+                v += [r for k, r in json.load(f)["altered"].items() if k.startswith(cond)]
+        assert len(v) >= len(self.stress[case]["seeds"]), f"no results for {cond}"
+        return v
+
+    def worst(self, cond, model, metric="far"):
+        """Largest value of `metric` on any single dataset of both grids."""
+        return f"{max(r[model][metric] for c in CASES for r in self.altered_seeds(c, cond)):.1f}"
+
+    def ahead(self, case, cond, model="PH-STGNN"):
+        """Number of datasets on which the Loc-F1 of AMI is higher than that of `model`, as a word."""
+        n = sum(r["AMI"]["loc_f1"] > r[model]["loc_f1"] for r in self.altered_seeds(case, cond))
+        return ("none", "one", "two", "three", "four", "five")[n]
 
     def delta(self, case, cond, model, base=None):
         """Loss of Loc-F1 (points) of altered test windows against the stored ones."""
