@@ -265,20 +265,25 @@ class Runner:
         return out
 
     def latency(self, model, use_tokens, use_hints, ids):
-        """Single-window cost: time to first token and full report, after one warm-up call."""
+        """
+        Single-window cost from telemetry text and frozen detector outputs (projector included, detector not):
+        time to first token and full report, after one warm-up window.
+        """
         ttft, full, watts, joule, n_tok = [], [], [], [], []
         for k, i in enumerate(ids):
+            t0 = time.perf_counter()
             with self.torch.no_grad():
                 z = self.graph_tokens([i])[0] if use_tokens else None
                 e = self.prompt_embeds(i, use_tokens, use_hints, z)
-            t0 = time.perf_counter()
+            self.sync()
+            t_in = time.perf_counter() - t0
             self.generate(model, [e], 1)
             t1 = time.perf_counter()
             with self.d.PowerSampler() as p:
                 r = self.generate(model, [e], self.a.hp["max_new_tokens"])
             if k:
                 ttft.append(1e3 * (t1 - t0))
-                full.append(1e3 * p.elapsed_s)
+                full.append(1e3 * (t_in + p.elapsed_s))
                 watts.append(p.mean_w)
                 joule.append(p.energy_j)
                 n_tok.append(len(r[0][0]))
