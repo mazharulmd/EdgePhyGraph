@@ -60,3 +60,16 @@ def test_scaler_ignores_evaluation_and_attacked_windows(epg, windows39):
     assert np.array_equal(base, stats(corrupt("test", 0)))
     assert np.array_equal(base, stats(corrupt("train", 1)))
     assert not np.array_equal(base, stats(corrupt("train", 0)))   # control
+
+
+def test_stress_options_change_only_what_they_name(epg, windows39, sim39):
+    cfg, jobs, _ = windows39
+    job = next(j for j in jobs if j["scenario"] == "sparse_ac")
+    run = lambda **kw: epg.run_episode_job_v2(sim39, job, cfg, **kw)
+    size = lambda ws: max(float(np.hypot(*w["forged_pq"].T).max()) for w in ws if w["y_graph"])
+    base, small, large = run(), run(attack_size=0.05), run(attack_size=0.50)
+    assert size(small) < size(base) < size(large) * 1.001
+    assert 5 < size(large) / size(small) < 20                  # about proportional
+    assert [w["target_buses"] for w in small] == [w["target_buses"] for w in base]
+    assert np.array_equal(base[0]["x_phy"], run(load_diversity=0.08)[0]["x_phy"])      # the default, written out
+    assert not np.array_equal(base[0]["x_phy"], run(load_diversity=0.16)[0]["x_phy"])

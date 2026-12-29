@@ -111,3 +111,22 @@ def test_published_training_loop_accepts_v2_windows(epg, sim39, data39):
     assert np.isfinite(hist["train_det"]).all() and 0.0 <= r["Det_F1"] <= 100.0
     bdd = epg.evaluate_wls_bdd_on_received(sim39, splits["test"])
     assert bdd["FAR"] <= 50.0
+
+
+@pytest.mark.parametrize("name", ["TCN-GCN", "Transformer"])
+def test_added_baselines_train_one_step_on_every_input_they_claim(epg, sim39, data39, bank39, name):
+    from types import SimpleNamespace
+    import train_eval
+    ws = SimpleNamespace(epg=epg, sim=sim39)
+    net = train_eval.Workspace.build(ws, name, hidden=16)
+    t = epg.stack_windows(data39[0]["train"][:8], bank39["index"])
+    net.train()
+    out = net(t["x_phy"], t["x_cyber"])
+    assert out["graph_logit"].shape == (8,) and out["node_logits"].shape == (8, sim39.n_buses)
+    loss = epg.focal_loss(out["graph_logit"], t["y_graph"]) + epg.focal_loss(out["node_logits"], t["y_node"])
+    loss.backward()
+    dead = [n for n, p in net.named_parameters() if p.grad is None or not torch.any(p.grad != 0)]
+    assert not dead, dead
+    net.eval()                                                # TCN-GCN is a physical-data model, the transformer reads both
+    moved = net(t["x_phy"], t["x_cyber"] + 1.0)["node_logits"] - net(t["x_phy"], t["x_cyber"])["node_logits"]
+    assert bool(moved.abs().max() > 1e-6) == (name == "Transformer")

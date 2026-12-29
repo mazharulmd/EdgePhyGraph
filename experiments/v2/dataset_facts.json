@@ -1,0 +1,590 @@
+{
+ "runs": [
+  {
+   "case": "ieee39",
+   "seed": 42,
+   "gateways": 6,
+   "pdcs": 2,
+   "protected": 18,
+   "attackable": 20,
+   "train": {
+    "windows": 2541,
+    "attacked": 859,
+    "episodes": 330,
+    "always_alarm_f1": 50.52941176470588,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 4.14428186416626,
+    "median_forged_injection_pu": 0.8953942656517029
+   },
+   "val": {
+    "windows": 428,
+    "attacked": 138,
+    "episodes": 55,
+    "always_alarm_f1": 48.76325088339222,
+    "attacks_with_new_target_set": 6.666666666666667,
+    "largest_forged_injection_pu": 2.924447774887085,
+    "median_forged_injection_pu": 0.966309666633606
+   },
+   "test": {
+    "windows": 851,
+    "attacked": 283,
+    "episodes": 110,
+    "always_alarm_f1": 49.91181657848324,
+    "attacks_with_new_target_set": 1.6666666666666667,
+    "largest_forged_injection_pu": 7.966724872589111,
+    "median_forged_injection_pu": 0.8408617377281189
+   },
+   "zeroday": {
+    "windows": 849,
+    "attacked": 284,
+    "episodes": 110,
+    "always_alarm_f1": 50.1323918799647,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 2.6468074321746826,
+    "median_forged_injection_pu": 0.8624417781829834
+   },
+   "S_size": 40,
+   "S_min_singular_median": 0.7102252838470597,
+   "S_min_singular_smallest": 0.3897271092057429,
+   "linearization_error_pct_median": 0.37569331818619195,
+   "linearization_error_pct_p95": 2.815467678878205
+  },
+  {
+   "case": "ieee39",
+   "seed": 43,
+   "gateways": 6,
+   "pdcs": 2,
+   "protected": 18,
+   "attackable": 20,
+   "train": {
+    "windows": 2540,
+    "attacked": 857,
+    "episodes": 330,
+    "always_alarm_f1": 50.456284957315276,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 4.590946197509766,
+    "median_forged_injection_pu": 0.9123855829238892
+   },
+   "val": {
+    "windows": 427,
+    "attacked": 150,
+    "episodes": 55,
+    "always_alarm_f1": 51.99306759098788,
+    "attacks_with_new_target_set": 3.3333333333333335,
+    "largest_forged_injection_pu": 4.6484599113464355,
+    "median_forged_injection_pu": 1.0795319080352783
+   },
+   "test": {
+    "windows": 843,
+    "attacked": 287,
+    "episodes": 110,
+    "always_alarm_f1": 50.796460176991154,
+    "attacks_with_new_target_set": 6.666666666666667,
+    "largest_forged_injection_pu": 2.949934959411621,
+    "median_forged_injection_pu": 0.9763068556785583
+   },
+   "zeroday": {
+    "windows": 847,
+    "attacked": 284,
+    "episodes": 110,
+    "always_alarm_f1": 50.221043324491596,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 2.3979263305664062,
+    "median_forged_injection_pu": 0.8806098699569702
+   },
+   "S_size": 40,
+   "S_min_singular_median": 0.7265529837261362,
+   "S_min_singular_smallest": 0.40093132105917506,
+   "linearization_error_pct_median": 0.41408949761165936,
+   "linearization_error_pct_p95": 2.8753173536479237
+  },
+  {
+   "case": "ieee39",
+   "seed": 44,
+   "gateways": 6,
+   "pdcs": 2,
+   "protected": 18,
+   "attackable": 20,
+   "train": {
+    "windows": 2554,
+    "attacked": 863,
+    "episodes": 330,
+    "always_alarm_f1": 50.512145156570085,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 2.84391450881958,
+    "median_forged_injection_pu": 0.9867857694625854
+   },
+   "val": {
+    "windows": 423,
+    "attacked": 143,
+    "episodes": 55,
+    "always_alarm_f1": 50.53003533568905,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 1.5961214303970337,
+    "median_forged_injection_pu": 0.9739425778388977
+   },
+   "test": {
+    "windows": 856,
+    "attacked": 283,
+    "episodes": 110,
+    "always_alarm_f1": 49.69271290605795,
+    "attacks_with_new_target_set": 1.6666666666666667,
+    "largest_forged_injection_pu": 2.3336329460144043,
+    "median_forged_injection_pu": 0.8863326907157898
+   },
+   "zeroday": {
+    "windows": 853,
+    "attacked": 299,
+    "episodes": 110,
+    "always_alarm_f1": 51.90972222222222,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 4.272391319274902,
+    "median_forged_injection_pu": 0.7915399670600891
+   },
+   "S_size": 40,
+   "S_min_singular_median": 0.7667608419406646,
+   "S_min_singular_smallest": 0.38866377368917976,
+   "linearization_error_pct_median": 0.5086537503574105,
+   "linearization_error_pct_p95": 2.316511329818217
+  },
+  {
+   "case": "ieee39",
+   "seed": 45,
+   "gateways": 6,
+   "pdcs": 2,
+   "protected": 18,
+   "attackable": 20,
+   "train": {
+    "windows": 2545,
+    "attacked": 872,
+    "episodes": 330,
+    "always_alarm_f1": 51.03892303189933,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 6.361913204193115,
+    "median_forged_injection_pu": 0.9285893440246582
+   },
+   "val": {
+    "windows": 427,
+    "attacked": 143,
+    "episodes": 55,
+    "always_alarm_f1": 50.175438596491226,
+    "attacks_with_new_target_set": 3.3333333333333335,
+    "largest_forged_injection_pu": 4.415903091430664,
+    "median_forged_injection_pu": 1.1300345659255981
+   },
+   "test": {
+    "windows": 861,
+    "attacked": 292,
+    "episodes": 110,
+    "always_alarm_f1": 50.65047701647876,
+    "attacks_with_new_target_set": 6.666666666666667,
+    "largest_forged_injection_pu": 3.066955804824829,
+    "median_forged_injection_pu": 0.9959880113601685
+   },
+   "zeroday": {
+    "windows": 842,
+    "attacked": 291,
+    "episodes": 110,
+    "always_alarm_f1": 51.36804942630185,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 3.334981679916382,
+    "median_forged_injection_pu": 0.8153291940689087
+   },
+   "S_size": 40,
+   "S_min_singular_median": 0.7473814210281984,
+   "S_min_singular_smallest": 0.3468950088831106,
+   "linearization_error_pct_median": 0.4549821414003509,
+   "linearization_error_pct_p95": 2.901543018311676
+  },
+  {
+   "case": "ieee39",
+   "seed": 46,
+   "gateways": 6,
+   "pdcs": 2,
+   "protected": 18,
+   "attackable": 20,
+   "train": {
+    "windows": 2537,
+    "attacked": 860,
+    "episodes": 330,
+    "always_alarm_f1": 50.63291139240506,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 6.279569149017334,
+    "median_forged_injection_pu": 0.8945680260658264
+   },
+   "val": {
+    "windows": 428,
+    "attacked": 140,
+    "episodes": 55,
+    "always_alarm_f1": 49.29577464788733,
+    "attacks_with_new_target_set": 13.333333333333334,
+    "largest_forged_injection_pu": 2.105990409851074,
+    "median_forged_injection_pu": 0.8331945538520813
+   },
+   "test": {
+    "windows": 856,
+    "attacked": 296,
+    "episodes": 110,
+    "always_alarm_f1": 51.388888888888886,
+    "attacks_with_new_target_set": 6.666666666666667,
+    "largest_forged_injection_pu": 3.5939841270446777,
+    "median_forged_injection_pu": 1.0013620853424072
+   },
+   "zeroday": {
+    "windows": 850,
+    "attacked": 280,
+    "episodes": 110,
+    "always_alarm_f1": 49.557522123893804,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 2.1980209350585938,
+    "median_forged_injection_pu": 0.7565845251083374
+   },
+   "S_size": 40,
+   "S_min_singular_median": 0.6634323844391026,
+   "S_min_singular_smallest": 0.40392336871523493,
+   "linearization_error_pct_median": 0.38457378688302907,
+   "linearization_error_pct_p95": 2.527432302218964
+  },
+  {
+   "case": "ieee118",
+   "seed": 42,
+   "gateways": 10,
+   "pdcs": 3,
+   "protected": 18,
+   "attackable": 99,
+   "train": {
+    "windows": 2541,
+    "attacked": 859,
+    "episodes": 330,
+    "always_alarm_f1": 50.52941176470588,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 0.6442282795906067,
+    "median_forged_injection_pu": 0.13908763229846954
+   },
+   "val": {
+    "windows": 428,
+    "attacked": 138,
+    "episodes": 55,
+    "always_alarm_f1": 48.76325088339222,
+    "attacks_with_new_target_set": 36.666666666666664,
+    "largest_forged_injection_pu": 0.8670487999916077,
+    "median_forged_injection_pu": 0.1538102626800537
+   },
+   "test": {
+    "windows": 851,
+    "attacked": 283,
+    "episodes": 110,
+    "always_alarm_f1": 49.91181657848324,
+    "attacks_with_new_target_set": 45.0,
+    "largest_forged_injection_pu": 0.5496554374694824,
+    "median_forged_injection_pu": 0.1409655511379242
+   },
+   "zeroday": {
+    "windows": 849,
+    "attacked": 284,
+    "episodes": 110,
+    "always_alarm_f1": 50.1323918799647,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 0.6468814611434937,
+    "median_forged_injection_pu": 0.145958811044693
+   },
+   "S_size": 198,
+   "S_min_singular_median": 0.08589310224815173,
+   "S_min_singular_smallest": 0.017360950054118824,
+   "linearization_error_pct_median": 0.2044889797755042,
+   "linearization_error_pct_p95": 2.8030752455819146
+  },
+  {
+   "case": "ieee118",
+   "seed": 43,
+   "gateways": 10,
+   "pdcs": 3,
+   "protected": 18,
+   "attackable": 99,
+   "train": {
+    "windows": 2540,
+    "attacked": 857,
+    "episodes": 330,
+    "always_alarm_f1": 50.456284957315276,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 1.2190773487091064,
+    "median_forged_injection_pu": 0.1408616602420807
+   },
+   "val": {
+    "windows": 427,
+    "attacked": 150,
+    "episodes": 55,
+    "always_alarm_f1": 51.99306759098788,
+    "attacks_with_new_target_set": 63.33333333333333,
+    "largest_forged_injection_pu": 0.46538007259368896,
+    "median_forged_injection_pu": 0.1354951560497284
+   },
+   "test": {
+    "windows": 843,
+    "attacked": 287,
+    "episodes": 110,
+    "always_alarm_f1": 50.796460176991154,
+    "attacks_with_new_target_set": 56.666666666666664,
+    "largest_forged_injection_pu": 1.1409426927566528,
+    "median_forged_injection_pu": 0.17277628183364868
+   },
+   "zeroday": {
+    "windows": 847,
+    "attacked": 284,
+    "episodes": 110,
+    "always_alarm_f1": 50.221043324491596,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 1.1688311100006104,
+    "median_forged_injection_pu": 0.13707944750785828
+   },
+   "S_size": 198,
+   "S_min_singular_median": 0.08147021774720223,
+   "S_min_singular_smallest": 0.045738861295390024,
+   "linearization_error_pct_median": 0.21300773351271607,
+   "linearization_error_pct_p95": 3.03743947632287
+  },
+  {
+   "case": "ieee118",
+   "seed": 44,
+   "gateways": 10,
+   "pdcs": 3,
+   "protected": 18,
+   "attackable": 99,
+   "train": {
+    "windows": 2554,
+    "attacked": 863,
+    "episodes": 330,
+    "always_alarm_f1": 50.512145156570085,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 0.5639167428016663,
+    "median_forged_injection_pu": 0.13425655663013458
+   },
+   "val": {
+    "windows": 423,
+    "attacked": 143,
+    "episodes": 55,
+    "always_alarm_f1": 50.53003533568905,
+    "attacks_with_new_target_set": 50.0,
+    "largest_forged_injection_pu": 0.6269741654396057,
+    "median_forged_injection_pu": 0.1343672275543213
+   },
+   "test": {
+    "windows": 856,
+    "attacked": 283,
+    "episodes": 110,
+    "always_alarm_f1": 49.69271290605795,
+    "attacks_with_new_target_set": 60.0,
+    "largest_forged_injection_pu": 1.3638783693313599,
+    "median_forged_injection_pu": 0.12991125881671906
+   },
+   "zeroday": {
+    "windows": 853,
+    "attacked": 299,
+    "episodes": 110,
+    "always_alarm_f1": 51.90972222222222,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 0.6910240054130554,
+    "median_forged_injection_pu": 0.1466926783323288
+   },
+   "S_size": 198,
+   "S_min_singular_median": 0.07942828303066063,
+   "S_min_singular_smallest": 0.03746159973773999,
+   "linearization_error_pct_median": 0.22277686638854302,
+   "linearization_error_pct_p95": 3.0610720324478065
+  },
+  {
+   "case": "ieee118",
+   "seed": 45,
+   "gateways": 10,
+   "pdcs": 3,
+   "protected": 18,
+   "attackable": 99,
+   "train": {
+    "windows": 2545,
+    "attacked": 872,
+    "episodes": 330,
+    "always_alarm_f1": 51.03892303189933,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 1.8134897947311401,
+    "median_forged_injection_pu": 0.16100667417049408
+   },
+   "val": {
+    "windows": 427,
+    "attacked": 143,
+    "episodes": 55,
+    "always_alarm_f1": 50.175438596491226,
+    "attacks_with_new_target_set": 53.333333333333336,
+    "largest_forged_injection_pu": 0.6423609256744385,
+    "median_forged_injection_pu": 0.13062043488025665
+   },
+   "test": {
+    "windows": 861,
+    "attacked": 292,
+    "episodes": 110,
+    "always_alarm_f1": 50.65047701647876,
+    "attacks_with_new_target_set": 48.333333333333336,
+    "largest_forged_injection_pu": 0.5725934505462646,
+    "median_forged_injection_pu": 0.15173056721687317
+   },
+   "zeroday": {
+    "windows": 842,
+    "attacked": 291,
+    "episodes": 110,
+    "always_alarm_f1": 51.36804942630185,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 0.6508849263191223,
+    "median_forged_injection_pu": 0.14399902522563934
+   },
+   "S_size": 198,
+   "S_min_singular_median": 0.08350079034667536,
+   "S_min_singular_smallest": 0.049447839602396786,
+   "linearization_error_pct_median": 0.21774183380205972,
+   "linearization_error_pct_p95": 2.505944672521958
+  },
+  {
+   "case": "ieee118",
+   "seed": 46,
+   "gateways": 10,
+   "pdcs": 3,
+   "protected": 18,
+   "attackable": 99,
+   "train": {
+    "windows": 2537,
+    "attacked": 860,
+    "episodes": 330,
+    "always_alarm_f1": 50.63291139240506,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 1.1687781810760498,
+    "median_forged_injection_pu": 0.14558084309101105
+   },
+   "val": {
+    "windows": 428,
+    "attacked": 140,
+    "episodes": 55,
+    "always_alarm_f1": 49.29577464788733,
+    "attacks_with_new_target_set": 50.0,
+    "largest_forged_injection_pu": 1.5304683446884155,
+    "median_forged_injection_pu": 0.12764877080917358
+   },
+   "test": {
+    "windows": 856,
+    "attacked": 296,
+    "episodes": 110,
+    "always_alarm_f1": 51.388888888888886,
+    "attacks_with_new_target_set": 60.0,
+    "largest_forged_injection_pu": 0.49405354261398315,
+    "median_forged_injection_pu": 0.14048728346824646
+   },
+   "zeroday": {
+    "windows": 850,
+    "attacked": 280,
+    "episodes": 110,
+    "always_alarm_f1": 49.557522123893804,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 0.901375949382782,
+    "median_forged_injection_pu": 0.1299475133419037
+   },
+   "S_size": 198,
+   "S_min_singular_median": 0.08718544411328868,
+   "S_min_singular_smallest": 0.05037085793375137,
+   "linearization_error_pct_median": 0.23930558129746793,
+   "linearization_error_pct_p95": 2.2284258458498027
+  }
+ ],
+ "mean": {
+  "ieee39": {
+   "gateways": 6.0,
+   "pdcs": 2.0,
+   "protected": 18.0,
+   "attackable": 20.0,
+   "train": {
+    "windows": 2543.4,
+    "attacked": 862.2,
+    "episodes": 330.0,
+    "always_alarm_f1": 50.63393526057912,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 4.844124984741211,
+    "median_forged_injection_pu": 0.9235445976257324
+   },
+   "val": {
+    "windows": 426.6,
+    "attacked": 142.8,
+    "episodes": 55.0,
+    "always_alarm_f1": 50.15151341088954,
+    "attacks_with_new_target_set": 5.333333333333334,
+    "largest_forged_injection_pu": 3.1381845235824586,
+    "median_forged_injection_pu": 0.9966026544570923
+   },
+   "test": {
+    "windows": 853.4,
+    "attacked": 288.2,
+    "episodes": 110.0,
+    "always_alarm_f1": 50.48807111338,
+    "attacks_with_new_target_set": 4.666666666666667,
+    "largest_forged_injection_pu": 3.9822465419769286,
+    "median_forged_injection_pu": 0.9401702761650086
+   },
+   "zeroday": {
+    "windows": 848.2,
+    "attacked": 287.6,
+    "episodes": 110.0,
+    "always_alarm_f1": 50.63774579537484,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 2.9700255393981934,
+    "median_forged_injection_pu": 0.8213010668754578
+   },
+   "S_size": 40.0,
+   "S_min_singular_median": 0.7228705829962323,
+   "S_min_singular_smallest": 0.38602811631048867,
+   "linearization_error_pct_median": 0.42759849888772833,
+   "linearization_error_pct_p95": 2.6872543365749975
+  },
+  "ieee118": {
+   "gateways": 10.0,
+   "pdcs": 3.0,
+   "protected": 18.0,
+   "attackable": 99.0,
+   "train": {
+    "windows": 2543.4,
+    "attacked": 862.2,
+    "episodes": 330.0,
+    "always_alarm_f1": 50.63393526057912,
+    "attacks_with_new_target_set": 0.0,
+    "largest_forged_injection_pu": 1.081898069381714,
+    "median_forged_injection_pu": 0.144158673286438
+   },
+   "val": {
+    "windows": 426.6,
+    "attacked": 142.8,
+    "episodes": 55.0,
+    "always_alarm_f1": 50.15151341088954,
+    "attacks_with_new_target_set": 50.66666666666667,
+    "largest_forged_injection_pu": 0.8264464616775513,
+    "median_forged_injection_pu": 0.13638837039470672
+   },
+   "test": {
+    "windows": 853.4,
+    "attacked": 288.2,
+    "episodes": 110.0,
+    "always_alarm_f1": 50.48807111338,
+    "attacks_with_new_target_set": 54.0,
+    "largest_forged_injection_pu": 0.8242246985435486,
+    "median_forged_injection_pu": 0.1471741884946823
+   },
+   "zeroday": {
+    "windows": 848.2,
+    "attacked": 287.6,
+    "episodes": 110.0,
+    "always_alarm_f1": 50.63774579537484,
+    "attacks_with_new_target_set": 100.0,
+    "largest_forged_injection_pu": 0.8117994904518128,
+    "median_forged_injection_pu": 0.1407354950904846
+   },
+   "S_size": 198.0,
+   "S_min_singular_median": 0.08349556749719574,
+   "S_min_singular_smallest": 0.0400760217246794,
+   "linearization_error_pct_median": 0.2194641989552582,
+   "linearization_error_pct_p95": 2.72719145454487
+  }
+ }
+}

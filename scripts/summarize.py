@@ -4,8 +4,9 @@ Aggregate train_eval.py records into mean ± sample std tables and episode-level
     python scripts/summarize.py --runs experiments/v2 --out experiments/v2/summary --ref AMI
 
 Windows of one episode overlap and are not independent, so uncertainty is computed over
-episodes: a paired cluster bootstrap for Loc-F1 and a paired sign-flip test for detection
-accuracy, both pooling the episodes of all dataset seeds. p-values are Holm-adjusted.
+episodes. Loc-F1: difference of the seed means with a paired cluster bootstrap that resamples
+episodes within each dataset seed. Detection accuracy: paired sign-flip test over the episodes
+of all seeds, Holm-adjusted. --seeds restricts the runs, for example to seeds not used in development.
 """
 import argparse
 import glob
@@ -37,13 +38,23 @@ def sign_flip_p(d, n=20000, seed=0):
     return float((1 + (np.abs(s @ d) >= abs(d.sum()) - 1e-12).sum()) / (n + 1))
 
 
-def bootstrap_f1_diff(a, b, n=5000, seed=0):
-    """95% CI of pooled Loc-F1(a) - Loc-F1(b), resampling episodes. a, b: [E, 2] = (TP, FP + FN)."""
+def bootstrap_f1_diff(a, b, n=5000, seed=0, groups=None):
+    """
+    Loc-F1(a) - Loc-F1(b) with a 95% CI from resampled episodes. a, b: [E, 2] = (TP, FP + FN).
+    With groups (one dataset seed per episode) F1 is computed per group and averaged, so the
+    estimate is the difference of the two seed means shown in the tables.
+    """
     a, b = np.asarray(a, float), np.asarray(b, float)
+    groups = np.zeros(len(a)) if groups is None else np.asarray(groups)
     f1 = lambda x: 200 * x[..., 0] / np.maximum(2 * x[..., 0] + x[..., 1], 1)
-    idx = np.random.default_rng(seed).integers(0, len(a), size=(n, len(a)))
-    d = f1(a[idx].sum(1)) - f1(b[idx].sum(1))
-    return float(f1(a.sum(0)) - f1(b.sum(0))), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5))
+    rng, point, boot = np.random.default_rng(seed), [], []
+    for g in np.unique(groups):
+        x, y = a[groups == g], b[groups == g]
+        idx = rng.integers(0, len(x), size=(n, len(x)))
+        point.append(f1(x.sum(0)) - f1(y.sum(0)))
+        boot.append(f1(x[idx].sum(1)) - f1(y[idx].sum(1)))
+    lo, hi = np.percentile(np.mean(boot, 0), [2.5, 97.5])
+    return float(np.mean(point)), float(lo), float(hi)
 
 
 def main():
@@ -51,12 +62,13 @@ def main():
     ap.add_argument("--runs", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--ref", default="AMI")
+    ap.add_argument("--seeds", type=int, nargs="+", default=None)
     a = ap.parse_args()
     runs = defaultdict(dict)
     for p in sorted(glob.glob(os.path.join(a.runs, "*_s*_*.json"))):
         with open(p) as f:
             r = json.load(f)
-        if "model" in r:
+        if "model" in r and (a.seeds is None or r["seed"] in a.seeds):
             runs[(r["case"], r["model"])][r["seed"]] = r
     out, md = {}, []
     for case in sorted({c for c, _ in runs}, reverse=True):
@@ -78,7 +90,8 @@ def main():
                     x, y = pair("episode_correct")
                     row["p_det"] = sign_flip_p(np.subtract(x, y))
                     x, y = pair("episode_loc_counts")
-                    row["d_loc"] = bootstrap_f1_diff(x, y)
+                    row["d_loc"] = bootstrap_f1_diff(x, y, groups=[s for s in common for _ in ref[s][split]["episode_loc_counts"]])
+                    row["d_loc_seeds"] = {s: ref[s][split]["loc_f1"] - rs[s][split]["loc_f1"] for s in common}
                     row["n_episodes"] = len(x)
                 rows.append(row)
             tested = [r for r in rows if "p_det" in r]

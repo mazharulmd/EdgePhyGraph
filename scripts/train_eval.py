@@ -31,9 +31,11 @@ LEARNED = {
     "PH-STGNN": None,
     "ChebNet": None,
     "ARMA-GNN": None,
+    "TCN-GCN": None,
+    "Transformer": None,
     "CNN-BiLSTM": None,
 }
-ANALYTIC = ("WLS-LNR", "1-NN")
+ANALYTIC = ("WLS-LNR", "1-NN", "Change rule", "Delay rule")
 
 
 class Workspace:
@@ -63,6 +65,10 @@ class Workspace:
             return e.BaselineChebNetFDIA(sim.n_buses, sim.phy_adj, hidden)
         if name == "ARMA-GNN":
             return e.BaselineARMAGNN(sim.n_buses, sim.phy_adj, hidden)
+        if name == "TCN-GCN":
+            return e.BaselineTCNGCN(sim.n_buses, sim.phy_adj, sim.phy_edge_mat, hidden)
+        if name == "Transformer":
+            return e.BaselineCrossAttnTransformer(sim.n_buses, sim.n_cyber_nodes, hidden, heads)
         if name == "CNN-BiLSTM":
             return e.BaselineCNNBiLSTM(sim.n_buses, sim.n_cyber_nodes, hidden)
         raise ValueError(f"unknown model {name!r}")
@@ -120,17 +126,17 @@ def score_split(ws, split, graph_p, node_p, t_graph, t_node, extra=None):
     return r
 
 
-def run_learned(ws, name, epochs, seed, hidden=64):
+def run_learned(ws, name, epochs, seed, hidden=64, lr=1.5e-3):
     import torch
     ws.epg.seed_everything(seed)
     model = ws.build(name, hidden=hidden)
     t0 = time.time()
-    hist = ws.epg.train_ami(model, ws.tensors["train"], ws.tensors["val"], epochs=epochs, seed=seed,
+    hist = ws.epg.train_ami(model, ws.tensors["train"], ws.tensors["val"], epochs=epochs, seed=seed, lr=lr,
                             loss_kw=(LEARNED[name] or {}).get("loss_kw"))
     v = ws.epg.predict_windows(model, ws.tensors["val"])
     tg = best_threshold(ws.tensors["val"]["y_graph"].numpy(), v["graph_prob"])
     tn = best_threshold(ws.tensors["val"]["y_node"].numpy().ravel(), v["node_prob"].ravel())
-    rec = {"train_s": time.time() - t0, "epochs": epochs, "t_graph": tg, "t_node": tn,
+    rec = {"train_s": time.time() - t0, "epochs": epochs, "lr": lr, "t_graph": tg, "t_node": tn,
            "params": sum(p.numel() for p in model.parameters()), "torch": torch.__version__,
            "loss_history": [h["loss"] for h in hist["history"]]}
     for s in ("val",) + EVAL_SPLITS:
@@ -158,12 +164,38 @@ def _nn_scores(ws, split):
     return ws.tensors["train"]["y_graph"].numpy()[i], ws.tensors["train"]["y_node"].numpy()[i]
 
 
+def _change_scores(ws, split):
+    """No learning: largest shift of the mean of V, theta, P or Q inside the window, in units of its benign spread."""
+    def shift(x):
+        best = np.zeros((len(x), x.shape[1]))
+        for k in range(3, x.shape[2] - 2):
+            d = (x[:, :, k:, :4].mean(2) - x[:, :, :k, :4].mean(2)) * np.sqrt(k * (x.shape[2] - k) / x.shape[2])
+            best = np.maximum(best, np.abs(d / scale).max(-1))
+        return best
+    tr = ws.tensors["train"]
+    x = tr["x_phy"].numpy()[tr["y_graph"].numpy() < 0.5].astype(np.float64)
+    scale = np.median(np.abs(x[:, :, -3:, :4].mean(2) - x[:, :, :3, :4].mean(2)), 0) / 0.6745 + 1e-9
+    n = shift(ws.tensors[split]["x_phy"].numpy().astype(np.float64))
+    return n.max(1), n
+
+
+def _delay_scores(ws, split):
+    """No learning: round-trip excess of the slowest gateway over the last frames; a gateway flags all its buses."""
+    r = ws.tensors[split]["x_cyber"][:, :ws.sim.n_gateways, -5:, 7].mean(2).numpy()
+    return r.max(1), r[:, np.asarray(ws.sim.bus_to_gw, int)]
+
+
 def run_analytic(ws, name):
     if name == "WLS-LNR":
         # chi-square at alpha = 0.05 and the textbook |r_N| > 3 rule: nothing is tuned.
         fn, tg, tn = _wls_scores, 1.0, 3.0
-    else:
+    elif name == "1-NN":
         fn, tg, tn = _nn_scores, 0.5, 0.5
+    else:                                                    # rules get the same validation tuning as the networks
+        fn = _change_scores if name == "Change rule" else _delay_scores
+        g, n = fn(ws, "val")
+        tg = best_threshold(ws.tensors["val"]["y_graph"].numpy(), g)
+        tn = best_threshold(ws.tensors["val"]["y_node"].numpy().ravel(), n.ravel())
     rec = {"params": 0, "t_graph": tg, "t_node": tn}
     for s in EVAL_SPLITS:
         rec[s] = score_split(ws, s, *fn(ws, s), tg, tn)
@@ -176,6 +208,7 @@ def main():
     ap.add_argument("--models", nargs="+", default=list(ANALYTIC) + list(LEARNED))
     ap.add_argument("--epochs", type=int, default=25)
     ap.add_argument("--hidden", type=int, default=64)
+    ap.add_argument("--lr", type=float, default=1.5e-3)
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--out", required=True, help="output directory (never results/full_paper)")
     ap.add_argument("--save-weights", action="store_true")
@@ -191,7 +224,7 @@ def main():
         if name in ANALYTIC:
             rec, model = run_analytic(ws, name), None
         else:
-            rec, model = run_learned(ws, name, a.epochs, ws.seed, a.hidden)
+            rec, model = run_learned(ws, name, a.epochs, ws.seed, a.hidden, a.lr)
         rec.update(model=name, case=ws.case, seed=ws.seed, hidden=a.hidden)
         slug = f"{ws.case}_s{ws.seed}_{name.replace(' ', '_').replace('/', '')}"
         with open(os.path.join(a.out, slug + ".json"), "w") as f:

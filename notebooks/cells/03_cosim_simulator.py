@@ -766,13 +766,17 @@ class CyberPhysicalGridSimulator:
     def run_episode(self, n_steps: int, scenario_name: str, target_buses: list,
                     rep_idx: int = 0, snr_override: float = None,
                     outage_line_override: int = None, ep_seed: int = None,
-                    heldout: bool = False, mitm_delay_scale: float = 1.0):
+                    heldout: bool = False, mitm_delay_scale: float = 1.0,
+                    attack_size: float = None, load_diversity: float = 0.08):
         """
         Simulates one synchronized 30 Hz cyber-physical episode using gateway-concentrated
         IEEE C37.118 (UDP) + DNP3 (TCP with retransmission) framing over SimPy.
 
         v2 only: `heldout` draws targets and N-1 lines from the held-out pools;
-        `mitm_delay_scale=0` simulates an attacker with no timing footprint at all.
+        `mitm_delay_scale=0` simulates an attacker with no timing footprint at all;
+        `attack_size` fixes rho (default: drawn from [0.15, 0.50]); `load_diversity` is the standard
+        deviation of the per-bus load around its base value, relative to |S|. The random draws do
+        not depend on these arguments, so stress sets are paired with the default episodes.
         """
         rng = self.rng if ep_seed is None else np.random.default_rng(ep_seed)
         snr_active = self.snr_db if snr_override is None else float(snr_override)
@@ -797,15 +801,17 @@ class CyberPhysicalGridSimulator:
             atk_end = atk_start + int(rng.integers(int(0.35 * n_steps), int(0.50 * n_steps)))
             if is_attack_scenario:
                 attack_spec = self.sample_attack_spec(rng, scenario_name, heldout=heldout)
+                if attack_size is not None:
+                    attack_spec["rho"] = float(attack_size)
             if scenario_name == "n1_line_trip":
                 outage_line_override = int(rng.choice(n1_pool))
             elif rng.random() < 0.25:          # attacks and benign events also occur on N-1 topologies
                 pre_outage = int(rng.choice(n1_pool))
             t_day = float(rng.uniform(0.0, 4.0))
-            # Isotropic diversity in the P-Q plane (8% of |S|). Diversity proportional to P and Q
+            # Isotropic diversity in the P-Q plane (default 8% of |S|). Diversity proportional to P and Q
             # separately would expose any forgery at buses where one of the two is close to zero.
             s_base = np.hypot(self.base_p, self.base_q)
-            load_dp, load_dq = 0.08 * s_base * rng.normal(size=(2, len(s_base)))
+            load_dp, load_dq = load_diversity * s_base * rng.normal(size=(2, len(s_base)))
             ar_state = np.zeros(len(self.base_p))
             hk_prob = rng.uniform(0.02, 0.25, self.n_gateways)       # per-gateway benign housekeeping rate
             prop_ms = rng.uniform(0.0, 1.5, self.n_gateways)         # per-gateway propagation offset

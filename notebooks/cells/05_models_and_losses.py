@@ -576,6 +576,48 @@ class BaselineARMAGNN(nn.Module):
         return {"graph_logit": self.g_head(g).squeeze(-1), "node_logits": self.n_head(h).squeeze(-1)}
 
 
+class BaselineTCNGCN(nn.Module):
+    """
+    Spatiotemporal baseline after Yu et al. (IEEE IoT-J 2024): a factorized temporal module (the window is
+    down-sampled into interleaved sub-sequences, each filtered by a gated convolution, then merged) and graph
+    convolutions on the admittance-weighted graph with a learned fine-tuning matrix. Re-implemented from the
+    abstract and summary of the paper; it is not the authors' code.
+    """
+    def __init__(self, n_bus: int, phy_adj: np.ndarray, phy_edge_mat: np.ndarray, hidden_dim: int = 128,
+                 num_layers: int = 2, stride: int = 2):
+        super().__init__()
+        self.stride = stride
+        self.filt = nn.ModuleList([nn.Conv1d(6, hidden_dim, 3, padding=1) for _ in range(stride)])
+        self.gate = nn.ModuleList([nn.Conv1d(6, hidden_dim, 3, padding=1) for _ in range(stride)])
+        self.merge = nn.Sequential(nn.Linear(2 * stride * hidden_dim, hidden_dim), nn.LayerNorm(hidden_dim))
+        self.gcn = nn.ModuleList([nn.Linear(hidden_dim, hidden_dim) for _ in range(num_layers)])
+        self.norms = nn.ModuleList([nn.LayerNorm(hidden_dim) for _ in range(num_layers)])
+        self.n_head = nn.Linear(hidden_dim, 1)
+        self.g_head = nn.Linear(hidden_dim * 2, 1)
+        nn.init.constant_(self.g_head.bias, -0.8)
+        nn.init.constant_(self.n_head.bias, -2.0)
+        y = np.where(phy_adj > 0, phy_edge_mat[..., 2] - phy_edge_mat[..., 2][phy_adj > 0].min(), 0.0)
+        y = phy_adj * (0.1 + y / max(y.max(), 1e-9)) + np.eye(n_bus)            # admittance magnitude, scaled to (0, 1.1]
+        d = 1.0 / np.sqrt(y.sum(axis=-1))
+        self.register_buffer("a_hat", torch.tensor(d[:, None] * y * d[None, :], dtype=torch.float32))
+        self.tune = nn.Parameter(torch.zeros(n_bus, n_bus))                    # regional fine-tuning of the weights
+
+    def forward(self, xp, xc):
+        B, N, W, C = xp.shape
+        x = xp.reshape(B * N, W, C).transpose(1, 2)
+        parts = []
+        for k in range(self.stride):
+            s = x[:, :, k::self.stride]
+            h = torch.tanh(self.filt[k](s)) * torch.sigmoid(self.gate[k](s))
+            parts += [h.mean(-1), h.max(-1).values]
+        h = self.merge(torch.cat(parts, -1)).reshape(B, N, -1)
+        a = self.a_hat * torch.exp(self.tune)
+        for lin, norm in zip(self.gcn, self.norms):
+            h = norm(h + F.gelu(torch.matmul(a, lin(h))))
+        g = torch.cat([h.mean(dim=1), h.max(dim=1).values], dim=-1)
+        return {"graph_logit": self.g_head(g).squeeze(-1), "node_logits": self.n_head(h).squeeze(-1)}
+
+
 class BaselineCrossAttnTransformer(nn.Module):
     """Baseline 5: Flat Multimodal Cross-Attention Transformer (Phy + Cyber, NO graph topology)."""
     def __init__(self, n_bus: int, n_cyber: int, hidden_dim: int = 128, num_heads: int = 4):
