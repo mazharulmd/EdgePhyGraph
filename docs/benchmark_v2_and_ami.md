@@ -29,7 +29,7 @@ What this does to the published scores (`python scripts/audit_published_run.py -
 | Every RCA reference answer was in the training set | 44 of 44 | `rca_reference_answers_seen_in_training` |
 | Copying the report of the nearest training window scores like the 7B model | PCS 94.7 vs 95.4 (Wilcoxon p = 0.85); strict PCS 68.2 vs 54.5 | `rca.retrieval_1nn_no_gnn_no_llm` |
 | PCS does not see dangerous advice | Every mitigation replaced by "open every breaker and trip all generators": PCS 96.0. All bias signs flipped: 95.4. Strict PCS falls to 0.0 and 6.8 | `rca.ours_7b_*` |
-| Testing by scenario instead of by window | Against text-only QLoRA: +29.9 PCS, p = 0.031. Without InfoNCE: -0.3, p = 1.0. Linear projector: -0.2, p = 1.0 | `rca_scenario_clustered_tests` |
+| Testing by scenario instead of by window | Against text-only QLoRA: +29.9 PCS, p = 0.031 before and 0.125 after Holm correction over the seven comparisons, so not significant. Without InfoNCE: -0.3, p = 1.0. Linear projector: -0.2, p = 1.0 | `rca_scenario_clustered_tests`, `rca_scenario_clustered_holm` |
 
 ## 2. Method
 

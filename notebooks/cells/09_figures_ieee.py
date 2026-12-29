@@ -80,12 +80,12 @@ def draw_architecture_fig1():
     box(1.8, 21.0, 15.5, 7.8, "Physical Telemetry (X_phy)",
         "Pandapower AC PF (30 Hz)\nV, theta, P, Q, f, dP_bal\nShape: N_bus x 15 x 6", "#ffffff", "#0284c7", fs_t=7.1)
     box(1.8, 12.2, 15.5, 7.6, "Cyber Forensics (X_cyber)",
-        "SimPy C37.118 UDP / DNP3 TCP\nIAT, jitter, drop, retx, len,\nentropy, seq_gap, RTT (8 ch)", "#ffffff", "#0d9488", fs_t=7.1)
+        "SimPy C37.118-style UDP\nIAT, jitter, drop, retx, len,\nentropy, seq_gap, RTT (8 ch)", "#ffffff", "#0d9488", fs_t=7.1)
     box(1.8, 4.8, 15.5, 6.2, "Admittance Priors (Y_bus)",
-        "G_uv, B_uv, |Y_uv|, S_max\nZero-leakage wire framing", "#ffffff", "#475569", fs_t=7.1)
+        "G_uv, B_uv, |Y_uv|, S_max\nBase-case topology", "#ffffff", "#475569", fs_t=7.1)
 
     # Stage 2 box
-    box(20.9, 10.5, 12.3, 15.5, "Dynamic Graph G^(t)",
+    box(20.9, 10.5, 12.3, 15.5, "Hetero-Graph G^(t)",
         "V_phy: IEEE 39 / 118\nV_cyber: BFS GWs,\nRegional PDCs, Router\n\nE_phy (lines/trafos)\nE_cyber (LAN/WAN)\nE_cross (GW <-> Bus)",
         "#ffffff", "#2563eb")
 
@@ -98,7 +98,7 @@ def draw_architecture_fig1():
         "y_graph, p_v\nFocal Loss L_det", "#ffffff", "#047857", fs_t=7.4)
     box(47.6, 11.4, 9.2, 7.4, "Top-K Subgraph",
         "Select K=8 buses\nZ_sub: 8 x 128", "#ffffff", "#047857", fs_t=7.4)
-    ax.text(46.8, 6.8, "L_det = L_FL(graph) + beta * L_FL(node)\nSeparates FDIA from N-1 / WAN bursts",
+    ax.text(46.8, 6.8, "L_det = L_FL(graph) + beta * L_FL(node)\nbeta = 1.5",
             ha="center", va="center", fontsize=6.5, color="#065f46", style="italic")
 
     # Stage 4 boxes
@@ -109,11 +109,11 @@ def draw_architecture_fig1():
 
     # Stage 5 boxes
     box(78.0, 21.8, 20.0, 6.8, "Multimodal Prompt H_in",
-        "[Z_tilde_graph ; E_prompt]\n8 soft graph tokens + telemetry", "#ffffff", "#7c3aed")
+        "[Z_tilde_graph ; E_prompt]\n8 graph tokens + GNN output + telemetry", "#ffffff", "#7c3aed")
     box(78.0, 13.2, 20.0, 7.2, "4-Bit NF4 QLoRA SLM",
         "Qwen2.5-7B / 3B (Frozen NF4)\nLoRA r=16 (q,k,v,o) | L_RCA (w_l=2)", "#ffffff", "#6d28d9")
-    box(78.0, 4.8, 20.0, 7.0, "RCA + AC-OPF Verifier",
-        "Buses, GWs, Bias, Mitigation\nPCS (pp.runopp) & EG-HR audit", "#ede9fe", "#5b21b6")
+    box(78.0, 4.8, 20.0, 7.0, "RCA Report",
+        "Buses, GWs, Bias, Mitigation\nOffline audit: PCS, EG-HR", "#ede9fe", "#5b21b6")
 
     # Arrows
     arrow(17.4, 24.9, 20.8, 21.5)

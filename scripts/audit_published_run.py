@@ -75,6 +75,36 @@ def cluster_sign_flip(a, b, key):
             "clusters": len(c)}
 
 
+def clustered_family(log):
+    """The seven comparisons of compute_rca_stats.py, with scenarios instead of windows as units."""
+    from compute_rca_stats import PAIRWISE_COMPARISONS, holm_bonferroni
+    log = {v: [{**r, "alert_ok": float(r["pred_cls"] == r["true_cls"])} for r in rows] for v, rows in log.items()}
+    out = {}
+    for key in ("PCS", "EG_HR", "alert_ok"):
+        t = [cluster_sign_flip(log[a], log[b], key) for a, b in PAIRWISE_COMPARISONS]
+        for (a, b), x, h in zip(PAIRWISE_COMPARISONS, t, holm_bonferroni([x["p_exact"] for x in t])):
+            out.setdefault(f"{a} vs {b}", {})[key] = {**x, "p_holm": h}
+    return out
+
+
+def zeroday_overlap():
+    """What the published zero-day split shares with the other splits (geometry only, no episodes)."""
+    m, r = load_cells(), {}
+    for case in ("ieee39", "ieee118"):
+        sim = m.CyberPhysicalGridSimulator(case, 35.0, 42)
+        vm, va = sim.net.res_bus["vm_pu"].to_numpy(), np.deg2rad(sim.net.res_bus["va_degree"].to_numpy())
+        cut = lambda t, k: set(int(b) for b in sim.compute_ac_stealth_fdia(vm, va, t, k, 1.0)["affected_buses"])
+        seen = set().union(*[cut(t, k) for k, t in sim.attack_targets.items()])
+        targets = set().union(*sim.attack_targets.values())
+        lines, modes = sim.safe_n1_lines, [(i, k) for i, k in enumerate(ZD) if k in sim.attack_targets]
+        r[case] = {"attack_modes": [k for _, k in modes], "outaged_line": lines[-1],
+                   "repeats_0_to_7_with_the_same_line": [q for q in range(8) if lines[q % len(lines)] == lines[-1]],
+                   "targets_also_attacked_in_training": sorted(targets & set().union(*[sim.zeroday_targets[i % 3] for i, _ in modes])),
+                   "share_of_cut_set_in_training_cut_sets": {k: len(cut(sim.zeroday_targets[i % 3], k) & seen)
+                                                             / len(cut(sim.zeroday_targets[i % 3], k)) for i, k in modes}}
+    return r
+
+
 def shunt_bug():
     m, r = load_cells(), {}
     for bench in ("v1", "v2"):
@@ -91,10 +121,10 @@ def shunt_bug():
     return r
 
 
-def attack_plausibility():
-    """Size of the published 39-bus forgeries at the nominal operating point."""
+def attack_plausibility(case):
+    """Size of the published forgeries at the nominal operating point."""
     m = load_cells()
-    sim = m.CyberPhysicalGridSimulator("ieee39", 35.0, 42)
+    sim = m.CyberPhysicalGridSimulator(case, 35.0, 42)
     net = sim.net
     vm, va = net.res_bus["vm_pu"].to_numpy(), np.deg2rad(net.res_bus["va_degree"].to_numpy())
     r = {"system_load_pu": float(net.load["p_mw"].sum() / net.sn_mva)}
@@ -117,10 +147,10 @@ def main():
     jobs += [("zd", r, i, s) for r in (0, 1) for i, s in enumerate(ZD)]
     sp = collections.defaultdict(list)
     with ProcessPoolExecutor(a.workers, initializer=_init) as ex:
-        bug, plaus = ex.submit(shunt_bug), ex.submit(attack_plausibility)
+        bug, plaus, plaus118 = ex.submit(shunt_bug), ex.submit(attack_plausibility, "ieee39"), ex.submit(attack_plausibility, "ieee118")
         for ws in ex.map(_episode, jobs):
             sp[ws[0]["split"]] += ws
-        res = {"ieee118_shunt_bug": bug.result(), "ieee39_attack_size": plaus.result()}
+        res = {"ieee118_shunt_bug": bug.result(), "ieee39_attack_size": plaus.result(), "ieee118_attack_size": plaus118.result()}
     res["windows"] = {k: [len(v), int(sum(s["y_graph"] for s in v))] for k, v in sp.items()}
 
     # 1. Attack label written on the wire: only attacked gateways ever pad a frame.
@@ -149,6 +179,8 @@ def main():
     res["rca_eval_windows_recovered"] = sum(s["rca_text"] == r["gt"] for s, r in zip(ev, ref))
     seen = {t["rca_text"] for t in stratified(sp["train"], 660, 42)}
     res["rca_reference_answers_seen_in_training"] = sum(s["rca_text"] in seen for s in ev)
+    res["rca_ours_7b_verbatim_copies_of_the_reference"] = sum(r["gen"].strip() == r["gt"].strip() for r in ref)
+    res["rca_distinct_references"] = len({r["gt"] for r in ref})
     sim = m.CyberPhysicalGridSimulator("ieee39", 35.0, 42)
     score = lambda texts: [{**m.audit_single_rca(t, s, sim), **m.audit_rca_strict(t, s, sim), "scenario": s["scenario"]}
                            for t, s in zip(texts, ev)]
@@ -167,6 +199,8 @@ def main():
         "wilcoxon_p_retrieval_vs_ours": float(wilcoxon([x["PCS"] for x in near], [x["PCS"] for x in ours]).pvalue),
     }
     res["rca_scenario_clustered_tests"] = {b: cluster_sign_flip(ref, log[b], "PCS") for b in log if b != OURS}
+    res["rca_scenario_clustered_holm"] = clustered_family(log)
+    res["zeroday"] = zeroday_overlap()
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1)
     print(json.dumps(res, indent=1))

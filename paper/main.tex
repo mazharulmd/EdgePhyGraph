@@ -43,7 +43,7 @@
 % Abstract (241 words --- strictly 150-250 words, single paragraph, no citations)
 % ------------------------------------------------------------------------------
 \begin{abstract}
-Industrial Internet of Things (IIoT) deployments in modern smart grids interconnect Phasor Measurement Units (PMUs), Remote Terminal Units (RTUs), and substation edge gateways over wide-area networks. However, stealthy False Data Injection Attacks (FDIAs) exploit nonlinear AC power-flow equations to corrupt state estimation while bypassing residual-based Bad Data Detectors (BDD), leaving only subtle side-channel anomalies across IIoT packet streams. Existing deep detectors either inspect physical telemetry alone or emit opaque alarms without diagnostics, whereas standalone Large and Small Language Models (LLMs/SLMs) lack topological and Kirchhoff-law grounding, causing unsafe hallucinations in substation operations. We propose \textbf{EdgePhyGraph-SLM}, a dual-timescale, physics-grounded graph-language framework for stealthy FDIA detection, localization, and Root-Cause Analysis (RCA) in Smart Grid IIoT. First, a pure-Python co-simulation testbed couples Pandapower AC power flow with a SimPy discrete-event IIoT network carrying zero-leakage binary IEEE C37.118 and DNP3 frames across contiguous gateways on IEEE 39-bus and 118-bus grids. Second, a Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight cyber features via admittance-biased multi-head attention to isolate top-$K$ anomalous subgraphs. Third, a contrastively aligned SwiGLU projector injects subgraph tokens into a 4-bit QLoRA SLM (Qwen2.5) for verifiable RCA. On IEEE 39-bus (118-bus), PH-STGNN achieves 99.08\% (98.55\%) detection F1 and 94.76\% (94.78\%) localization F1 in 7.00~ms (7.06~ms) on an NVIDIA L4 GPU. For RCA, Qwen2.5-7B (3B) achieves 95.43\% (96.13\%) closed-loop Physics-Consistency Score in 9.56~GB (4.24~GB) VRAM, cutting entity-grounded hallucinations by 95.7\% (97.7\%) over an independently fine-tuned text-only SLM.
+Industrial Internet of Things (IIoT) deployments in smart grids connect Phasor Measurement Units (PMUs), Remote Terminal Units (RTUs), and substation gateways over wide-area networks. Stealthy False Data Injection Attacks (FDIAs) satisfy the AC power-flow equations and therefore evade residual-based Bad Data Detectors (BDD), and most deep detectors raise alarms without a diagnosis. We present \textbf{EdgePhyGraph-SLM}, a dual-timescale graph-language framework for FDIA detection, localization, and Root-Cause Analysis (RCA). A pure-Python testbed couples Pandapower AC power flow with SimPy C37.118-style gateway traffic on IEEE 39-bus and 118-bus grids. A Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight traffic features through admittance-biased attention. A projector passes the top-$K$ bus embeddings, together with the detector output as text, to a 4-bit Qwen2.5 model that writes the RCA report. When training and test attacks share their targets, PH-STGNN reaches 99.08\% (98.55\%) detection F1 and 94.76\% (94.78\%) localization F1 on the 39-bus (118-bus) grid in about 7~ms per window on an NVIDIA L4 GPU. Our audit shows that this setting is too easy: a nearest-neighbor lookup reaches 97.61\% detection F1 on the 39-bus grid, and packet padding partly reveals the label. On a corrected benchmark with randomly drawn targets per episode, a smaller PH-STGNN reaches 92.7\% (78.2\%) detection F1 and 75.0\% (58.5\%) localization F1. The RCA model scores 95.43\% on our Physics-Consistency Score, but simply copying the nearest training report scores 94.74\%. We release the code, the audit, and the corrected benchmark.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -56,20 +56,18 @@ Edge intelligence, false data injection attack (FDIA), heterogeneous graph neura
 \section{Introduction}
 \IEEEPARstart{M}{odern} transmission grids operate as large-scale Smart Grid Industrial Internet of Things (SG-IIoT) infrastructures in which substation edge gateways aggregate high-rate Phasor Measurement Unit (PMU) synchrophasors and Remote Terminal Unit (RTU) readings through Regional Phasor Data Concentrators (PDCs) to a Supervisory Control and Data Acquisition (SCADA) control center~\cite{musleh2020survey}. While pervasive IP-based connectivity improves wide-area situational awareness, it expands the cyber-physical attack surface against state estimation (SE), the foundational module driving contingency analysis and AC Optimal Power Flow (AC-OPF)~\cite{abur2004power}.
 
-Among cyber-physical threats, stealthy False Data Injection Attacks (FDIAs) are uniquely dangerous because an adversary with knowledge of the grid admittance matrix can craft physically consistent measurement perturbations that bypass conventional $\chi^2$ and Largest Normalized Residual (LNR) Bad Data Detectors (BDD)~\cite{liu2011fdia,hug2012vulnerability}. A critical, yet under-exploited, operational asymmetry governs such attacks: although a nonlinear AC stealthy FDIA preserves measurement-residual invariance in the physical layer, executing it in transit across SG-IIoT links (e.g., via a compromised PDC or gateway) induces subtle, dispersed cyber-layer side channels---inter-arrival jitter shifts, latency residuals, and protocol retransmission patterns. Conversely, evaluating either modality alone fails under realistic disturbances: unimodal physical detectors struggle against stealthy residual-invariant vectors~\cite{boyaci2022joint,xia2024gcat}, while unimodal cyber detectors trigger excessive false alarms during benign wide-area network (WAN) congestion.
+Among cyber-physical threats, stealthy False Data Injection Attacks (FDIAs) are uniquely dangerous because an adversary with knowledge of the grid admittance matrix can craft physically consistent measurement perturbations that bypass conventional $\chi^2$ and Largest Normalized Residual (LNR) Bad Data Detectors (BDD)~\cite{liu2011fdia,hug2012vulnerability}. Executing such an attack in transit (e.g., via a compromised PDC or gateway) may also leave traces in the cyber layer, such as jitter shifts and latency residuals. Learned detectors that localize FDIAs mostly use physical telemetry alone~\cite{boyaci2022joint,xia2024gcat}. Whether traffic features add information is an open question. Our experiments do not settle it in favor of fusion: on the 39-bus grid, a physical-only model performs best (Section~VI).
 
-A second gap arises \textit{after} an alarm is raised. Deep learning and Graph Neural Network (GNN) detectors output binary alerts or node probabilities, leaving control-room operators to manually trace affected buses, compromised gateways, and safe remedial switching under tight time constraints. Recent studies have explored Large Language Models (LLMs) and compact Small Language Models (SLMs) for power-system analytics and edge IoT intrusion reasoning~\cite{huang2024large,jamshidi2026thinkfast}. However, as highlighted in~\cite{ruan2024applying}, standalone text-only LLMs lack native topological and Kirchhoff-law awareness; when prompted with serialized telemetry, they frequently hallucinate nonexistent transmission lines, misattribute benign $N{-}1$ outages, or recommend unsafe dispatch actions. Moreover, NERC-CIP-style privacy and latency constraints preclude forwarding raw substation telemetry to cloud-hosted frontier models, motivating quantized, on-premise SLMs deployed at the substation edge.
+A second gap arises \textit{after} an alarm is raised. Deep learning and Graph Neural Network (GNN) detectors output binary alerts or node probabilities, leaving control-room operators to manually trace affected buses, compromised gateways, and safe remedial switching under tight time constraints. Recent studies have explored Large Language Models (LLMs) and compact Small Language Models (SLMs) for power-system analytics and edge IoT intrusion reasoning~\cite{huang2024large,jamshidi2026thinkfast}. However, as highlighted in~\cite{ruan2024applying}, standalone text-only LLMs lack native topological and Kirchhoff-law awareness; when prompted with serialized telemetry, they can cite nonexistent assets or recommend unsafe actions. Privacy and latency constraints also discourage forwarding raw substation telemetry to cloud-hosted models, which motivates quantized, on-premise SLMs.
 
-To resolve both gaps simultaneously, this paper presents \textbf{EdgePhyGraph-SLM}, a dual-timescale, physics-grounded graph-language architecture tailored to SG-IIoT edge security. During nominal operation, a lightweight Physics-Weighted Heterogeneous Spatio-Temporal GNN (PH-STGNN) screens every $0.5\text{ s}$ telemetry window continuously. Upon detecting an anomaly, a contrastively aligned cross-modal projector translates only the top-$K$ anomalous subgraph embeddings into soft tokens consumed by a 4-bit QLoRA fine-tuned SLM to produce structured, operator-ready Root-Cause Analysis (RCA) reports and verifiable mitigations. Our four main contributions are summarized as follows:
+To address both gaps, this paper presents \textbf{EdgePhyGraph-SLM}, a dual-timescale graph-language architecture for SG-IIoT security. A lightweight Physics-Weighted Heterogeneous Spatio-Temporal GNN (PH-STGNN) screens every $0.5\text{ s}$ telemetry window. On an alarm, a projector maps the top-$K$ bus embeddings to soft tokens for a 4-bit QLoRA fine-tuned SLM, which writes a structured Root-Cause Analysis (RCA) report. ``Physics-grounded'' refers here to the admittance bias in the attention layers and to the AC power-flow and AC-OPF checks in the evaluation; no physical law is imposed as a constraint or loss during training. Our contributions are:
 
 \begin{enumerate}
-  \item \textbf{Zero-Leakage SG-IIoT Co-Simulation Benchmark:} We design a reproducible, pure-Python co-simulation testbed coupling Pandapower nonlinear AC power flow with a SimPy discrete-event IIoT network transporting binary IEEE C37.118 (UDP) and DNP3 (TCP) frames (without wire-level label flags) over topologically contiguous BFS-partitioned gateways on IEEE 39-bus and 118-bus systems. It spans six AC stealthy FDIA archetypes, four benign confounders, strict repeat-level chronological splits, and a zero-day unseen-subgraph/unseen-$N{-}1$ test split.
-  \item \textbf{Physics-Weighted Heterogeneous ST-GNN (PH-STGNN):} We model the grid as a dynamic heterogeneous graph uniting physical buses, substation gateways, regional PDCs, and a WAN router. Using type-specific dilated 1D-TCNs, two layers of admittance-biased multi-head GATv2 attention, and gated bidirectional cross-layer fusion, PH-STGNN detects stealthy AC-FDIAs and isolates compromised cut-sets while suppressing false alarms during benign WAN congestion and $N{-}1$ contingencies.
-  \item \textbf{Contrastive Graph-to-SLM Alignment with Entity Weighting:} We couple a topological-position-aware SwiGLU projector, symmetric InfoNCE alignment against frozen SLM summary embeddings, and an entity-weighted causal cross-entropy objective over 4-bit NF4 QLoRA-adapted SLMs (Qwen2.5-7B and Qwen2.5-3B), anchoring diagnostic reasoning in grid topology and avoiding modality collapse.
-  \item \textbf{Closed-Loop Physics Auditing \& Edge Profiling:} Against eight baselines across detection, localization, and RCA---including an unconfounded, independently fine-tuned text-only QLoRA SLM---we introduce a closed-loop \textit{Physics-Consistency Score (PCS)} verified via Pandapower AC-OPF alongside an \textit{Entity-Grounded Hallucination Rate (EG-HR)}, multi-seed and paired statistical validation, robustness sweeps (SNR, partial PMU observability, zero-day shifts), and NVIDIA L4 edge profiling.
+  \item \textbf{SG-IIoT Co-Simulation Benchmark:} A pure-Python testbed couples Pandapower nonlinear AC power flow with a SimPy discrete-event model of C37.118-style binary frames over topologically contiguous gateways on the IEEE 39-bus and 118-bus systems. It covers six AC-FDIA modes, four benign confounders, repeat-level chronological splits, and a zero-day split with held-out target buses. A corrected version (v2) removes the defects found by our audit.
+  \item \textbf{Physics-Weighted Heterogeneous ST-GNN (PH-STGNN):} A heterogeneous graph unites buses, substation gateways, regional PDCs, and a WAN router. Type-specific dilated 1D-TCNs, two layers of admittance-biased multi-head GATv2 attention, and gated cross-layer fusion yield an alarm and per-bus cut-set scores.
+  \item \textbf{Graph-to-SLM Interface:} A topological-position-aware SwiGLU projector, InfoNCE alignment, and an entity-weighted loss connect PH-STGNN to 4-bit QLoRA-adapted Qwen2.5-7B and Qwen2.5-3B. Our ablation finds no measurable benefit of the contrastive term or of the SwiGLU nonlinearity.
+  \item \textbf{Evaluation and Validity Audit:} We compare against eight baselines, define a \textit{Physics-Consistency Score (PCS)} with an AC-OPF check and an \textit{Entity-Grounded Hallucination Rate (EG-HR)}, and profile the system on an NVIDIA L4 GPU. We then audit our own benchmark and metrics with learning-free controls and scenario-level tests, and state which claims survive.
 \end{enumerate}
-
-The remainder of this paper is organized as follows: Section~II reviews related work; Section~III defines the system and threat models; Section~IV details EdgePhyGraph-SLM, Algorithm~1, and complexity; Section~V presents the co-simulation testbed; Section~VI reports evaluation and statistical tests; and Section~VII concludes.
 
 % ------------------------------------------------------------------------------
 % II. RELATED WORK
@@ -77,10 +75,10 @@ The remainder of this paper is organized as follows: Section~II reviews related 
 \section{Related Work}
 
 \subsection{Physics-Based, Temporal, and GNN-Based FDIA Detection}
-Classical SE relies on Gauss-Newton Weighted Least Squares (WLS) paired with $\chi^2$ or LNR tests~\cite{abur2004power}, which Liu~\textit{et~al.}~\cite{liu2011fdia} proved vulnerable to Jacobian-aligned DC attacks ($\mathbf{a}=\mathbf{H}\mathbf{c}$). Hug and Giampapa~\cite{hug2012vulnerability} and Yuan~\textit{et~al.}~\cite{yuan2011modeling} extended vulnerability analysis to nonlinear AC-FDIAs and load-redistribution (LR) attacks, prompting extensive deep learning defenses~\cite{liang2017review,he2017real}. Because flat CNN/RNN models ignore electrical connectivity, Boyaci~\textit{et~al.}~\cite{boyaci2022joint} applied spectral Chebyshev GNNs (ChebNet~\cite{defferrard2016chebnet}) for joint AC-FDIA detection and bus localization. Subsequent IEEE IoT-J and TSG works introduced adaptive graph convolutional attention (GCAT)~\cite{xia2024gcat}, edge-space Hodge Laplacians~\cite{xia2024hodge}, unsupervised recursive variational graph autoencoders (ReVGAE)~\cite{wang2025rvgae}, and GraphSAGE-BiLSTM with SE-attention~\cite{huang2025graphsage}. However,~\cite{xia2024gcat,wang2025rvgae,huang2025graphsage} evaluate linearized DC attack models ($\mathbf{a}=\mathbf{H}\mathbf{c}$), and~\cite{huang2025graphsage} delivers binary graph-level detection with post-hoc SHAP feature attributions under fixed topology rather than structured RCA. Under nonlinear AC-FDIAs, Yu~\textit{et~al.}~\cite{yu2024localization} paired gated TCNs with an admittance-weighted, learnably fine-tuned GCN for renewable-integrated bus localization, yet left interpretability to future work. Crucially, these models inspect \textit{physical telemetry alone}, leaving them blind to cyber-layer MitM artifacts and unable to separate residual-invariant AC-FDIAs from subtle operational drifts.
+Classical SE relies on Gauss-Newton Weighted Least Squares (WLS) paired with $\chi^2$ or LNR tests~\cite{abur2004power}, which Liu~\textit{et~al.}~\cite{liu2011fdia} proved vulnerable to Jacobian-aligned DC attacks ($\mathbf{a}=\mathbf{H}\mathbf{c}$). Hug and Giampapa~\cite{hug2012vulnerability} and Yuan~\textit{et~al.}~\cite{yuan2011modeling} extended vulnerability analysis to nonlinear AC-FDIAs and load-redistribution (LR) attacks, prompting extensive deep learning defenses~\cite{liang2017review,he2017real}. Because flat CNN/RNN models ignore electrical connectivity, Boyaci~\textit{et~al.}~\cite{boyaci2022joint} used graph filters of the auto-regressive moving average (ARMA) type, an alternative to polynomial Chebyshev filters~\cite{defferrard2016chebnet}, for joint FDIA detection and localization. Subsequent IEEE IoT-J and TSG works introduced adaptive graph convolutional attention (GCAT)~\cite{xia2024gcat}, edge-space Hodge Laplacians~\cite{xia2024hodge}, unsupervised recursive variational graph autoencoders (ReVGAE)~\cite{wang2025rvgae}, and GraphSAGE-BiLSTM with SE-attention~\cite{huang2025graphsage}. However,~\cite{xia2024gcat,wang2025rvgae,huang2025graphsage} evaluate linearized DC attack models ($\mathbf{a}=\mathbf{H}\mathbf{c}$), and~\cite{huang2025graphsage} delivers binary graph-level detection with post-hoc SHAP feature attributions under fixed topology rather than structured RCA. Under nonlinear AC-FDIAs, Yu~\textit{et~al.}~\cite{yu2024localization} paired gated TCNs with an admittance-weighted, learnably fine-tuned GCN for renewable-integrated bus localization, yet left interpretability to future work. These models use \textit{physical telemetry alone} and do not study traffic features.
 
 \subsection{Cyber-Physical Fusion and Graph-LLMs in IIoT Security}
-To exploit cross-domain observables, Sahu~\textit{et~al.}~\cite{sahu2021multisource} merged time-synchronized cyber, security, and physical features via supervised and semi-supervised co-training ML, without graph topology or bus localization. Presekal~\textit{et~al.}~\cite{presekal2023attack} co-simulated an IEEE 39-bus grid with Mininet/SDN (CyResGrid) and combined GC-LSTM with a 1D-CNN to localize anomalous operational technology (OT) nodes in an attack graph; however, it explicitly omits physical measurements and FDIAs, monitoring only OT traffic throughput against DDoS and scanning (dropping to 2.32\% F1 on stealthy scans). Neither produces operator-ready natural-language RCA nor verifies remedial actions against AC-OPF. Meanwhile, foundation-model adoption in power systems has accelerated~\cite{huang2024large}, yet Ruan~\textit{et~al.}~\cite{ruan2024applying} cautioned that ungrounded LLMs suffer hallucination and prompt-manipulation risks. In IoT security, Jamshidi~\textit{et~al.}~\cite{jamshidi2026thinkfast} paired lightweight edge-gateway ML IDS with external cloud-hosted LLM APIs (e.g., GPT-4-turbo) for text-based reasoning over generic IoT attacks (DoS, DDoS, brute force, and port scanning), leaving on-device quantized SLMs to future work and omitting physical grid topology. In general machine learning, GraphGPT~\cite{tang2024graphgpt} and G-Retriever~\cite{he2024gretriever} bridge graphs and LLMs via subgraph retrieval and instruction tuning; however, they target static textual graphs rather than noisy, 30~Hz cyber-physical dynamical systems governed by Kirchhoff's laws. Table~\ref{tab:lit_comp} positions EdgePhyGraph-SLM against representative prior works.
+To exploit cross-domain observables, Sahu~\textit{et~al.}~\cite{sahu2021multisource} merged time-synchronized cyber, security, and physical features via supervised and semi-supervised co-training ML, without graph topology or bus localization. Presekal~\textit{et~al.}~\cite{presekal2023attack} co-simulated an IEEE 39-bus grid with Mininet/SDN (CyResGrid) and combined GC-LSTM with a 1D-CNN to localize anomalous operational technology (OT) nodes in an attack graph; however, it explicitly omits physical measurements and FDIAs, monitoring only OT traffic throughput against DDoS and scanning (dropping to 2.32\% F1 on stealthy scans). Neither produces operator-ready natural-language RCA nor verifies remedial actions against AC-OPF. Meanwhile, foundation-model adoption in power systems has accelerated~\cite{huang2024large}, yet Ruan~\textit{et~al.}~\cite{ruan2024applying} cautioned that ungrounded LLMs suffer hallucination and prompt-manipulation risks. In IoT security, Jamshidi~\textit{et~al.}~\cite{jamshidi2026thinkfast} paired lightweight edge-gateway ML IDS with external cloud-hosted LLM APIs (e.g., GPT-4-turbo) for text-based reasoning over generic IoT attacks (DoS, DDoS, brute force, and port scanning), without on-device quantized SLMs or grid topology. In general machine learning, GraphGPT~\cite{tang2024graphgpt} and G-Retriever~\cite{he2024gretriever} bridge graphs and LLMs via subgraph retrieval and instruction tuning; they target static textual graphs rather than 30~Hz grid telemetry. Table~\ref{tab:lit_comp} positions EdgePhyGraph-SLM against representative prior works.
 
 \begin{table}[!t]
 \centering
@@ -102,9 +100,10 @@ Wang \textit{et al.} (2025)~\cite{wang2025rvgae} & \xmark & \xmark & \cmark & \x
 Huang \textit{et al.} (2025)~\cite{huang2025graphsage} & \xmark & \xmark & \xmark & \xmark$^\ddagger$ & \xmark \\
 Jamshidi \textit{et al.} (2026)~\cite{jamshidi2026thinkfast} & \xmark & \xmark & \xmark & \cmark & \xmark \\
 \midrule
-\textbf{EdgePhyGraph-SLM} & \cmark & \cmark & \cmark & \cmark & \cmark \\
+\textbf{EdgePhyGraph-SLM} & \cmark & \cmark & \cmark & \cmark & \cmark$^\S$ \\
 \bottomrule
-\multicolumn{6}{l}{\footnotesize $^\dagger$OT network-node attack graph only (no physical bus/FDIA); $^\ddagger$post-hoc SHAP only.}
+\multicolumn{6}{l}{\footnotesize $^\dagger$OT network-node attack graph only (no physical bus/FDIA); $^\ddagger$post-hoc SHAP only.} \\
+\multicolumn{6}{l}{\footnotesize $^\S$Offline check of the operating point and cited lines, not of the full mitigation text.}
 \end{tabular}}
 \end{table}
 
@@ -119,34 +118,34 @@ Consider an $N$-bus transmission grid with complex bus admittance matrix $\mathb
   \mathbf{S}(\mathbf{x}) = \mathbf{V}_c \odot (\mathbf{Y}_{\mathrm{bus}}\mathbf{V}_c)^{*} = \mathbf{P}(\mathbf{x}) + j\mathbf{Q}(\mathbf{x}).
   \label{eq:ac_pf}
 \end{equation}
-Field PMUs/RTUs collect noisy measurements $\mathbf{z} = \mathbf{h}(\mathbf{x}) + \mathbf{e} \in \mathbb{R}^{3N}$ containing $[\mathbf{V}^{\top}, \mathbf{P}^{\top}, \mathbf{Q}^{\top}]^{\top}$, where $\mathbf{e} \sim \mathcal{N}(\mathbf{0}, \mathbf{R})$ and $\mathbf{R} = \operatorname{diag}(\sigma_1^2,\dots,\sigma_{3N}^2)$. Measurements are grouped into $N_{\mathrm{gw}}$ topologically contiguous substation edge gateways, forwarded via IEEE C37.118.2 (UDP)~\cite{ieee_c37118} and DNP3 (TCP) through $N_{\mathrm{pdc}}$ regional PDCs and a shared bandwidth-constrained WAN router to the SCADA control center.
+Field PMUs/RTUs collect noisy measurements $\mathbf{z} = \mathbf{h}(\mathbf{x}) + \mathbf{e} \in \mathbb{R}^{3N}$ containing $[\mathbf{V}^{\top}, \mathbf{P}^{\top}, \mathbf{Q}^{\top}]^{\top}$, where $\mathbf{e} \sim \mathcal{N}(\mathbf{0}, \mathbf{R})$ and $\mathbf{R} = \operatorname{diag}(\sigma_1^2,\dots,\sigma_{3N}^2)$. Measurements are grouped into $N_{\mathrm{gw}}$ topologically contiguous substation edge gateways, forwarded in C37.118-style UDP frames~\cite{ieee_c37118} through $N_{\mathrm{pdc}}$ regional PDCs and a shared bandwidth-constrained WAN router to the SCADA control center.
 
 At the control center, the WLS estimator computes $\hat{\mathbf{x}} = \arg\min_{\mathbf{x}} J(\mathbf{x})$ with
 \begin{equation}
   J(\mathbf{x}) = \big(\mathbf{z} - \mathbf{h}(\mathbf{x})\big)^{\top} \mathbf{W} \big(\mathbf{z} - \mathbf{h}(\mathbf{x})\big), \quad \mathbf{W} = \mathbf{R}^{-1},
   \label{eq:wls}
 \end{equation}
-via Gauss--Newton iterations using the analytical Jacobian $\mathbf{H}(\mathbf{x}) = \partial \mathbf{h}/\partial \mathbf{x}$. Under the linearized DC model ($\mathbf{h}(\mathbf{x})\approx \mathbf{H}\mathbf{x}$), the residual is $\mathbf{r} = \mathbf{z} - \mathbf{H}\hat{\mathbf{x}}$. The $\chi^2$ BDD raises an alarm if $J(\hat{\mathbf{x}}) > \tau_{\chi^2, 1-\alpha}$ with $\mathrm{dof} = 3N - (2N-1) = N+1$ degrees of freedom ($\alpha = 0.05$).
+via Gauss--Newton iterations using the analytical Jacobian $\mathbf{H}(\mathbf{x}) = \partial \mathbf{h}/\partial \mathbf{x}$. Under the linearized DC model ($\mathbf{h}(\mathbf{x})\approx \mathbf{H}\mathbf{x}$), the residual is $\mathbf{r} = \mathbf{z} - \mathbf{H}\hat{\mathbf{x}}$. The $\chi^2$ BDD raises an alarm if $J(\hat{\mathbf{x}}) > \tau_{\chi^2, 1-\alpha}$ with $\mathrm{dof} = 3N - (2N-1) = N+1$ degrees of freedom ($\alpha = 0.05$). This BDD does not use the PMU angles, which all neural models receive.
 
 \subsection{Adversarial Threat Model and AC Stealthy FDIA}
-We consider a Man-in-the-Middle (MitM) adversary who compromises one or more regional PDC/gateway links and alters C37.118/DNP3 frames in transit. While a DC stealthy attacker sets $\mathbf{a} = \mathbf{H}\mathbf{c}$ for exact residual invariance ($\mathbf{r}_a = \mathbf{r}$), we model the stricter nonlinear \textbf{AC stealthy FDIA}. Choosing a sparse target bus set $\mathcal{B}_{\mathrm{tar}}$ ($s \notin \mathcal{B}_{\mathrm{tar}}$) and nonzero state bias $\mathbf{c} = [\Delta\boldsymbol{\theta}^{\top}, \Delta\mathbf{V}^{\top}]^{\top}$ supported on $\mathcal{B}_{\mathrm{tar}}$, the adversary injects $\mathbf{z}_a = \mathbf{z} + \mathbf{a}$ where:
+We consider a Man-in-the-Middle (MitM) adversary who compromises one or more regional PDC/gateway links and alters telemetry frames in transit. While a DC stealthy attacker sets $\mathbf{a} = \mathbf{H}\mathbf{c}$ for exact residual invariance ($\mathbf{r}_a = \mathbf{r}$), we model the nonlinear \textbf{AC stealthy FDIA}. Choosing a sparse target bus set $\mathcal{B}_{\mathrm{tar}}$ ($s \notin \mathcal{B}_{\mathrm{tar}}$) and nonzero state bias $\mathbf{c} = [\Delta\boldsymbol{\theta}^{\top}, \Delta\mathbf{V}^{\top}]^{\top}$ supported on $\mathcal{B}_{\mathrm{tar}}$, the adversary injects $\mathbf{z}_a = \mathbf{z} + \mathbf{a}$ where:
 \begin{equation}
   \mathbf{a} = \mathbf{h}(\hat{\mathbf{x}} + \mathbf{c}) - \mathbf{h}(\hat{\mathbf{x}})
   \label{eq:ac_fdia}
 \end{equation}
-subject to operational plausibility and stealth constraints:
+with the design goals
 \begin{equation}
   0.92 \le V_i + \Delta V_i \le 1.08\;\text{p.u.}, \quad J(\hat{\mathbf{x}}_a) \le \tau_{\chi^2, 1-\alpha},
   \label{eq:ac_constraints}
 \end{equation}
-so neither simple range checks nor $\chi^2$ BDD fire. Because $\mathbf{P}_i$ and $\mathbf{Q}_i$ depend on adjacent buses via $\mathbf{Y}_{\mathrm{bus}}$, the attack requires modifying the \textit{coupled cut-set} $\mathcal{B}_{\mathrm{aff}} = \mathcal{B}_{\mathrm{tar}} \cup \{i : |a_{P,i}| > 10^{-4} \lor |a_{Q,i}| > 10^{-4}\}$. Crucially, to preserve \eqref{eq:ac_fdia} in transit, full-knowledge attackers intercept all gateways covering $\mathcal{B}_{\mathrm{aff}}$ atomically; in our \textit{partial-knowledge} scenario, the attacker compromises only the gateways serving $\mathcal{B}_{\mathrm{tar}}$, leaving boundary neighbors unmodified and introducing minor residual leakage. We also evaluate an adaptive \textit{timing-mimicry} adversary that executes low-overhead inline rewriting ($\Delta t_{\mathrm{mitm}} \in [0.35, 1.05]\text{ ms}$ vs.\ $[1.8, 4.8]\text{ ms}$ standard MitM) to overlap benign network jitter.
+so that voltage range checks and the $\chi^2$ BDD do not fire. The forged injections themselves are not bounded: at the nominal operating point their largest single-bus value is 13--91~p.u.\ on the 39-bus grid (system load 62.5~p.u.) and 2.5--29~p.u.\ on the 118-bus grid (42.4~p.u.), so a plain injection range check would flag many of them. Because $\mathbf{P}_i$ and $\mathbf{Q}_i$ depend on adjacent buses via $\mathbf{Y}_{\mathrm{bus}}$, the attack requires modifying the \textit{coupled cut-set} $\mathcal{B}_{\mathrm{aff}} = \mathcal{B}_{\mathrm{tar}} \cup \{i : |a_{P,i}| > 10^{-4} \lor |a_{Q,i}| > 10^{-4}\}$. To preserve \eqref{eq:ac_fdia} in transit, full-knowledge attackers intercept all gateways covering $\mathcal{B}_{\mathrm{aff}}$ atomically; in our \textit{partial-knowledge} scenario, the attacker compromises only the gateways serving $\mathcal{B}_{\mathrm{tar}}$, leaving boundary neighbors unmodified. We also evaluate a \textit{timing-mimicry} adversary with low-overhead inline rewriting ($\Delta t_{\mathrm{mitm}} \in [0.35, 1.05]\text{ ms}$ vs.\ $[1.8, 4.8]\text{ ms}$ standard MitM) that overlaps benign jitter.
 
-\textit{Trust Boundaries and Scope:} The control-center state estimator, air-gapped PH-STGNN/SLM edge appliance, and topology-processor breaker status are trusted. Physical breaker-tripping malware, compromised control-center hosts, and cryptographic key-extraction attacks against TLS/IEC~62351 are out of scope; we focus strictly on stealthy in-transit telemetry manipulation across SG-IIoT links.
+\textit{Trust Boundaries and Scope:} The control-center state estimator, the PH-STGNN/SLM host, and the breaker status are trusted. Breaker-tripping malware, compromised control-center hosts, and key extraction against TLS/IEC~62351 are out of scope.
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig1_architecture.pdf}
-  \caption{Overall dual-timescale architecture of \textbf{EdgePhyGraph-SLM}. In the continuous fast path (Stages 1--3), 30~Hz physical telemetry ($\mathbf{X}_{\mathrm{phy}}$) and eight zero-leakage cyber side-channel features ($\mathbf{X}_{\mathrm{cyber}}$) are assembled into a dynamic heterogeneous SG-IIoT graph $\mathcal{G}^{(t)}$ and processed by PH-STGNN (dilated 1D-TCNs plus two layers of admittance-biased multi-head GATv2) to detect stealthy AC-FDIAs and extract the top-$K$ anomalous subgraph $\mathbf{Z}_{\mathrm{sub}}^{(t)}$. In the event-triggered slow path (Stages 4--5), a contrastively aligned SwiGLU projector maps $\mathbf{Z}_{\mathrm{sub}}^{(t)}$ into soft graph tokens consumed by a 4-bit NF4 QLoRA SLM (Qwen2.5) to generate structured RCA reports audited via closed-loop Pandapower AC-OPF.}
+  \includegraphics[width=0.90\textwidth]{figures/fig1_architecture.pdf}
+  \caption{Dual-timescale architecture of \textbf{EdgePhyGraph-SLM}. Fast path (Stages 1--3): 30~Hz physical telemetry ($\mathbf{X}_{\mathrm{phy}}$) and eight cyber features ($\mathbf{X}_{\mathrm{cyber}}$) form a heterogeneous graph $\mathcal{G}^{(t)}$ that PH-STGNN processes to raise alarms and extract the top-$K$ subgraph $\mathbf{Z}_{\mathrm{sub}}^{(t)}$. Slow path, on alarm only (Stages 4--5): a SwiGLU projector maps $\mathbf{Z}_{\mathrm{sub}}^{(t)}$ to soft tokens for a 4-bit NF4 QLoRA SLM (Qwen2.5), which writes the RCA report. The PCS/EG-HR audit needs the ground truth and runs offline.}
   \label{fig:arch}
 \end{figure*}
 
@@ -154,13 +153,13 @@ so neither simple range checks nor $\chi^2$ BDD fire. Because $\mathbf{P}_i$ and
 % IV. THE EDGEPHYGRAPH-SLM FRAMEWORK
 % ------------------------------------------------------------------------------
 \section{The EdgePhyGraph-SLM Framework}
-Fig.~\ref{fig:arch} depicts the five-stage, dual-timescale pipeline of EdgePhyGraph-SLM. Below we formalize each stage.
+Fig.~\ref{fig:arch} depicts the five-stage pipeline.
 
-\subsection{Dynamic Heterogeneous SG-IIoT Graph Construction}
-Over a discrete sliding window of $W = 15$ synchronized 30~Hz frames ($0.5\text{ s}$) ending at step $t$, the control center forms a dynamic heterogeneous graph $\mathcal{G}^{(t)} = (\mathcal{V}, \mathcal{E}, \mathbf{X}_{\mathrm{phy}}^{(t)}, \mathbf{X}_{\mathrm{cyber}}^{(t)}, \mathbf{E}_{\mathrm{phy}})$:
+\subsection{Heterogeneous SG-IIoT Graph Construction}
+Over a discrete sliding window of $W = 15$ synchronized 30~Hz frames ($0.5\text{ s}$) ending at step $t$, the control center forms a heterogeneous graph $\mathcal{G}^{(t)} = (\mathcal{V}, \mathcal{E}, \mathbf{X}_{\mathrm{phy}}^{(t)}, \mathbf{X}_{\mathrm{cyber}}^{(t)}, \mathbf{E}_{\mathrm{phy}})$. Node features change per window; $\mathcal{E}$ and $\mathbf{E}_{\mathrm{phy}}$ stay fixed at the base-case topology, also after an $N{-}1$ event; the updated $\mathbf{Y}_{\mathrm{bus}}$ enters only $\Delta P_i^{\mathrm{bal}}$ below:
 \begin{itemize}
   \item \textbf{Physical Nodes ($\mathcal{V}_{\mathrm{phy}}$, $|\mathcal{V}_{\mathrm{phy}}| = N$):} Each bus $i$ carries $\mathbf{X}_{\mathrm{phy}}^{(t)}[i] \in \mathbb{R}^{W \times 6}$ encoding $[V_i, \theta_i, P_i, Q_i, f_i, \Delta P_i^{\mathrm{bal}}]$, where $f_i = 60 + \frac{\Delta\theta_i}{2\pi\Delta t}$ is a local frequency proxy and $\Delta P_i^{\mathrm{bal}} = P_i - P_i(\mathbf{V}, \boldsymbol{\theta})$ is the instantaneous Kirchhoff active-power balance residual.
-  \item \textbf{Cyber Nodes ($\mathcal{V}_{\mathrm{cyber}}$, $|\mathcal{V}_{\mathrm{cyber}}| = N_{\mathrm{gw}} + N_{\mathrm{pdc}} + 1$):} Substation gateways monitor contiguous bus clusters (grouped via multi-source BFS over $\mathbf{Y}_{\mathrm{bus}}$), connecting upstream to regional PDCs and a WAN router. Each gateway extracts $\mathbf{X}_{\mathrm{cyber}}^{(t)}[g] \in \mathbb{R}^{W \times 8}$: (1) inter-arrival time (IAT) mean, (2) IAT jitter (std), (3) UDP drop ratio, (4) TCP retransmission rate, (5) payload byte-length delta vs.\ nominal gateway frame size, (6) payload Shannon byte entropy (with \textit{zero} label bits in wire bytes), (7) sequence-number gap, and (8) end-to-end RTT residual relative to a rolling baseline. PDC and router features aggregate their child gateways.
+  \item \textbf{Cyber Nodes ($\mathcal{V}_{\mathrm{cyber}}$, $|\mathcal{V}_{\mathrm{cyber}}| = N_{\mathrm{gw}} + N_{\mathrm{pdc}} + 1$):} Substation gateways monitor contiguous bus clusters (grouped via multi-source BFS over $\mathbf{Y}_{\mathrm{bus}}$), connecting upstream to regional PDCs and a WAN router. Each gateway extracts $\mathbf{X}_{\mathrm{cyber}}^{(t)}[g] \in \mathbb{R}^{W \times 8}$: (1) inter-arrival time (IAT) mean, (2) IAT jitter (std), (3) UDP drop ratio, (4) TCP retransmission rate (simulated as random events), (5) payload byte-length delta vs.\ nominal gateway frame size, (6) payload Shannon byte entropy, (7) sequence-number gap, and (8) end-to-end RTT residual relative to a rolling baseline. PDC and router features aggregate their child gateways.
   \item \textbf{Typed Edges ($\mathcal{E} = \mathcal{E}_{\mathrm{phy}} \cup \mathcal{E}_{\mathrm{cyber}} \cup \mathcal{E}_{\mathrm{cross}}$):} Transmission lines and transformers $(u,v)\in\mathcal{E}_{\mathrm{phy}}$ carry standardized attributes $\mathbf{e}_{uv}^{\mathrm{phy}} = [G_{uv}, B_{uv}, |Y_{uv}|, S_{uv}^{\max}]^{\top}$. Cyber edges $\mathcal{E}_{\mathrm{cyber}}$ link gateways $\leftrightarrow$ PDCs $\leftrightarrow$ WAN router. Bipartite edges $\mathbf{M}_{c2p} \in \{0,1\}^{N \times |\mathcal{V}_{\mathrm{cyber}}|}$ bind each gateway to its monitored buses.
 \end{itemize}
 All features are z-score standardized using training-split statistics only.
@@ -170,35 +169,44 @@ Two type-specific, two-layer dilated 1D Temporal Convolutional Networks (kernel 
 
 Next, $L = 2$ heterogeneous blocks perform relation-aware message passing. Along $\mathcal{E}_{\mathrm{phy}}$, we employ $H$-head edge-conditioned GATv2~\cite{brody2022gatv2} ($H=4$) augmented with an additive admittance structural bias $\psi_{uv}^{(h)} = \mathrm{MLP}(\mathbf{e}_{uv}^{\mathrm{phy}})_h + \gamma_h \tilde{y}_{uv}$ (where $\tilde{y}_{uv}$ is the standardized admittance magnitude $|Y_{uv}|$, preserving full gradient flow):
 \begin{equation}
-  \alpha_{uv}^{(l,h)} = \operatorname{softmax}_{v \in \mathcal{N}_{\mathrm{phy}}(u)}\!\Big(\mathbf{a}_h^{\top}\operatorname{LeakyReLU}\!\big(\mathbf{W}_t \mathbf{h}_u + \mathbf{W}_s \mathbf{h}_v + \mathbf{W}_e \mathbf{e}_{uv}^{\mathrm{phy}}\big) + \psi_{uv}^{(h)}\Big).
+\begin{split}
+  \alpha_{uv}^{(l,h)} = \operatorname{softmax}_{v \in \mathcal{N}_{\mathrm{phy}}(u)}\!\Big(&\mathbf{a}_h^{\top}\operatorname{LeakyReLU}\!\big(\mathbf{W}_t \mathbf{h}_u + \mathbf{W}_s \mathbf{h}_v \\
+  &+ \mathbf{W}_e \mathbf{e}_{uv}^{\mathrm{phy}}\big) + \psi_{uv}^{(h)}\Big).
+\end{split}
   \label{eq:gatv2}
 \end{equation}
-Cyber nodes exchange messages over $\mathcal{E}_{\mathrm{cyber}}$ via an analogous multi-head GATv2. Cross-layer messages traverse $\mathbf{M}_{c2p}$ through sigmoid-gated projections $\mathbf{g}_{c2p} \odot (\mathbf{M}_{c2p}\mathbf{W}_{c2p}\mathbf{H}_{\mathrm{cyber}})$ (and symmetrically $p2c$), enabling PH-STGNN to suppress alarms when cyber jitter occurs without coordinated physical bias (benign WAN congestion) or when physical flows shift with clean cyber links (benign $N{-}1$ trip).
+Cyber nodes exchange messages over $\mathcal{E}_{\mathrm{cyber}}$ via an analogous multi-head GATv2. Cross-layer messages traverse $\mathbf{M}_{c2p}$ through sigmoid-gated projections $\mathbf{g}_{c2p} \odot (\mathbf{M}_{c2p}\mathbf{W}_{c2p}\mathbf{H}_{\mathrm{cyber}})$ (and symmetrically $p2c$).
 
-From final embeddings $\mathbf{Z}_{\mathrm{phy}} \in \mathbb{R}^{N \times d_g}$, a node MLP operates on the local Laplacian-contrast concatenation $[\mathbf{z}_v, \mathbf{z}_v - \bar{\mathbf{z}}_{\mathcal{N}(v)}, \mathbf{z}_{\mathrm{gw}(v)}]$ to predict per-bus compromise probabilities $\hat{p}_v$, sharpening cut-set boundaries against electrically connected neighbors. A graph classifier fuses attention-pooled physical features, anomaly-weighted physical features, and mean-pooled cyber features to emit $\hat{y}_{\mathrm{graph}}$. To keep the SLM input compact and noise-free, a Top-$K$ selector ($K=8$) extracts the highest-scoring bus indices $\mathcal{I}_K^{(t)}$ and embeddings $\mathbf{Z}_{\mathrm{sub}}^{(t)} \in \mathbb{R}^{K \times d_g}$.
+From final embeddings $\mathbf{Z}_{\mathrm{phy}} \in \mathbb{R}^{N \times d_g}$, a node MLP operates on the local Laplacian-contrast concatenation $[\mathbf{z}_v, \mathbf{z}_v - \bar{\mathbf{z}}_{\mathcal{N}(v)}, \mathbf{z}_{\mathrm{gw}(v)}]$ to predict per-bus compromise probabilities $\hat{p}_v$. A graph classifier fuses attention-pooled physical features, anomaly-weighted physical features, and mean-pooled cyber features to emit $\hat{y}_{\mathrm{graph}}$. A Top-$K$ selector ($K=8$) extracts the highest-scoring bus indices $\mathcal{I}_K^{(t)}$ and embeddings $\mathbf{Z}_{\mathrm{sub}}^{(t)} \in \mathbb{R}^{K \times d_g}$.
 
 \subsection{Cross-Modal Projector and Contrastive Alignment}
-A learnable SwiGLU projector $f_\phi$ binds $\mathbf{Z}_{\mathrm{sub}}^{(t)}$ to learnable topological asset embeddings $\mathbf{E}_{\mathrm{pos}}^{\mathrm{topo}}(\mathcal{I}_K^{(t)})$ and maps into the SLM hidden space $d_{\mathrm{llm}}$, scaled by a learnable scalar $s_{\mathrm{emb}}$ initialized to the target SLM's empirical token-embedding standard deviation ($\approx 0.025$ for Qwen2.5) so soft graph tokens match native text-token magnitude rather than dominating early attention layers:
+A learnable SwiGLU projector $f_\phi$ binds $\mathbf{Z}_{\mathrm{sub}}^{(t)}$ to learnable topological asset embeddings $\mathbf{E}_{\mathrm{pos}}^{\mathrm{topo}}(\mathcal{I}_K^{(t)})$ and maps into the SLM hidden space $d_{\mathrm{llm}}$, scaled by a learnable scalar $s_{\mathrm{emb}}$ initialized to the token-embedding standard deviation of the SLM ($\approx 0.025$ for Qwen2.5):
 \begin{equation}
-  \tilde{\mathbf{Z}}_{\mathrm{graph}}^{(t)} = s_{\mathrm{emb}}\,\operatorname{LN}\!\Big(\mathbf{W}_d\big(\operatorname{SiLU}(\mathbf{W}_g \tilde{\mathbf{h}}) \odot \mathbf{W}_u \tilde{\mathbf{h}}\big)\Big), \;\; \tilde{\mathbf{h}} = \mathbf{Z}_{\mathrm{sub}}^{(t)} + \mathbf{E}_{\mathrm{pos}}^{\mathrm{topo}}(\mathcal{I}_K^{(t)}).
+\begin{split}
+  \tilde{\mathbf{Z}}_{\mathrm{graph}}^{(t)} &= s_{\mathrm{emb}}\,\operatorname{LN}\!\Big(\mathbf{W}_d\big(\operatorname{SiLU}(\mathbf{W}_g \tilde{\mathbf{h}}) \odot \mathbf{W}_u \tilde{\mathbf{h}}\big)\Big), \\
+  \tilde{\mathbf{h}} &= \mathbf{Z}_{\mathrm{sub}}^{(t)} + \mathbf{E}_{\mathrm{pos}}^{\mathrm{topo}}(\mathcal{I}_K^{(t)}).
+\end{split}
   \label{eq:proj}
 \end{equation}
-To prevent modality collapse without pushing identical-scenario windows apart as false negatives, we apply a de-duplicated supervised symmetric InfoNCE objective~\cite{oord2018infonce} augmented with a cosine-similarity anchor ($\tau_c = 0.15$) aligning normalized mean-pooled projected graph tokens $\mathbf{u}_i$ with frozen SLM input-embedding averages $\mathbf{v}_i$ of concise diagnostic summaries over each mini-batch of size $B$:
+We apply a de-duplicated supervised symmetric InfoNCE objective~\cite{oord2018infonce} augmented with a cosine-similarity anchor ($\tau_c = 0.15$) aligning normalized mean-pooled projected graph tokens $\mathbf{u}_i$ with frozen SLM input-embedding averages $\mathbf{v}_i$ of concise diagnostic summaries over each mini-batch of size $B$:
 \begin{equation}
-  \mathcal{L}_{\mathrm{align}} = -\frac{1}{2B}\sum_{i=1}^{B}\frac{1}{|\mathcal{P}(i)|}\sum_{p \in \mathcal{P}(i)}\!\left[\log\frac{e^{\mathbf{u}_i^{\top}\mathbf{v}_p/\tau_c}}{\sum_j e^{\mathbf{u}_i^{\top}\mathbf{v}_j/\tau_c}} + \log\frac{e^{\mathbf{v}_i^{\top}\mathbf{u}_p/\tau_c}}{\sum_j e^{\mathbf{v}_i^{\top}\mathbf{u}_j/\tau_c}}\right] + \frac{1}{2B}\sum_{i=1}^{B}(1 - \mathbf{u}_i^{\top}\mathbf{v}_i),
+\begin{split}
+  \mathcal{L}_{\mathrm{align}} = &-\frac{1}{2B}\sum_{i=1}^{B}\sum_{p \in \mathcal{P}(i)}\!\frac{1}{|\mathcal{P}(i)|}\bigg[\log\frac{e^{\mathbf{u}_i^{\top}\mathbf{v}_p/\tau_c}}{\sum_j e^{\mathbf{u}_i^{\top}\mathbf{v}_j/\tau_c}} \\
+  &+ \log\frac{e^{\mathbf{v}_i^{\top}\mathbf{u}_p/\tau_c}}{\sum_j e^{\mathbf{v}_i^{\top}\mathbf{u}_j/\tau_c}}\bigg] + \frac{1}{2B}\sum_{i=1}^{B}(1 - \mathbf{u}_i^{\top}\mathbf{v}_i),
+\end{split}
   \label{eq:infonce}
 \end{equation}
 where $\mathcal{P}(i) = \{j : s_j = s_i\}$ groups batch windows sharing the exact same diagnostic summary string $s_i$.
 
 \subsection{4-Bit QLoRA Edge SLM and Joint Optimization}
-We instantiate the diagnostic generator with an open-weight Qwen2.5 instruction-tuned SLM~\cite{qwen2024qwen25} (7B primary; 3B edge-scaling variant) quantized to 4-bit NormalFloat (NF4) with double quantization and \texttt{bfloat16} compute~\cite{dettmers2023qlora}. Low-rank adapters~\cite{hu2022lora} ($r=16, \alpha=32$) are attached to $Q, K, V, O$ projections. The multimodal prompt splices $\tilde{\mathbf{Z}}_{\mathrm{graph}}^{(t)} \in \mathbb{R}^{K \times d_{\mathrm{llm}}}$ directly between the embedded system/prefix prompt and a structured telemetry suffix containing raw grid observables and the PH-STGNN screening score/top-$K$ indices.
+We instantiate the diagnostic generator with an open-weight Qwen2.5 instruction-tuned SLM~\cite{qwen2024qwen25} (7B primary; 3B edge-scaling variant) quantized to 4-bit NormalFloat (NF4) with double quantization and \texttt{bfloat16} compute~\cite{dettmers2023qlora}. Low-rank adapters~\cite{hu2022lora} ($r=16, \alpha=32$) are attached to $Q, K, V, O$ projections. The multimodal prompt splices $\tilde{\mathbf{Z}}_{\mathrm{graph}}^{(t)} \in \mathbb{R}^{K \times d_{\mathrm{llm}}}$ directly between the embedded system/prefix prompt and a text suffix. The suffix contains raw grid observables \textit{and the PH-STGNN output as text}: status, alarm probability, suspect-bus list, and top-$K$ indices.
 
 Optimization follows a two-stage curriculum minimizing
 \begin{equation}
   \mathcal{L}_{\mathrm{total}} = \mathcal{L}_{\mathrm{det}} + \lambda_1 \mathcal{L}_{\mathrm{align}} + \lambda_2 \mathcal{L}_{\mathrm{RCA}}.
   \label{eq:total_loss}
 \end{equation}
-In Stage~1A, PH-STGNN is trained on $\mathcal{L}_{\mathrm{det}} = \mathcal{L}_{\mathrm{FL}}(y_{\mathrm{graph}}, \hat{y}_{\mathrm{graph}}) + \beta \frac{1}{N}\sum_v \mathcal{L}_{\mathrm{FL}}(y_v, \hat{p}_v)$ using Focal Loss~\cite{lin2017focal} ($\gamma=2$, graph $\alpha=0.70$, node $\alpha=0.88$, $\beta=1.50$) to counter severe node-level sparsity; in Stage~1B, PH-STGNN is frozen and $f_\phi$ is aligned via $\mathcal{L}_{\mathrm{align}}$ alone so early word-embedding gradients do not distort localization features. In Stage~2, $f_\phi$ and the QLoRA adapters optimize an \textit{entity-weighted} autoregressive cross-entropy (computed strictly over target tokens $y_l$ via masked \texttt{lm\_head} projection for memory efficiency on Qwen2.5's 152k vocabulary):
+In Stage~1A, PH-STGNN is trained on $\mathcal{L}_{\mathrm{det}} = \mathcal{L}_{\mathrm{FL}}(y_{\mathrm{graph}}, \hat{y}_{\mathrm{graph}}) + \beta \frac{1}{N}\sum_v \mathcal{L}_{\mathrm{FL}}(y_v, \hat{p}_v)$ using Focal Loss~\cite{lin2017focal} ($\gamma=2$, graph $\alpha=0.70$, node $\alpha=0.88$, $\beta=1.50$) to counter severe node-level sparsity; in Stage~1B, PH-STGNN is frozen and $f_\phi$ is aligned via $\mathcal{L}_{\mathrm{align}}$ alone. In Stage~2, $f_\phi$ and the QLoRA adapters optimize an \textit{entity-weighted} autoregressive cross-entropy (computed strictly over target tokens $y_l$ via masked \texttt{lm\_head} projection for memory efficiency on Qwen2.5's 152k vocabulary):
 \begin{equation}
   \mathcal{L}_{\mathrm{RCA}} = -\frac{1}{\sum_{l=1}^{T} w_l}\sum_{l=1}^{T} w_l \log P_{\Theta_{\mathrm{LoRA}}, \phi}\!\big(y_l \mid y_{<l}, \mathbf{H}_{\mathrm{in}}^{(t)}\big),
   \label{eq:rca_loss}
@@ -215,36 +223,38 @@ where tokens matching factual grid/cyber entities (bus/line/gateway IDs, numeric
 \textbf{Algorithm 1:} EdgePhyGraph-SLM Dual-Timescale Execution \\
 \midrule
 \textbf{Input:} 30~Hz measurements $\{\mathbf{z}^{(t)}\}$, cyber streams $\{\mathbf{c}^{(t)}\}$, $\mathbf{Y}_{\mathrm{bus}}$, val thresholds $(\tau^*, \tau_{\mathrm{node}}^*)$, top-$K$ budget $K{=}8$. \\
-\textbf{Output:} Alert $\hat{y}_{\mathrm{graph}}$, cut-set $\mathcal{I}_K$, AC-OPF-audited RCA report $\mathcal{R}^{(t)}$. \\
+\textbf{Output:} Alert $\hat{y}_{\mathrm{graph}}$, bus set $\mathcal{I}_K$, RCA report $\mathcal{R}^{(t)}$. \\
 \midrule
 \textbf{1:} \textit{// Offline two-stage curriculum (train split only; val tunes $\tau^*, \tau_{\mathrm{node}}^*$)} \\
 \textbf{2:} Stage~1A: Train PH-STGNN on $\mathcal{L}_{\mathrm{det}}$ (graph+node Focal Loss, $\beta{=}1.50$). \\
 \textbf{3:} Stage~1B: Freeze PH-STGNN; align SwiGLU $f_\phi$ via SupCon $\mathcal{L}_{\mathrm{align}}$~\eqref{eq:infonce}. \\
 \textbf{4:} Stage~2: Jointly fine-tune $f_\phi$ + 4-bit NF4 QLoRA adapters via $\mathcal{L}_{\mathrm{RCA}}$~\eqref{eq:rca_loss}. \\
 \textbf{5:} \textit{// Online dual-timescale edge screening (per $0.5\text{ s}$ window, $W{=}15$)} \\
-\textbf{6:} Assemble dynamic hetero-graph $\mathcal{G}^{(t)}$ with train-only z-score stats. \\
+\textbf{6:} Assemble hetero-graph $\mathcal{G}^{(t)}$ with train-only z-score stats. \\
 \textbf{7:} \textbf{Fast Path:} $(\hat{y}_{\mathrm{graph}}, \hat{\mathbf{p}}, \mathbf{Z}_{\mathrm{phy}}) \leftarrow \mathrm{PH\text{-}STGNN}(\mathcal{G}^{(t)})$. \hfill\textit{($\approx 7.0\text{ ms}$)} \\
 \textbf{8:} Select $\mathcal{I}_K \leftarrow \mathrm{argtop}K(\hat{\mathbf{p}})$ and subgraph embeddings $\mathbf{Z}_{\mathrm{sub}} \leftarrow \mathbf{Z}_{\mathrm{phy}}[\mathcal{I}_K]$. \\
 \textbf{9:} \textbf{if} $\hat{y}_{\mathrm{graph}} < \tau^*$ \textbf{then return} $(\mathrm{NORMAL}, \emptyset, \text{--})$. \hfill\textit{(skip SLM)} \\
 \textbf{10:} \textbf{Slow Path:} $\tilde{\mathbf{Z}}_{\mathrm{graph}} \leftarrow f_\phi(\mathbf{Z}_{\mathrm{sub}} + \mathbf{E}_{\mathrm{pos}}^{\mathrm{topo}}(\mathcal{I}_K))$. \hfill\textit{($\approx 0.4\text{ ms}$)} \\
 \textbf{11:} Decode $\mathcal{R}^{(t)} \leftarrow \mathrm{QLoRA\text{-}SLM}([\tilde{\mathbf{Z}}_{\mathrm{graph}};\,\mathbf{E}_{\mathrm{prompt}}^{(t)}])$. \\
-\textbf{12:} Audit $\mathcal{R}^{(t)}$ via topology/law check \& AC-OPF; \textbf{return} $(\mathrm{ALERT}, \mathcal{I}_K, \mathcal{R}^{(t)})$. \\
+\textbf{12:} \textbf{return} $(\mathrm{ALERT}, \mathcal{I}_K, \mathcal{R}^{(t)})$. \hfill\textit{(PCS audit: offline only)} \\
 \bottomrule
 \end{tabular}
 \end{figure}
 
 \subsection{Computational Complexity}
-Let $|\mathcal{V}| = N + N_{\mathrm{gw}} + N_{\mathrm{pdc}} + 1$ and $|\mathcal{E}| = |\mathcal{E}_{\mathrm{phy}}| + |\mathcal{E}_{\mathrm{cyber}}| + |\mathcal{E}_{\mathrm{cross}}|$. Per window of length $W=15$, the dilated 1D-TCN requires $O(W|\mathcal{V}|d_g^2)$ operations, while $L=2$ layers of $H$-head edge-conditioned GATv2 and gated cross-layer fusion cost $O(L(|\mathcal{V}|d_g^2 + |\mathcal{E}|d_g))$ time and $O(|\mathcal{V}|d_g + |\mathcal{E}|H)$ activation memory. Because transmission grids are sparse ($|\mathcal{E}_{\mathrm{phy}}| = O(N)$), fast-path complexity scales linearly with $N$, matching our empirical GPU latency (7.00~ms on IEEE 39-bus vs.\ 7.06~ms on IEEE 118-bus). On alerts, the SwiGLU projector costs $O(K d_g d_{\mathrm{llm}})$ ($\approx 0.42$~ms) for constant $K=8$, decoupling SLM prompt length and autoregressive decoding cost from grid size $N$.
+Let $|\mathcal{V}| = N + N_{\mathrm{gw}} + N_{\mathrm{pdc}} + 1$ and $|\mathcal{E}| = |\mathcal{E}_{\mathrm{phy}}| + |\mathcal{E}_{\mathrm{cyber}}| + |\mathcal{E}_{\mathrm{cross}}|$. Per window of length $W=15$, the dilated 1D-TCN requires $O(W|\mathcal{V}|d_g^2)$ operations. With sparse message passing, $L=2$ GATv2 layers and gated fusion cost $O(L(|\mathcal{V}|d_g^2 + |\mathcal{E}|d_g))$, which is linear in $N$ for transmission grids. The runs reported here used masked \textit{dense} attention, which is quadratic in $|\mathcal{V}|$; the released code now uses neighbor lists with the same parameters and outputs. The similar GPU latency on both grids (7.00 vs.\ 7.06~ms) therefore reflects fixed GPU overhead at these sizes and is not evidence of linear scaling. On alerts, the projector costs $O(K d_g d_{\mathrm{llm}})$ ($\approx 0.42$~ms) for constant $K=8$.
 
 % ------------------------------------------------------------------------------
 % V. CO-SIMULATION TESTBED & DATASET ENGINEERING
 % ------------------------------------------------------------------------------
 \section{Co-Simulation Testbed and Dataset Engineering}
-Rather than coupling monolithic C++/MPI simulators offline, we implement an integrated, 100\% reproducible pure-Python co-simulation testbed combining \textbf{Pandapower}~\cite{thurner2018pandapower} (Newton--Raphson AC power flow, aligned \texttt{makeYbus} admittance extraction verified to $<10^{-4}\text{ p.u.}$ Kirchhoff mismatch, and AC-OPF) with \textbf{SimPy} discrete-event networking on \textbf{IEEE 39-bus} ($N_{\mathrm{gw}}=6, N_{\mathrm{pdc}}=2$) and \textbf{IEEE 118-bus} ($N_{\mathrm{gw}}=10, N_{\mathrm{pdc}}=3$).
+We implement a pure-Python testbed that combines \textbf{Pandapower}~\cite{thurner2018pandapower} (Newton--Raphson AC power flow, \texttt{makeYbus} admittance extraction, and AC-OPF) with \textbf{SimPy} discrete-event networking on \textbf{IEEE 39-bus} ($N_{\mathrm{gw}}=6, N_{\mathrm{pdc}}=2$) and \textbf{IEEE 118-bus} ($N_{\mathrm{gw}}=10, N_{\mathrm{pdc}}=3$). The Kirchhoff mismatch between $\mathbf{Y}_{\mathrm{bus}}$ and the injections is below $10^{-4}$~p.u.\ on the 39-bus grid but 0.40~p.u.\ on the 118-bus grid, because bus shunts were counted in both; Section~\ref{sec:det} gives the consequence.
 
-Each episode steps at 30~Hz along a multi-harmonic diurnal load trajectory with shifted phase per repeat to enforce non-stationarity, perturbed by SNR-calibrated Gaussian sensor noise (35~dB nominal). Every gateway packs its monitored buses into a binary IEEE C37.118.2 UDP frame (with fixed \texttt{STAT=0x0000} and CRC-32---no tampering label bits on the wire) alongside a companion DNP3 TCP frame modeling congestion- and MitM-induced retransmissions. Frames traverse a 100~Mbps LAN hop, a regional PDC (where active MitM rewriting incurs processing latency), and a shared 10~Mbps WAN bottleneck carrying bursty Pareto cross-traffic (2.8~Mbps nominal; 8.4~Mbps during congestion), plus periodic benign local gateway housekeeping jitter (1.4--3.6~ms on 8\% of non-attacked gateway frames). For \texttt{n1\_line\_trip}, the topology processor updates $\mathbf{Y}_{\mathrm{bus}}$ when a safe, non-islanding branch opens.
+Each episode has 100 steps at 30~Hz (3.3~s) and follows a multi-harmonic load curve that sweeps a quarter of a daily cycle in this time, with a shifted phase per repeat and Gaussian sensor noise (35~dB nominal). Every gateway packs its buses into a C37.118-style UDP frame with fixed \texttt{STAT=0x0000} and CRC-32. Frames traverse a 100~Mbps LAN hop, a regional PDC (where MitM rewriting adds delay), and a shared 10~Mbps WAN link with bursty Pareto cross-traffic (2.8~Mbps nominal; 8.4~Mbps during congestion). The companion DNP3 traffic is not transmitted; its TCP retransmissions are random events that become more likely under congestion. For \texttt{n1\_line\_trip}, $\mathbf{Y}_{\mathrm{bus}}$ is updated when a non-islanding branch opens.
 
-To prevent data leakage, we run $R=8$ chronological repeats per grid (5 train, 1 validation, 2 test in full-paper scale; graph and node decision thresholds $\tau^*, \tau_{\mathrm{node}}^*$ are selected strictly on the validation split), with \textbf{every} split containing all 11 scenarios (Table~\ref{tab:dataset}) and zero overlapping windows crossing split boundaries. A separate \textbf{zero-day split} evaluates held-out target bus clusters never seen during training plus an unseen $N{-}1$ outaged line. For every window, a deterministic simulator-grounded generator creates a concise, schema-constrained RCA target covering header status, attack vector, target and coupled cut-set buses, gateway/PDC forensics, state-bias magnitude, and AC-OPF mitigation.
+\textit{Label-dependent traffic:} Three generator choices depend on whether a gateway is under attack: (i) rewritten frames carry 4 bytes of padding with probability 0.25 and (ii) retransmissions are 0.04 more likely, both except in \texttt{timing\_mimicry}; (iii) benign housekeeping jitter (1.4--3.6~ms on 8\% of frames) stops. Section~\ref{sec:audit} measures the resulting label leakage.
+
+We run $R=8$ chronological repeats per grid (5 train, 1 validation, 2 test); the thresholds $\tau^*, \tau_{\mathrm{node}}^*$ are selected on the validation split, and no window crosses a split boundary. Every split contains all 11 scenarios (Table~\ref{tab:dataset}). \textbf{Each attack mode uses the same target buses in all splits}, so the test split varies the operating point and the noise but not the attacks. A separate \textbf{zero-day split} covers three attack modes (\texttt{sparse\_ac}, \texttt{line\_overload}, \texttt{timing\_mimicry}) on held-out target buses. Its outaged line also occurs in the validation repeat, and up to 60\% of its cut-set buses belong to training cut-sets. A window is labeled as attacked if at least 60\% of its steps are attacked. For every window, a deterministic template generates the reference RCA text: status, attack vector, target and cut-set buses, gateways, state bias, and mitigation.
 
 \begin{table}[!t]
 \centering
@@ -265,7 +275,7 @@ To prevent data leakage, we run $R=8$ chronological repeats per grid (5 train, 1
 \midrule
 \texttt{sparse\_ac} & AC-FDIA & $\Delta V{=}+4.2\%$, $\Delta\theta{=}+6.2^\circ$, full cut-set \\
 \texttt{line\_overload} & AC-FDIA & $\Delta V{=}-3.2\%$, $\Delta\theta{=}-9.0^\circ$, $+6\%$ load \\
-\texttt{load\_redistribution} & AC-FDIA & Opposite-sign $\pm 5.0^\circ$ bias, balanced shift \\
+\texttt{load\_redistribution} & AC-FDIA & Opposite-sign $\pm 5.0^\circ$ bias; net $\Delta P$ not zero \\
 \texttt{slow\_ramp} & AC-FDIA & Linear $10\%\to 100\%$ bias ramp over attack \\
 \texttt{partial\_knowledge} & AC-FDIA & Noisy state; omits boundary neighbor GW \\
 \texttt{timing\_mimicry} & AC-FDIA & Adaptive MitM delay $\Delta t \in [0.35, 1.05]$~ms \\
@@ -279,21 +289,22 @@ To prevent data leakage, we run $R=8$ chronological repeats per grid (5 train, 1
 \section{Experimental Evaluation and Analysis}
 
 \subsection{Experimental Setup, Baselines, and Verification Metrics}
-All experiments run on a single NVIDIA L4 GPU (24~GB VRAM, native \texttt{bfloat16}) using three random seeds ($\{42, 123, 2026\}$) for detection/localization models (reported as mean$\,\pm\,$std), complemented by nonparametric paired Wilcoxon signed-rank and exact McNemar's tests ($\alpha=0.05$, Holm--Bonferroni corrected) on the $N_{\mathrm{eval}}=44$ paired RCA suite. We compare against eight baselines spanning physics, temporal, graph, and language paradigms: (1) exact analytical Gauss--Newton \textbf{WLS + $\chi^2$ BDD} evaluated directly on \textit{received post-network} frames; (2) \textbf{1D-CNN-BiLSTM} (flat concatenated phy+cyber); (3) \textbf{ChebNet-FDIA}~\cite{boyaci2022joint,defferrard2016chebnet} ($K_{\mathrm{cheb}}=3$, physical); (4) \textbf{ST-GATv2}~\cite{brody2022gatv2} (physical-only ablation); (5) \textbf{Cross-Attn Transformer} (flat phy+cyber, no graph topology); (6) \textbf{HGT}~\cite{hu2020hgt} (heterogeneous graph without admittance edge weights); (7) \textbf{Zero-Shot Qwen2.5-7B}; and (8) \textbf{Text-Only QLoRA (7B)}. Crucially, to keep the LLM baselines completely \textit{unconfounded}, both (7) and (8) receive raw text-serialized physical/cyber telemetry only---with \textbf{no} graph tokens and \textbf{no} PH-STGNN probability or top-$K$ hints---and (8) is fine-tuned from scratch independently. We also ablate \texttt{Cyber-Only}, \texttt{Unweighted Edges}, \texttt{w/o InfoNCE}, \texttt{Linear Projector}, and \texttt{Qwen2.5-3B-Instruct}.
+All runs in Tables~\ref{tab:det_ieee39}--\ref{tab:rca_ieee39} use a single NVIDIA L4, a 24~GB data-center GPU; no embedded device was measured. Detection models are trained with three seeds ($\{42, 123, 2026\}$) on one fixed dataset, so mean$\,\pm\,$std (population std) covers initialization but not dataset variation. Each SLM is trained once. We compare against eight baselines: (1) exact analytical Gauss--Newton \textbf{WLS + $\chi^2$ BDD} evaluated directly on \textit{received post-network} frames; (2) \textbf{1D-CNN-BiLSTM} (flat concatenated phy+cyber); (3) \textbf{ChebNet-FDIA}~\cite{defferrard2016chebnet} (our Chebyshev detector, $K_{\mathrm{cheb}}=3$, physical); (4) \textbf{ST-GATv2}~\cite{brody2022gatv2} (physical-only ablation); (5) \textbf{Cross-Attn Transformer} (flat phy+cyber, no graph topology); (6) \textbf{HGT}~\cite{hu2020hgt} (heterogeneous graph without admittance edge weights); (7) \textbf{Zero-Shot Qwen2.5-7B}; and (8) \textbf{Text-Only QLoRA (7B)}. Baselines (7) and (8) receive only raw text-serialized telemetry, whereas our model receives graph tokens \textit{and} the PH-STGNN output as text. The comparison therefore measures the whole pipeline and cannot isolate the graph tokens; a variant with text hints but no tokens was not run. We also ablate \texttt{Cyber-Only}, \texttt{Unweighted Edges}, \texttt{w/o InfoNCE}, \texttt{Linear Projector}, and \texttt{Qwen2.5-3B-Instruct}.
 
-Detection/localization metrics include Detection F1, AUC-PR, False Alarm Rate (FAR), node-level Localization F1, Top-$K$ Bus Recall, Subgraph IoU, and GPU-synchronized single-sample latency. For RCA evaluation, we pair ROUGE-L~\cite{lin2004rouge} and BERTScore-F1~\cite{zhang2020bertscore} (\texttt{distilbert-base-uncased}) with two domain-specific metrics:
+Detection/localization metrics include Detection F1, AUC-PR, False Alarm Rate (FAR), node-level Localization F1, Top-$K$ Bus Recall, Subgraph IoU, and GPU-synchronized single-sample latency. For RCA, we pair ROUGE-L~\cite{lin2004rouge} and BERTScore-F1~\cite{zhang2020bertscore} (\texttt{distilbert-base-uncased}) with two domain metrics:
 \begin{equation}
-  \mathrm{PCS} = \frac{1}{N_{\mathrm{eval}}}\sum_{i=1}^{N_{\mathrm{eval}}}\big(0.35\,\mathbb{I}_{\mathrm{topo},i} + 0.35\,\mathbb{I}_{\mathrm{law},i} + 0.30\,\mathbb{I}_{\mathrm{safe},i}\big)\times 100\%,
+  \mathrm{PCS} = \frac{100\%}{N_{\mathrm{eval}}}\sum_{i=1}^{N_{\mathrm{eval}}}\big(0.35\,s_{\mathrm{topo},i} + 0.35\,s_{\mathrm{law},i} + 0.30\,s_{\mathrm{safe},i}\big),
   \label{eq:pcs}
 \end{equation}
-where $\mathbb{I}_{\mathrm{topo}}$ verifies existence and adjacency of every cited bus, \texttt{Line u-v}, and \texttt{GW-g}; $\mathbb{I}_{\mathrm{law}}$ verifies event class (FDIA vs.\ exact confounder), attack mode, and bias sign; and $\mathbb{I}_{\mathrm{safe}}$ restores the exact episode operating state and runs Pandapower AC-OPF (\texttt{pp.runopp}, with bounded AC-PF fallback) after clamping cited lines to 95\% thermal loading alongside checking target-bus isolation recall. The \textit{Entity-Grounded Hallucination Rate} ($\mathrm{EG\text{-}HR}$, lower is better) penalizes non-existent entities (weight 1.0, $\mathrm{Topo\text{-}HR}$) and valid entities outside the ground-truth cut-set/gateways (weight 0.5, causal hallucination) normalized by total cited entities.
+where all scores lie in $[0,1]$ and the weights are our choice. $s_{\mathrm{topo}}$ is the share of cited buses, lines, and gateways that exist. $s_{\mathrm{law}}$ gives partial credit for event class, attack mode or confounder type, and a bias sign. $s_{\mathrm{safe}}$ restores the operating state, limits the cited lines to 95\% loading, and runs an AC-OPF (\texttt{pp.runopp}); for attacks it is averaged with the recall of the target buses. An infeasible OPF still earns 0.85 if the AC power flow is within limits. PCS does not parse the recommended action, and it needs the ground truth, so it is an offline metric. The \textit{Entity-Grounded Hallucination Rate} ($\mathrm{EG\text{-}HR}$, lower is better) counts non-existent entities (weight 1.0, $\mathrm{Topo\text{-}HR}$) and existing entities outside the true cut-set and gateways (weight 0.5), divided by all cited entities.
 
 \subsection{Detection, Localization, and Ablation Results}
-On both IEEE 39-bus and IEEE 118-bus, the benchmark comprises 3{,}784 chronological windows per grid (2{,}365 train, 473 validation, and 946 test; 1{,}104 attacks, 29.2\%) plus 516 zero-day windows (138 attacks, 26.7\%), totaling 8{,}600 windows across both grids. On received post-network IEEE 39-bus frames, analytical WLS+$\chi^2$ BDD maintains a calibrated benign FAR of 5.67\% (matching $\alpha=0.05$) while full-knowledge AC-FDIAs achieve a 98.26\% evasion rate, confirming true stealthiness. On IEEE 118-bus, fixed-iteration Gauss--Newton WLS exhibits 100.00\% FAR (41.06~ms/frame) due to Jacobian ill-conditioning and non-convergence under post-network noise, shunt/transformer taps, and $N{-}1$ changes, underscoring the fragility of classical SE-based BDD at larger scale.
+\label{sec:det}
+On both IEEE 39-bus and IEEE 118-bus, the benchmark comprises 3{,}784 chronological windows per grid (2{,}365 train, 473 validation, and 946 test; 1{,}104 attacks, 29.2\%) plus 516 zero-day windows (138 attacks, 26.7\%), totaling 8{,}600 windows across both grids. On the 39-bus grid, WLS+$\chi^2$ BDD has a benign FAR of 5.67\% (nominal $\alpha=0.05$) and misses 98.26\% of the attacks, so the attacks are stealthy for this residual test. On the 118-bus grid its FAR is 100\%. This is an implementation error and not a weakness of state estimation: the shunts counted twice make the measurements inconsistent with $\mathbf{Y}_{\mathrm{bus}}$. With consistent injections, none of 40 benign trials raises an alarm.
 
 \begin{table}[!t]
 \centering
-\caption{Stealthy AC-FDIA Detection and Localization on IEEE 39-Bus (3 Seeds, Mean\,$\pm$\,Std; Best per Column in Bold)}
+\caption{Detection and Localization on IEEE 39-Bus, Original Benchmark With Shared Attack Targets (3 Seeds, Mean\,$\pm$\,Std; Best in Bold)}
 \label{tab:det_ieee39}
 \setlength{\tabcolsep}{2.4pt}
 \renewcommand{\arraystretch}{1.10}
@@ -302,7 +313,7 @@ On both IEEE 39-bus and IEEE 118-bus, the benchmark comprises 3{,}784 chronologi
 \toprule
 \textbf{Method} & \textbf{Det-F1} & \textbf{AUC-PR} & \textbf{FAR} & \textbf{Loc-F1} & \textbf{ZD-Loc} & \textbf{Lat.} \\
 \midrule
-WLS + $\chi^2$ BDD & 26.52 & 33.81 & 5.67 & 0.00 & -- & 2.96 \\
+WLS + $\chi^2$ BDD & 26.52 & -- & 5.67 & -- & -- & 2.96 \\
 1D-CNN-BiLSTM & 99.21$\pm$0.17 & 99.98 & \textbf{0.00} & 94.90$\pm$0.68 & 12.40$\pm$2.49 & \textbf{0.71} \\
 ChebNet-FDIA & 98.98$\pm$0.30 & 99.81 & 0.45$\pm$0.44 & 94.78$\pm$0.24 & 81.37$\pm$1.54 & 1.57 \\
 ST-GATv2 (Phy-Only) & \textbf{99.70$\pm$0.09} & \textbf{100.00} & \textbf{0.00} & \textbf{95.91$\pm$0.14} & \textbf{95.23$\pm$1.31} & 5.61 \\
@@ -319,7 +330,7 @@ Abl: Unweighted Edges & 99.27$\pm$0.15 & 99.96 & 0.25$\pm$0.07 & 94.34$\pm$0.24 
 
 \begin{table}[!t]
 \centering
-\caption{Stealthy AC-FDIA Detection and Localization on IEEE 118-Bus (3 Seeds, Mean\,$\pm$\,Std; Best per Column in Bold)}
+\caption{Detection and Localization on IEEE 118-Bus, Original Benchmark With Shared Attack Targets (3 Seeds, Mean\,$\pm$\,Std; Best in Bold)}
 \label{tab:det_ieee118}
 \setlength{\tabcolsep}{2.4pt}
 \renewcommand{\arraystretch}{1.10}
@@ -328,7 +339,7 @@ Abl: Unweighted Edges & 99.27$\pm$0.15 & 99.96 & 0.25$\pm$0.07 & 94.34$\pm$0.24 
 \toprule
 \textbf{Method} & \textbf{Det-F1} & \textbf{AUC-PR} & \textbf{FAR} & \textbf{Loc-F1} & \textbf{ZD-Loc} & \textbf{Lat.} \\
 \midrule
-WLS + $\chi^2$ BDD$^\dagger$ & 45.17 & 29.18 & 100.00 & 0.00 & -- & 41.06 \\
+WLS + $\chi^2$ BDD$^\dagger$ & 45.17 & -- & 100.00 & -- & -- & 41.06 \\
 1D-CNN-BiLSTM & 97.27$\pm$0.44 & 99.76 & 0.95$\pm$0.28 & 94.27$\pm$0.22 & 4.41$\pm$0.71 & \textbf{0.73} \\
 ChebNet-FDIA & 97.93$\pm$0.10 & 99.80 & 0.45$\pm$0.24 & 93.90$\pm$0.32 & 80.87$\pm$7.18 & 1.59 \\
 ST-GATv2 (Phy-Only) & 98.31$\pm$0.16 & 99.91 & 0.70$\pm$0.37 & 94.14$\pm$0.28 & 87.68$\pm$1.44 & 5.68 \\
@@ -339,25 +350,18 @@ Abl: Unweighted Edges & 98.54$\pm$0.30 & \textbf{99.92} & \textbf{0.35$\pm$0.14}
 \midrule
 \textbf{EdgePhyGraph-SLM} & \textbf{98.55$\pm$0.15} & 99.87 & 0.55$\pm$0.19 & \textbf{94.78$\pm$0.19} & \textbf{92.44$\pm$1.53} & 7.06 \\
 \bottomrule
-\multicolumn{7}{l}{\footnotesize $^\dagger$Fixed-iteration WLS diverges/exceeds $\tau_{\chi^2}$ on 118-bus. AUC-PR std $\le 0.26\%$.}
+\multicolumn{7}{l}{\footnotesize $^\dagger$Invalid: caused by shunts counted twice (see text). AUC-PR std $\le 0.26\%$.}
 \end{tabular}}
 \end{table}
 
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=0.90\textwidth]{figures/fig3_baselines_ablation.pdf}
-  \caption{Detection F1, bus localization F1, and false alarm rate (FAR) across SOTA baselines and architectural ablations on IEEE 39-bus (chronological test split including all four benign confounders; error bars denote $\pm 1\sigma$ across three seeds).}
-  \label{fig:baselines}
-\end{figure*}
-
-As summarized in Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118} and Fig.~\ref{fig:baselines}, EdgePhyGraph-SLM attains 99.08$\pm$0.40\% Det-F1, 99.96\% AUC-PR, 0.00\% FAR (0.00\% FAR@95\%TPR), and 94.76$\pm$0.15\% Loc-F1 (96.18\% Top-$K$ recall, 92.95\% Sub-IoU) on IEEE 39-bus at 7.00~ms/window---nearly 5$\times$ faster than the 33.3~ms 30~Hz frame interval. On the smaller IEEE 39-bus test split, physical-only \texttt{ST-GATv2} slightly edges out fused models (99.70\% Det-F1, 95.91\% Loc-F1) because 2{,}365 dense 35~dB training windows already make the smooth synthetic diurnal trajectory highly separable. Crucially, when scaling $3\times$ to \textbf{IEEE 118-bus} (Table~\ref{tab:det_ieee118}), EdgePhyGraph-SLM achieves the \textbf{highest} Det-F1 (98.55$\pm$0.15\%), Loc-F1 (94.78$\pm$0.19\%), and Sub-IoU (94.49$\pm$0.33\%) of all nine methods with 0.55$\pm$0.19\% FAR at just 7.06~ms/window (only $+0.06$~ms overhead vs.\ IEEE 39-bus). Across both grids, removing physical telemetry (\texttt{Cyber-Only}) slashes Loc-F1 by 40.7--46.9~pp and raises FAR to 1.49--1.54\%; removing admittance weights (\texttt{Unweighted Edges}, \texttt{HGT}) lowers Loc-F1 and increases seed variance ($1.40\%$ std for \texttt{HGT} vs.\ $0.15\%$ for ours on IEEE 39-bus).
+Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118} show the original test split. On the 39-bus grid, PH-STGNN attains 99.08$\pm$0.40\% Det-F1, 0.00\% FAR, and 94.76$\pm$0.15\% Loc-F1 (96.18\% Top-$K$ recall) at 7.00~ms/window. The physical-only \texttt{ST-GATv2} is at least as good on every quality metric (99.70\% Det-F1, 95.91\% Loc-F1, 95.23\% zero-day Loc-F1), so fusion does not help on this grid. On the 118-bus grid, PH-STGNN has the numerically highest Det-F1 (98.55$\pm$0.15\%) and Loc-F1 (94.78$\pm$0.19\%), but its margins over the next-best models (0.01 and 0.18~pp) are within one standard deviation. Removing physical telemetry (\texttt{Cyber-Only}) lowers Loc-F1 by 40.7--46.9~pp. Removing the admittance bias (\texttt{Unweighted Edges}) lowers Loc-F1 by only 0.3--0.4~pp and does not lower Det-F1 on the 39-bus grid.
 
 \subsection{Per-Scenario, Zero-Day, and Robustness Stress Tests}
-Table~\ref{tab:scenarios_ieee39} breaks down IEEE 39-bus test performance across all 11 scenarios (representative seed). All five benign classes (670 windows total) attain 100.0\% accuracy with 0.0\% FAR. Five of six AC-FDIA modes reach 100.0\% detection accuracy, including \texttt{timing\_mimicry} (100.0\% Loc-F1 despite sub-ms inline MitM rewriting overlapping benign jitter). The two most challenging modes are \texttt{slow\_ramp} (93.5\% Acc., 88.1\% Loc-F1, where early 10\%-amplitude ramp windows stay near the noise floor) and \texttt{partial\_knowledge} (100.0\% Acc., 82.9\% Loc-F1, where unperturbed boundary neighbors soften the cut-set edge).
+Table~\ref{tab:scenarios_ieee39} gives the 39-bus results per scenario for one seed. No window labeled benign raises an alarm. The hardest modes are \texttt{slow\_ramp} (93.5\% accuracy, 88.1\% Loc-F1), whose early windows stay near the noise floor, and \texttt{partial\_knowledge} (82.9\% Loc-F1). The 326 \texttt{nominal} windows include 240 windows from attack episodes with less than 60\% attacked steps.
 
 \begin{table}[!t]
 \centering
-\caption{Per-Attack-Mode and Benign Confounder Performance on IEEE 39-Bus (946 Test Windows)}
+\caption{Per-Scenario Performance on IEEE 39-Bus (946 Original Test Windows, One Seed)}
 \label{tab:scenarios_ieee39}
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.08}
@@ -382,62 +386,59 @@ Table~\ref{tab:scenarios_ieee39} breaks down IEEE 39-bus test performance across
 \end{tabular}}
 \end{table}
 
-On the unseen \textbf{zero-day split} (516 windows with held-out target bus clusters and an unseen $N{-}1$ line outage; \textbf{ZD-Loc} column in Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118}), topology-agnostic \texttt{1D-CNN-BiLSTM} collapses sharply, plunging to 61.78\% Det-F1 / 12.40\% Loc-F1 on IEEE 39-bus and 69.39\% Det-F1 / 4.41\% Loc-F1 on IEEE 118-bus because it memorizes training bus positions. On IEEE 39-bus, PH-STGNN retains 92.98$\pm$9.42\% Det-F1 (reflecting higher single-seed sensitivity on an unseen small-grid cluster), 88.26$\pm$4.15\% Loc-F1, and 98.60$\pm$0.96\% Top-$K$ recall (0.18\% FAR). On the larger \textbf{IEEE 118-bus} zero-day split, PH-STGNN ranks \textbf{first} in Loc-F1 (92.44$\pm$1.53\%, $+4.76$~pp over \texttt{ST-GATv2}, $+8.44$~pp over \texttt{HGT}, $+88.03$~pp over \texttt{1D-CNN-BiLSTM}), Top-$K$ recall (98.37\%), and Sub-IoU (88.34\%), while achieving 99.15$\pm$0.17\% Det-F1 and 0.26\% FAR (0.00\% FAR@95\%TPR). Fig.~\ref{fig:stress} confirms zero-retrain resilience: from 40 to 30~dB SNR, Det-F1 stays at 100.0\% (0.0\% FAR) and Loc-F1 stays at 100.0--96.4\%, before softening to 95.2\%/67.9\% at 25~dB and 82.1\%/24.8\% at severe 20~dB noise (15.9\% FAR). Under partial PMU observability, masking 30\% of buses (70\% observed) keeps Det-F1 at 98.3\% (0.15\% FAR) and Loc-F1 at 80.6\%, dropping to 79.5\%/49.4\% at 50\% observability. Sweeping $K \in \{4, 8, 12, 16\}$ yields Top-$K$ bus recall of 66.0\%, 96.3\%, 98.0\%, and 99.1\%, placing a clear accuracy-vs.-token elbow at $K=8$.
+On the \textbf{zero-day split} (516 windows; \textbf{ZD-Loc} in Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118}), \texttt{1D-CNN-BiLSTM} drops to 12.40\% (39-bus) and 4.41\% (118-bus) Loc-F1, which is consistent with memorized bus positions. On the 39-bus grid, PH-STGNN reaches 92.98$\pm$9.42\% Det-F1 and 88.26$\pm$4.15\% Loc-F1, clearly below \texttt{ST-GATv2} (99.64\% and 95.23\%). On the 118-bus grid it has the highest Loc-F1 (92.44$\pm$1.53\%), 0.42~pp above \texttt{Unweighted Edges} and 4.76~pp above \texttt{ST-GATv2}. This split tests held-out targets for three known attack modes; it does not test new topologies.
+
+Fig.~\ref{fig:stress} shows robustness without retraining for one seed. On six extra episodes (258 windows) with the training targets, Det-F1 stays at 100\% from 40 to 30~dB SNR and falls to 95.2\% at 25~dB and 82.1\% at 20~dB, where Loc-F1 is 24.8\% and FAR 15.9\%. On the test split, masking 30\% of the buses lowers Loc-F1 to 80.6\% (98.3\% Det-F1), and masking 50\% lowers it to 49.4\% (79.5\%). For $K \in \{4, 8, 12, 16\}$, Top-$K$ bus recall is 66.0\%, 96.3\%, 98.0\%, and 99.1\%; we use $K=8$.
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.94\columnwidth]{figures/fig5_robustness_stress.pdf}
-  \caption{Zero-retrain robustness on IEEE 39-bus under (a) measurement noise (SNR 40$\to$20~dB) and (b) partial PMU observability (100\%$\to$50\% buses).}
+  \caption{Robustness without retraining on IEEE 39-bus (one seed) under (a) measurement noise (SNR 40$\to$20~dB) and (b) partial PMU observability (100\%$\to$50\% buses).}
   \label{fig:stress}
 \end{figure}
 
 \begin{figure}[!t]
   \centering
   \includegraphics[width=0.94\columnwidth]{figures/fig6_subgraph_localization.pdf}
-  \caption{PH-STGNN spatial localization on a held-out \texttt{timing\_mimicry} AC-FDIA (targets $[11,12]$, cut-set $[9,10,11,12,13]$). All five compromised buses score 0.984--1.000, while all 34 uncompromised buses remain $\le 0.043$.}
+  \caption{PH-STGNN localization on a \texttt{timing\_mimicry} test window (targets $[11,12]$, cut-set $[9,10,11,12,13]$). All five compromised buses score 0.984--1.000, while all 34 uncompromised buses remain $\le 0.043$.}
   \label{fig:subloc}
 \end{figure}
 
-\subsection{RCA Quality, Hallucination Audit, and L4 Edge Profiling}
-Table~\ref{tab:rca_ieee39} and Fig.~\ref{fig:rca} compare unconfounded SLM baselines and alignment ablations on $N_{\mathrm{eval}}=44$ stratified IEEE 39-bus test windows (trained on 660 windows for 2 epochs, \texttt{max\_new\_tokens=180}). Zero-shot \texttt{Qwen2.5-7B} achieves only 50.00\% PCS with 44.03\% EG-HR and 100.0\% FAR, flagging every benign window as an attack and incurring 88.07\% causal hallucination (despite 0.00\% Topo-HR because it cites existing bus IDs). Independently fine-tuned \texttt{Text-Only QLoRA (7B)} eliminates false alarms (0.0\% FAR) and lifts PCS to 65.55\%, but still exhibits 30.33\% EG-HR (25.00\% Topo-HR) when inferring coupled cut-sets from raw serialized text alone.
+\subsection{RCA Quality and L4 Profiling}
+Table~\ref{tab:rca_ieee39} compares the SLM variants on 44 stratified 39-bus test windows (660 training windows, 2 epochs, \texttt{max\_new\_tokens=180}). Zero-shot \texttt{Qwen2.5-7B} flags every benign window as an attack (50.00\% PCS, 44.03\% EG-HR). \texttt{Text-Only QLoRA} raises no false alarms and reaches 65.55\% PCS and 30.33\% EG-HR. \texttt{EdgePhyGraph-SLM (7B)} reaches 100.00\% Det-F1, 95.43\% PCS ($s_{\mathrm{topo}}=99.03\%$, $s_{\mathrm{law}}=90.45\%$, $s_{\mathrm{safe}}=97.05\%$), and 1.31\% EG-HR, 95.7\% lower than \texttt{Text-Only QLoRA}. The 3B variant reaches 96.13\% PCS and 0.71\% EG-HR with 55.7\% less VRAM.
 
-Injecting Top-$K$ graph tokens produces a decisive leap: \texttt{EdgePhyGraph-SLM (Ours, 7B)} reaches 100.00\% Det-F1 (0.0\% FAR), 95.43\% PCS ($\mathbb{I}_{\mathrm{topo}}=99.03\%$, $\mathbb{I}_{\mathrm{law}}=90.45\%$, $\mathbb{I}_{\mathrm{safe}}=97.05\%$), and 1.31\% EG-HR---a \textbf{95.7\% relative hallucination reduction} over \texttt{Text-Only QLoRA}---using 9.56~GB peak VRAM, 307~ms TTFT (0.42~ms projector), and 56.5~W average GPU power. Two-sided paired Wilcoxon signed-rank tests confirm highly significant gains over \texttt{Text-Only QLoRA} on both PCS ($+29.89$~pp, $p=2.28{\times}10^{-5}$, rank-biserial $r=0.963$) and EG-HR ($-29.02$~pp, $p=3.88{\times}10^{-5}$, $r=-1.000$, zero losses), as well as over \texttt{Zero-Shot} ($p < 10^{-8}$); exact two-sided McNemar's tests likewise confirm alert-classification gains ($p=9.77{\times}10^{-4}$ vs.\ \texttt{Text-Only}; $p=1.91{\times}10^{-6}$ vs.\ \texttt{Zero-Shot}), all remaining significant under Holm--Bonferroni correction. Notably, the compact \texttt{Qwen2.5-3B} variant slightly \textbf{outperforms} 7B at \textbf{96.13\% PCS} and \textbf{0.71\% EG-HR} (\textbf{97.7\% reduction}; $p=1.20{\times}10^{-5}$ PCS and $p=3.52{\times}10^{-5}$ EG-HR vs.\ \texttt{Text-Only}), while cutting VRAM by 55.6\% (4.24~GB), TTFT by 46.6\% (164~ms), and power by 17.5\% (46.6~W), with no significant gap vs.\ \texttt{Ours (7B)} ($p=0.48$ PCS, $p=0.18$ EG-HR). After Stage-2 convergence on 660 canonical-schema windows, \texttt{Ours w/o InfoNCE} (95.71\% PCS, $p=0.77$), \texttt{Linear-Proj} (95.61\%, $p=1.00$), and \texttt{Ours 7B} (95.43\%) are statistically indistinguishable ($\pm 0.3$~pp), confirming structured subgraph grounding---not projector nonlinearity or parameter count---drives factual fidelity. Full-report decoding takes 12.66~s (7B) and 13.95~s (3B) using unoptimized HuggingFace \texttt{bitsandbytes} NF4 ($\approx$8.5--9.6~tok/s, where 3B's 36 layers incur extra kernel-launch overhead vs.\ 28 in 7B); as the slow path is strictly event-triggered after 7.0~ms detection, production engines (\texttt{vLLM}/\texttt{TensorRT-LLM}) can substantially compress decoding without delaying alarms.
+\textit{Statistical evidence:} The 44 windows come from 11 scenarios with four windows each, so they are not independent. With scenarios as units, exact two-sided sign-flip tests of the 7B model against \texttt{Text-Only QLoRA} give $p=0.031$ for PCS, EG-HR, and alert accuracy; after Holm correction over our seven comparisons these become 0.13, 0.16, and 0.22. The advantage over the fine-tuned text-only model is thus large on this suite but not statistically established. Against \texttt{Zero-Shot}, PCS and EG-HR remain significant (corrected $p=0.007$). The 3B and 7B models, \texttt{w/o InfoNCE}, and \texttt{Linear-Proj} do not differ measurably in PCS (all corrected $p=1.0$), so neither the contrastive term nor the SwiGLU nonlinearity shows a benefit.
+
+\textit{Cost:} The 7B model uses 9.56~GB peak VRAM, with 307~ms time to first token (TTFT, mean of ten windows). A full report takes 12.66~s (7B) or 13.95~s (3B) with \texttt{bitsandbytes} NF4. The alarm itself is available after 7.0~ms. We do not report power, because it was sampled before and after generation and not during it.
 
 \begin{table*}[!t]
 \centering
-\caption{RCA Generation Quality, Closed-Loop AC-OPF Physics-Consistency (PCS), Hallucination Rate (EG-HR), and NVIDIA L4 Profiling on IEEE 39-Bus ($N_{\mathrm{eval}}=44$; Best per Column in Bold)}
+\caption{RCA Quality, Physics-Consistency Score (PCS), Hallucination Rate (EG-HR), and NVIDIA L4 Cost on IEEE 39-Bus (44 Windows From 11 Scenarios; Best in Bold)}
 \label{tab:rca_ieee39}
 \setlength{\tabcolsep}{4.0pt}
 \renewcommand{\arraystretch}{1.10}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lcccccccccc}
+\begin{tabular}{lccccccccc}
 \toprule
-\textbf{SLM Variant} & \textbf{Det-F1} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{PCS $\uparrow$} & \textbf{EG-HR $\downarrow$} & \textbf{Topo-HR} & \textbf{TTFT (ms)} & \textbf{RCA (ms)} & \textbf{VRAM (GB)} & \textbf{Power (W)} \\
+\textbf{SLM Variant} & \textbf{Det-F1} & \textbf{ROUGE-L} & \textbf{BERTSc.} & \textbf{PCS $\uparrow$} & \textbf{EG-HR $\downarrow$} & \textbf{Topo-HR} & \textbf{TTFT (ms)} & \textbf{RCA (ms)} & \textbf{VRAM (GB)} \\
 \midrule
-Zero-Shot Qwen2.5-7B & 70.59 & 9.32 & 75.00 & 50.00 & 44.03 & 0.00$^\S$ & 252 & \textbf{9852} & 9.28 & 63.0 \\
-Text-Only QLoRA (7B) & 70.27 & 48.81 & 90.44 & 65.55 & 30.33 & 25.00 & 280 & 10314 & 9.50 & 57.2 \\
-Ours w/o InfoNCE (7B) & \textbf{100.00} & 75.73 & 95.72 & 95.71 & 1.22 & 0.97 & 307 & 12672 & 9.56 & 56.8 \\
-Ours Linear-Proj (7B) & \textbf{100.00} & \textbf{77.39} & \textbf{96.08} & 95.61 & 1.08 & \textbf{0.45} & 307 & 12646 & 9.56 & 57.1 \\
+Zero-Shot Qwen2.5-7B & 70.59 & 9.32 & 75.00 & 50.00 & 44.03 & 0.00$^\S$ & 252 & \textbf{9852} & 9.28 \\
+Text-Only QLoRA (7B) & 70.27 & 48.81 & 90.44 & 65.55 & 30.33 & 25.00 & 280 & 10314 & 9.50 \\
+Ours w/o InfoNCE (7B) & \textbf{100.00} & 75.73 & 95.72 & 95.71 & 1.22 & 0.97 & 307 & 12672 & 9.56 \\
+Ours Linear-Proj (7B) & \textbf{100.00} & \textbf{77.39} & \textbf{96.08} & 95.61 & 1.08 & \textbf{0.45} & 307 & 12646 & 9.56 \\
 \midrule
-\textbf{EdgePhyGraph-SLM (7B)} & \textbf{100.00}$^\dagger$ & 72.99 & 95.24 & 95.43$^\dagger$ & 1.31$^\dagger$ & 0.97 & 307 & 12664 & 9.56 & 56.5 \\
-\textbf{EdgePhyGraph-SLM (3B)} & \textbf{100.00}$^\dagger$ & 77.12 & 95.87 & \textbf{96.13}$^\dagger$ & \textbf{0.71}$^\dagger$ & 0.57 & \textbf{164} & 13947 & \textbf{4.24} & \textbf{46.6} \\
+\textbf{EdgePhyGraph-SLM (7B)} & \textbf{100.00} & 72.99 & 95.24 & 95.43 & 1.31 & 0.97 & 307 & 12664 & 9.56 \\
+\textbf{EdgePhyGraph-SLM (3B)} & \textbf{100.00} & 77.12 & 95.87 & \textbf{96.13} & \textbf{0.71} & 0.57 & \textbf{164} & 13947 & \textbf{4.24} \\
 \bottomrule
-\multicolumn{11}{l}{\footnotesize $^\S$Zero-shot cites existing bus IDs (Topo-HR\,=\,0.00\%) yet incurs 100.0\% FAR and 88.07\% causal hallucination. $^\dagger$Significant vs.\ Text-Only QLoRA ($p < 10^{-3}$, paired Wilcoxon/McNemar, Holm-corrected).}
+\multicolumn{10}{l}{\footnotesize $^\S$Cites existing bus IDs, but with 100.0\% FAR. Gains over Text-Only QLoRA are not significant after correction (see text).}
 \end{tabular}}
 \end{table*}
 
-\begin{figure*}[!t]
-  \centering
-  \includegraphics[width=0.90\textwidth]{figures/fig4_rca_physics_latency.pdf}
-  \caption{(a) Comparison of ROUGE-L, closed-loop AC-OPF Physics-Consistency Score (PCS), and Entity-Grounded Hallucination Rate (EG-HR, lower is better) across unconfounded SLM baselines and ablations. (b) Single-sample GPU-synchronized latency breakdown on NVIDIA L4 (log scale), illustrating the dual-timescale separation between continuous PH-STGNN screening (7.0~ms) and event-triggered QLoRA RCA decoding.}
-  \label{fig:rca}
-\end{figure*}
-
-Fig.~\ref{fig:subloc} and Table~\ref{tab:qual_case} illustrate a qualitative \texttt{timing\_mimicry} test case. PH-STGNN isolates all five cut-set buses ($[9,10,11,12,13]$) at 0.984--1.000 vs.\ $\le 0.043$ on all 34 clean buses, and \texttt{Ours (7B)} reproduces the ground-truth RCA string \textit{verbatim} through the AC-OPF mitigation clause. By contrast, \texttt{Zero-Shot} mis-expands the acronym and truncates without a mitigation, while \texttt{Text-Only QLoRA} obeys the schema yet hallucinates the wrong attack (\texttt{line\_overload}) and region ($[2,3]$, \texttt{GW-0}, \texttt{Line 1-2}). On a companion \texttt{wan\_congestion} benign case, \texttt{Zero-Shot} emits a false-positive attack alert, whereas \texttt{Ours (7B)} correctly reports \texttt{[NORMAL]} (\texttt{No FDIA}, all bus scores $\le 0.006$), though it occasionally confuses benign confounder subtypes (labeling \texttt{wan\_congestion} as \texttt{N-1} contingency)---accounting for the remaining gap between 100.0\% Det-F1 and 90.45\% $\mathbb{I}_{\mathrm{law}}$.
+Fig.~\ref{fig:subloc} and Table~\ref{tab:qual_case} show a \texttt{timing\_mimicry} test window. PH-STGNN scores the five cut-set buses at 0.984--1.000 and all others at $\le 0.043$, and \texttt{Ours (7B)} reproduces the reference text verbatim, a text that also occurs in the training set. \texttt{Text-Only QLoRA} follows the schema but names the wrong attack and region. Our model sometimes confuses benign events (\texttt{wan\_congestion} with $N{-}1$), which lowers $s_{\mathrm{law}}$ to 90.45\%.
 
 \begin{table}[!t]
 \centering
-\caption{Qualitative RCA Excerpts on Held-Out \texttt{timing\_mimicry} Attack (IEEE 39-Bus; \texttt{Ours (7B)} Matches Ground Truth Verbatim)}
+\caption{RCA Excerpts for a \texttt{timing\_mimicry} Test Window (IEEE 39-Bus; the Reference Text Also Occurs in the Training Set)}
 \label{tab:qual_case}
 \setlength{\tabcolsep}{2.5pt}
 \renewcommand{\arraystretch}{1.08}
@@ -453,13 +454,44 @@ Text-Only QLoRA (7B) & \texttt{[ALERT: STEALTHY AC-FDIA] Vector: line\_overload 
 \end{tabular}
 \end{table}
 
+\subsection{Validity Audit of the Benchmark and Metrics}
+\label{sec:audit}
+We test our own evaluation with controls that contain no learning (Table~\ref{tab:audit}, 39-bus grid).
+
+\begin{table}[!t]
+\centering
+\caption{Learning-Free Controls on the Original IEEE 39-Bus Benchmark}
+\label{tab:audit}
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{1.06}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llcc}
+\toprule
+\textbf{Control} & \textbf{Metric (\%)} & \textbf{Control} & \textbf{Ours} \\
+\midrule
+Alarm if any frame is padded & Det-F1, test / zero-day & 79.5 / 72.7 & 99.1 / 93.0 \\
+Label of nearest training window & Det-F1, test / zero-day & 97.6 / 50.8 & 99.1 / 93.0 \\
+\midrule
+Report of nearest training window & PCS / PCS-strict & 94.7 / 68.2 & 95.4 / 54.5 \\
+Ours, action: ``open every breaker'' & PCS / PCS-strict & 96.0 / 0.0 & 95.4 / 54.5 \\
+Ours, all bias signs flipped & PCS / PCS-strict & 95.4 / 6.8 & 95.4 / 54.5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textit{Detection:} The padding rule never fires in the 430 windows of attack-free test episodes, so part of the label is readable from the traffic. A nearest-neighbor lookup nearly matches PH-STGNN on the test split because every test attack also occurs in training. The scores in Tables~\ref{tab:det_ieee39}--\ref{tab:det_ieee118} therefore measure recognition of known attacks, not generalization.
+
+\textit{RCA:} All 44 reference texts also occur in the training set, and a lookup of the nearest training report matches our 7B model in PCS (Wilcoxon $p=0.85$). PCS even rises slightly when every mitigation is replaced by a destructive one. A strict score (PCS-strict: correct class, sign, targets, and action, and a feasible OPF, all or nothing) rejects these cases. It gives 54.5\% for our 7B model, 18.2\% for \texttt{Text-Only QLoRA}, and 68.2\% for the lookup.
+
+\textit{Corrected benchmark (v2):} We regenerated both grids with targets drawn at random per episode, separate pools of held-out targets and outages, forgeries scaled so that the largest change at any bus is 15--50\% of its apparent power, no label-dependent traffic except the MitM delay, and the shunt fix. Over three \textit{dataset} seeds, PH-STGNN (width 64; 25 epochs on 39-bus, 10 on 118-bus) reaches 92.7$\pm$1.9\% Det-F1 and 75.0$\pm$4.0\% Loc-F1 on the 39-bus grid and 78.2$\pm$0.2\% and 58.5$\pm$3.8\% on the 118-bus grid (sample std). With held-out targets and outages, Loc-F1 is 64.7$\pm$1.6\% and 60.9$\pm$3.5\%. The SLM has not been rerun on v2.
+
 % ------------------------------------------------------------------------------
 % VII. CONCLUSION & FUTURE WORK
 % ------------------------------------------------------------------------------
 \section{Conclusion}
-We presented \textbf{EdgePhyGraph-SLM}, a dual-timescale, physics-grounded graph-language framework for stealthy AC-FDIA detection, localization, and verifiable RCA in Smart Grid IIoT. By uniting a zero-leakage Pandapower/SimPy C37.118/DNP3 co-simulation testbed, an admittance-biased heterogeneous ST-GNN (PH-STGNN), a contrastively aligned SwiGLU projector, and an entity-weighted 4-bit QLoRA SLM, the framework achieves 7.00--7.06~ms detection latency (99.08\%/98.55\% Det-F1 and 94.76\%/94.78\% Loc-F1 on IEEE 39-/118-bus) while cutting entity-grounded hallucinations by 95.7\%--97.7\% and reaching 95.43\%--96.13\% closed-loop AC-OPF physics consistency. Because the entire model fits within 9.56~GB VRAM for Qwen2.5-7B (4.24~GB for Qwen2.5-3B) on a single 24~GB L4 GPU, utilities can deploy it on-premise inside air-gapped control rooms for regulatory compliance.
+We presented \textbf{EdgePhyGraph-SLM}, which couples a heterogeneous ST-GNN with a 4-bit SLM for FDIA detection, localization, and RCA, and we audited its evaluation. For attacks whose targets are known from training, PH-STGNN reaches 94.76\%/94.78\% Loc-F1 on the IEEE 39-/118-bus grids in about 7~ms on an L4 GPU; on the corrected benchmark, Loc-F1 is 75.0\%/58.5\%. The 7B SLM lowers EG-HR by 95.7\% relative to a text-only SLM, but this gain is not significant at the scenario level, and a lookup of training reports scores as well on PCS. Fusion, the contrastive term, and the SwiGLU nonlinearity show no consistent benefit.
 
-\textit{Limitations and Future Work:} Our current co-simulator uses discrete-event SimPy queues and synthetic multi-harmonic diurnal load curves rather than hardware-in-the-loop (HIL) RTDS/Mininet stacks or live utility traces; in addition, while attack-vs.-normal separation is 100\% on the RCA suite, the SLM occasionally confuses benign confounder subtypes (e.g., \texttt{wan\_congestion} vs.\ $N{-}1$). Future work will validate the pipeline on Mininet/Linux-kernel PCAP captures with encrypted IEC~62351/TLS streams, evaluate optimized \texttt{vLLM}/\texttt{TensorRT-LLM} inference and embedded NVIDIA Jetson Orin hardware, and incorporate Direct Preference Optimization (DPO) using AC-OPF-verified vs.\ constraint-violating RCA pairs. To support reproducibility, the co-simulation testbed, training pipeline, and auditing scripts will be released publicly upon acceptance.
+\textit{Limitations and Future Work:} All data are simulated, without hardware in the loop, encrypted traffic, or field traces. The RCA suite covers one grid, 11 scenarios, and one training run per model, and the effect of the graph tokens is not isolated from the text hints. Cost was measured on a data-center GPU. Next steps are to rerun the SLM stage on v2 with a text-hint control and several seeds, to score the recommended action itself, and to profile embedded hardware such as NVIDIA Jetson Orin. The testbed, the training pipeline, the audit scripts, and the corrected benchmark are available at \url{https://github.com/mazharulmd/EdgePhyGraph}.
 
 % ------------------------------------------------------------------------------
 % Optional Acknowledgment & IEEE Generative-AI Disclosure (uncomment as needed)
@@ -467,8 +499,8 @@ We presented \textbf{EdgePhyGraph-SLM}, a dual-timescale, physics-grounded graph
 % \section*{Acknowledgment}
 % This work was supported in part by [Funding Agency] under Grant [Number].
 % During the preparation of this manuscript, the authors used [AI Tool/Version]
-% for [language editing / code prototyping] in [Sections]; all technical claims,
-% experiments, and code were independently reviewed and verified by the authors.
+% for [actual use, e.g., drafting and revising text / code / audit scripts] in
+% [Sections]. [State the authors' own review only as far as it took place.]
 
 % ------------------------------------------------------------------------------
 % References
@@ -478,7 +510,7 @@ We presented \textbf{EdgePhyGraph-SLM}, a dual-timescale, physics-grounded graph
 
 % ------------------------------------------------------------------------------
 % Author Biographies (required for IEEE IoT-J camera-ready; optional at initial
-% submission --- ~0.5 page fits within the 8-page complimentary limit)
+% submission --- they do not fit within the 8-page limit without further cuts)
 % ------------------------------------------------------------------------------
 % \begin{IEEEbiographynophoto}{First Author}
 % (Student Member, IEEE) biography text here.

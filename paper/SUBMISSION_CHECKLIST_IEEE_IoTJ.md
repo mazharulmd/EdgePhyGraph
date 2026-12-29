@@ -14,12 +14,12 @@ This checklist covers every field and step required to submit **`EdgePhyGraph-SL
    - `[Department]`, `[University]`, `[City, Country]`, `[author@university.edu]`, `[0000-0000-0000-0000]`
    - Running header surname (`Author` on line 38 -> your first author's surname)
    - Delete `\newcommand{\tbd}[1]{...}` on line 19 once all 5 author placeholders are filled.
-   - *(Optional)* Uncomment `\section*{Acknowledgment}` if supported by a grant. Leave `\begin{IEEEbiographynophoto}` commented for initial submission (uncomment for camera-ready; ~0.5 page fits within the 8-page limit).
+   - *(Optional)* Uncomment `\section*{Acknowledgment}` if supported by a grant. Leave `\begin{IEEEbiographynophoto}` commented for initial submission (they do not fit within the 8-page limit without further cuts).
 4. Recompile and verify:
    - **0 LaTeX/BibTeX errors** and **0 `[?]` / `??`** unresolved citations or cross-references
-   - **Total page count <= 8 pages** (target ~7.3–7.6 pages; complimentary limit is 8 pages on Traditional/Subscription track)
-   - Tables I–VII and Figs. 1–5 sit cleanly with no margin overflow
-5. Download the Overleaf-compiled **`main.pdf`** — upload **that** PDF to IEEE Author Portal (do **not** upload the local Chrome preview PDF).
+   - **Total page count <= 8 pages** (currently 8 pages with pdfLaTeX / TeX Live 2023, with little free space on page 8; complimentary limit is 8 pages on Traditional/Subscription track)
+   - Tables I–VIII and Figs. 1–3 sit cleanly with no margin overflow
+5. Download the Overleaf-compiled **`main.pdf`** — upload **that** PDF to IEEE Author Portal (`paper/EdgePhyGraph_SLM_Paper.pdf` is a local pdfLaTeX build that still has the author placeholders).
 6. Fill the same author details at the bottom of **`paper/cover_letter.tex`** (lines 33–35), compile or copy its text into the Cover Letter field.
 
 ---
@@ -34,7 +34,7 @@ This checklist covers every field and step required to submit **`EdgePhyGraph-SL
 - **Title:**
   > EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT
 - **Abstract (241 words — within IEEE IoT-J's 150–250 word single-paragraph limit, 0 citations):**
-  > Industrial Internet of Things (IIoT) deployments in modern smart grids interconnect Phasor Measurement Units (PMUs), Remote Terminal Units (RTUs), and substation edge gateways over wide-area networks. However, stealthy False Data Injection Attacks (FDIAs) exploit nonlinear AC power-flow equations to corrupt state estimation while bypassing residual-based Bad Data Detectors (BDD), leaving only subtle side-channel anomalies across IIoT packet streams. Existing deep detectors either inspect physical telemetry alone or emit opaque alarms without diagnostics, whereas standalone Large and Small Language Models (LLMs/SLMs) lack topological and Kirchhoff-law grounding, causing unsafe hallucinations in substation operations. We propose EdgePhyGraph-SLM, a dual-timescale, physics-grounded graph-language framework for stealthy FDIA detection, localization, and Root-Cause Analysis (RCA) in Smart Grid IIoT. First, a pure-Python co-simulation testbed couples Pandapower AC power flow with a SimPy discrete-event IIoT network carrying zero-leakage binary IEEE C37.118 and DNP3 frames across contiguous gateways on IEEE 39-bus and 118-bus grids. Second, a Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight cyber features via admittance-biased multi-head attention to isolate top-K anomalous subgraphs. Third, a contrastively aligned SwiGLU projector injects subgraph tokens into a 4-bit QLoRA SLM (Qwen2.5) for verifiable RCA. On IEEE 39-bus (118-bus), PH-STGNN achieves 99.08% (98.55%) detection F1 and 94.76% (94.78%) localization F1 in 7.00 ms (7.06 ms) on an NVIDIA L4 GPU. For RCA, Qwen2.5-7B (3B) achieves 95.43% (96.13%) closed-loop Physics-Consistency Score in 9.56 GB (4.24 GB) VRAM, cutting entity-grounded hallucinations by 95.7% (97.7%) over an independently fine-tuned text-only SLM.
+  > Industrial Internet of Things (IIoT) deployments in smart grids connect Phasor Measurement Units (PMUs), Remote Terminal Units (RTUs), and substation gateways over wide-area networks. Stealthy False Data Injection Attacks (FDIAs) satisfy the AC power-flow equations and therefore evade residual-based Bad Data Detectors (BDD), and most deep detectors raise alarms without a diagnosis. We present EdgePhyGraph-SLM, a dual-timescale graph-language framework for FDIA detection, localization, and Root-Cause Analysis (RCA). A pure-Python testbed couples Pandapower AC power flow with SimPy C37.118-style gateway traffic on IEEE 39-bus and 118-bus grids. A Physics-Weighted Heterogeneous Spatio-Temporal Graph Neural Network (PH-STGNN) fuses physical telemetry with eight traffic features through admittance-biased attention. A projector passes the top-K bus embeddings, together with the detector output as text, to a 4-bit Qwen2.5 model that writes the RCA report. When training and test attacks share their targets, PH-STGNN reaches 99.08% (98.55%) detection F1 and 94.76% (94.78%) localization F1 on the 39-bus (118-bus) grid in about 7 ms per window on an NVIDIA L4 GPU. Our audit shows that this setting is too easy: a nearest-neighbor lookup reaches 97.61% detection F1 on the 39-bus grid, and packet padding partly reveals the label. On a corrected benchmark with randomly drawn targets per episode, a smaller PH-STGNN reaches 92.7% (78.2%) detection F1 and 75.0% (58.5%) localization F1. The RCA model scores 95.43% on our Physics-Consistency Score, but simply copying the nearest training report scores 94.74%. We release the code, the audit, and the corrected benchmark.
 - **Keywords (Alphabetical — IEEE IoT-J Style):**
   `Edge intelligence`, `false data injection attack (FDIA)`, `heterogeneous graph neural network`, `Industrial Internet of Things (IIoT)`, `root-cause analysis (RCA)`, `small language model (SLM)`, `smart grid security`
 
@@ -58,7 +58,9 @@ This checklist covers every field and step required to submit **`EdgePhyGraph-SL
 
 - [ ] All co-authors have registered **ORCID iDs** and linked them in IEEE Author Portal
 - [ ] Plagiarism / similarity check run (e.g., iThenticate/Turnitin; target < 15% overall, < 2% single source)
-- [ ] IEEE generative-AI disclosure policy reviewed and answered truthfully on the submission form
+- [ ] All co-authors have read and approved the corrected version, including Section VI-E (validity audit)
+- [ ] RCA stage rerun on benchmark v2, or its absence accepted as a stated limitation
+- [ ] IEEE generative-AI disclosure policy reviewed and answered truthfully on the submission form and in the Acknowledgment (AI assistance was used for manuscript text, code, and audit scripts)
 - [ ] Manuscript PDF checked visually page-by-page after Overleaf `pdfLaTeX` compile
 - [ ] Cover letter attached / pasted
 - [ ] Executed Colab `.ipynb` archived safely in Google Drive for potential Round-1 reviewer questions

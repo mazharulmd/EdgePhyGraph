@@ -1,6 +1,8 @@
 \documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.9in]{geometry}
 \usepackage{parskip}
+\setlength{\parskip}{0.45\baselineskip}
+\emergencystretch=2em
 \begin{document}
 
 \today
@@ -14,17 +16,19 @@ Dear Editor-in-Chief,
 
 We submit our original manuscript, \textit{``EdgePhyGraph-SLM: Physics-Grounded Multi-Modal Graph-Language Alignment for Stealthy FDIA Detection and Root-Cause Analysis in Smart Grid IIoT,''} for consideration as a regular paper in the \textit{IEEE Internet of Things Journal} under the \textbf{IoT Security and Edge Intelligence} area.
 
-Modern Smart Grid Industrial IoT (SG-IIoT) deployments interconnect PMUs, RTUs, substation edge gateways, and regional Phasor Data Concentrators (PDCs) over wide-area networks. This architecture creates an asymmetric attack surface in which nonlinear AC False Data Injection Attacks (FDIAs) bypass conventional physical Bad Data Detectors (BDD) while inducing subtle side-channel anomalies in industrial packet flows (IEEE C37.118 and DNP3). Meanwhile, standalone language models lack topological and Kirchhoff-law grounding, causing unsafe hallucinations when deployed for operator diagnostics.
+Smart Grid Industrial IoT (SG-IIoT) deployments connect PMUs, RTUs, substation gateways, and regional Phasor Data Concentrators (PDCs) over wide-area networks. Nonlinear AC False Data Injection Attacks (FDIAs) can bypass residual-based Bad Data Detectors (BDD), and most learned detectors raise alarms without a diagnosis.
 
-Our work directly addresses core SG-IIoT sensing, networking, and edge-intelligence constraints by introducing:
+The manuscript contributes:
 \begin{enumerate}
-  \item A reproducible, zero-leakage Pandapower + SimPy co-simulation testbed on IEEE 39-bus and 118-bus systems covering six stealthy AC-FDIA archetypes, four benign confounders, strict chronological splits, and a zero-day unseen-subgraph/unseen-$N{-}1$ evaluation split;
-  \item A Physics-Weighted Heterogeneous Spatio-Temporal GNN (PH-STGNN) with admittance-biased multi-head GATv2 attention and gated bidirectional cross-layer fusion for real-time stealthy FDIA detection and top-$K$ subgraph localization;
-  \item A contrastively aligned SwiGLU cross-modal projector connecting localized subgraph embeddings to 4-bit NF4 QLoRA Small Language Models (Qwen2.5-7B and Qwen2.5-3B) with entity-weighted causal cross-entropy loss; and
-  \item A closed-loop AC-OPF Physics-Consistency Score (PCS) and Entity-Grounded Hallucination Rate (EG-HR) benchmark against eight unconfounded baselines, accompanied by single-GPU NVIDIA L4 edge latency, memory, and power profiling.
+  \item A reproducible Pandapower + SimPy testbed on the IEEE 39-bus and 118-bus systems with six AC-FDIA modes, four benign confounders, and a zero-day split with held-out target buses, together with a corrected second version;
+  \item A Physics-Weighted Heterogeneous Spatio-Temporal GNN (PH-STGNN) with admittance-biased GATv2 attention and gated cross-layer fusion for FDIA detection and bus-level localization;
+  \item A projector that connects the localized subgraph embeddings to 4-bit NF4 QLoRA Small Language Models (Qwen2.5-7B and Qwen2.5-3B) for Root-Cause Analysis (RCA); and
+  \item An evaluation against eight baselines with a Physics-Consistency Score (PCS), an Entity-Grounded Hallucination Rate (EG-HR), and latency and memory measurements on an NVIDIA L4 GPU, followed by an audit of our own benchmark and metrics with learning-free controls.
 \end{enumerate}
 
-The manuscript is formatted in standard IEEE double-column style within the 8-page complimentary limit (Traditional/Subscription publication track), has not been published elsewhere, is not under review at any other venue, and all co-authors have approved this submission and registered their ORCID identifiers. To ensure full reproducibility, our complete Google Colab L4 notebook and LaTeX source will be made publicly available upon acceptance.
+We point out openly that the audit limits several results. On the original benchmark, training and test attacks share their targets, and a nearest-neighbor lookup comes close to the detector. On the corrected benchmark, detection and localization scores are clearly lower. The advantage of the RCA model over a fine-tuned text-only model is large but not significant at the scenario level.
+
+The manuscript is formatted in standard IEEE double-column style within the 8-page complimentary limit (Traditional/Subscription publication track), has not been published elsewhere, is not under review at any other venue, and all co-authors have approved this submission and registered their ORCID identifiers. The code, the Google Colab notebook, the result files, the audit scripts, and the corrected benchmark are publicly available at \texttt{https://github.com/mazharulmd/EdgePhyGraph}.
 
 Thank you for your time and consideration.
 

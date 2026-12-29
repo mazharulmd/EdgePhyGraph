@@ -1078,4 +1078,4 @@ class CyberPhysicalGridSimulator:
             "tripped_line": tripped_line_id,
         }
 
-print("[Cell 2 Ready] CyberPhysicalGridSimulator defined with analytical WLS-BDD and zero-leakage C37.118/DNP3 framing.")
+print("[Cell 2 Ready] CyberPhysicalGridSimulator defined with analytical WLS-BDD and C37.118-style framing.")

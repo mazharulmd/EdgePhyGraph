@@ -48,18 +48,18 @@
 
   <rect x="26" y="196" width="206" height="104" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
   <text x="129" y="220" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">Cyber Forensics (X_cyber)</text>
-  <text x="129" y="244" text-anchor="middle" font-size="10.8" fill="#1e293b">SimPy C37.118 UDP / DNP3 TCP</text>
+  <text x="129" y="244" text-anchor="middle" font-size="10.8" fill="#1e293b">SimPy C37.118-style UDP</text>
   <text x="129" y="262" text-anchor="middle" font-size="10.5" fill="#1e293b">IAT, jitter, drop, retx, Δlen,</text>
   <text x="129" y="280" text-anchor="middle" font-size="10.5" fill="#1e293b">entropy, seq_gap, RTT (8 ch)</text>
 
   <rect x="26" y="316" width="206" height="82" rx="10" fill="#ffffff" stroke="#475569" stroke-width="1.8"/>
   <text x="129" y="340" text-anchor="middle" font-size="12" font-weight="bold" fill="#0f172a">Admittance Priors (Y_bus)</text>
   <text x="129" y="362" text-anchor="middle" font-size="10.8" fill="#1e293b">G_uv, B_uv, |Y_uv|, S_max</text>
-  <text x="129" y="380" text-anchor="middle" font-size="10.3" fill="#475569">Zero-leakage wire framing</text>
+  <text x="129" y="380" text-anchor="middle" font-size="10.3" fill="#475569">Base-case topology</text>
 
   <!-- Stage 2 Box -->
   <rect x="282" y="114" width="162" height="222" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="363" y="142" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">Dynamic Graph G^(t)</text>
+  <text x="363" y="142" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">Hetero-Graph G^(t)</text>
   <text x="363" y="172" text-anchor="middle" font-size="11" fill="#1e293b">V_phy: IEEE 39 / 118</text>
   <text x="363" y="192" text-anchor="middle" font-size="11" fill="#1e293b">V_cyber: BFS GWs,</text>
   <text x="363" y="210" text-anchor="middle" font-size="11" fill="#1e293b">Regional PDCs, Router</text>
@@ -95,7 +95,7 @@
     L_det = L_FL(graph) + β · L_FL(node)
   </text>
   <text x="629" y="370" text-anchor="middle" font-size="10.3" font-style="italic" fill="#065f46">
-    Separates FDIA from N-1 / WAN bursts
+    β = 1.5
   </text>
 
   <!-- Stage 4 Boxes -->
@@ -115,7 +115,7 @@
   <rect x="1050" y="76" width="270" height="90" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
   <text x="1185" y="102" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">Multimodal Prompt H_in</text>
   <text x="1185" y="126" text-anchor="middle" font-size="11" fill="#1e293b">[ Z̃_graph ; E_prompt ]</text>
-  <text x="1185" y="144" text-anchor="middle" font-size="10.5" fill="#475569">8 soft graph tokens + telemetry text</text>
+  <text x="1185" y="144" text-anchor="middle" font-size="10.5" fill="#475569">8 graph tokens + GNN output + telemetry</text>
 
   <rect x="1050" y="188" width="270" height="98" rx="10" fill="#ffffff" stroke="#6d28d9" stroke-width="1.8"/>
   <text x="1185" y="214" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#0f172a">4-Bit NF4 QLoRA SLM</text>
@@ -123,9 +123,9 @@
   <text x="1185" y="258" text-anchor="middle" font-size="10.5" fill="#475569">LoRA r=16 (q,k,v,o) | L_RCA (w_l = 2)</text>
 
   <rect x="1050" y="308" width="270" height="92" rx="10" fill="#ede9fe" stroke="#5b21b6" stroke-width="1.8"/>
-  <text x="1185" y="334" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#3b0764">RCA + AC-OPF Verifier</text>
+  <text x="1185" y="334" text-anchor="middle" font-size="12.5" font-weight="bold" fill="#3b0764">RCA Report</text>
   <text x="1185" y="358" text-anchor="middle" font-size="11" fill="#1e293b">Buses, GWs, Bias, Mitigation</text>
-  <text x="1185" y="378" text-anchor="middle" font-size="10.5" fill="#4c1d95">PCS (pp.runopp) &amp; EG-HR audit</text>
+  <text x="1185" y="378" text-anchor="middle" font-size="10.5" fill="#4c1d95">Offline audit: PCS, EG-HR</text>
 
   <!-- Arrows -->
   <line x1="232" y1="128" x2="281" y2="178" stroke="#334155" stroke-width="1.7" marker-end="url(#arr)"/>
