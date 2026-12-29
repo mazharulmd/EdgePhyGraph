@@ -81,3 +81,29 @@ def load_cells(cells_dir: str = None, cells=None, device: str = None) -> types.M
         torch.cuda.synchronize = lambda *a, **k: None
     sys.modules.setdefault("edgephygraph_cells", mod)
     return mod
+
+
+def load_defs(names, device=None, cells_dir: str = None) -> types.ModuleType:
+    """
+    Only the named functions, classes and constants of the notebook cells, for programs that run
+    where the simulator is not installed (the GPU stage of the RCA rerun needs torch and numpy only).
+    """
+    cells_dir = cells_dir or os.path.join(REPO_ROOT, "notebooks", "cells")
+    mod, missing = types.ModuleType("edgephygraph_defs"), set(names)
+    exec(compile("import math, random, re, threading, time\nimport numpy as np\nimport torch\nimport torch.nn as nn\n"
+                 "import torch.nn.functional as F\nHAS_NVML, NVML_HANDLE = False, None\n"
+                 "try:\n    import pynvml\n    pynvml.nvmlInit()\n    NVML_HANDLE, HAS_NVML = pynvml.nvmlDeviceGetHandleByIndex(0), True\n"
+                 "except Exception:\n    pass\n", "<load_defs prelude>", "exec"), mod.__dict__)
+    mod.device = mod.torch.device(device or ("cuda" if mod.torch.cuda.is_available() else "cpu"))
+    for file in sorted(f for f in os.listdir(cells_dir) if f.endswith(".py")):
+        with open(os.path.join(cells_dir, file), encoding="utf-8") as f:
+            src = "\n".join("" if ln.lstrip().startswith(("!", "%")) else ln for ln in f.read().splitlines())
+        tree = ast.parse(src, filename=file)
+        name = lambda n: n.name if isinstance(n, (ast.FunctionDef, ast.ClassDef)) else (
+            n.targets[0].id if isinstance(n, ast.Assign) and isinstance(n.targets[0], ast.Name) else None)
+        tree.body = [n for n in tree.body if name(n) in missing]
+        missing -= {name(n) for n in tree.body}
+        exec(compile(tree, file, "exec"), mod.__dict__)
+    if missing:
+        raise KeyError(f"not defined in the notebook cells: {sorted(missing)}")
+    return mod

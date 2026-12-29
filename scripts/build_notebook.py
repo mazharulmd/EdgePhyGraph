@@ -1,9 +1,11 @@
 """
-Build notebooks/EdgePhyGraph_SLM_Colab_L4.ipynb from notebooks/cells/ on any OS.
+Build the Colab notebooks from their cell files on any OS:
+    notebooks/cells/         -> notebooks/EdgePhyGraph_SLM_Colab_L4.ipynb
+    notebooks/cells_rca_v2/  -> notebooks/RCA_Rerun_v2_Colab_L4.ipynb
 Same cell order, ids and metadata as build_notebook.ps1, plus a real syntax check.
 
-    python scripts/build_notebook.py           # write the notebook
-    python scripts/build_notebook.py --check   # exit 1 if the notebook is out of date
+    python scripts/build_notebook.py           # write the notebooks
+    python scripts/build_notebook.py --check   # exit 1 if a notebook is out of date
 """
 import argparse
 import ast
@@ -13,17 +15,16 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CELLS = os.path.join(ROOT, "notebooks", "cells")
-OUT = os.path.join(ROOT, "notebooks", "EdgePhyGraph_SLM_Colab_L4.ipynb")
+NOTEBOOKS = {"cells": "EdgePhyGraph_SLM_Colab_L4.ipynb", "cells_rca_v2": "RCA_Rerun_v2_Colab_L4.ipynb"}
 
 
-def build() -> str:
+def build(cells_dir: str) -> str:
     cells = []
-    for name in sorted(os.listdir(CELLS)):
+    for name in sorted(os.listdir(cells_dir)):
         base, ext = os.path.splitext(name)
         if ext not in (".md", ".py"):
             continue
-        with open(os.path.join(CELLS, name), encoding="utf-8", newline="") as f:
+        with open(os.path.join(cells_dir, name), encoding="utf-8", newline="") as f:
             text = f.read().replace("\r\n", "\n").rstrip("\n")
         cell_id = "cell-" + re.sub(r"[^a-zA-Z0-9_-]", "-", base)
         source = text.splitlines(keepends=True)
@@ -45,15 +46,22 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    text = build()
-    if a.check:
-        with open(OUT, encoding="utf-8") as f:
-            stale = json.loads(f.read()) != json.loads(text)
-        print("notebook is OUT OF DATE" if stale else "notebook matches notebooks/cells/")
-        sys.exit(int(stale))
-    with open(OUT, "w", encoding="utf-8", newline="") as f:
-        f.write(text)
-    print(f"wrote {OUT} ({len(json.loads(text)['cells'])} cells, {len(text) / 1024:.1f} KB)")
+    stale = False
+    for cells, name in NOTEBOOKS.items():
+        text, out = build(os.path.join(ROOT, "notebooks", cells)), os.path.join(ROOT, "notebooks", name)
+        if a.check:
+            old = None
+            if os.path.exists(out):
+                with open(out, encoding="utf-8") as f:
+                    old = json.loads(f.read())
+            differs = old != json.loads(text)
+            stale |= differs
+            print(f"{name} is OUT OF DATE" if differs else f"{name} matches notebooks/{cells}/")
+        else:
+            with open(out, "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+            print(f"wrote {out} ({len(json.loads(text)['cells'])} cells, {len(text) / 1024:.1f} KB)")
+    sys.exit(int(stale))
 
 
 if __name__ == "__main__":

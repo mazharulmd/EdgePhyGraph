@@ -8,7 +8,7 @@
 
 > **Read this first.** The repository holds two generations of results.
 > **Benchmark v1** (`results/full_paper/`) is the run behind the current manuscript. An audit found that it leaks the attack label and tests on the training attacks, so its near-perfect scores do not show generalization ([details](docs/benchmark_v2_and_ami.md#1-defects-of-v1)).
-> **Benchmark v2** (`experiments/v2/`) fixes this and is the one to use for new work. Its language-model stage has not been run yet.
+> **Benchmark v2** (`experiments/v2/`) fixes this and is the one to use for new work. Its language-model stage is prepared ([`experiments/rca_v2/`](experiments/rca_v2/README.md)) but has not been run yet.
 
 ## Contents
 
@@ -105,8 +105,9 @@ python -m pytest
 | 3. Tables, confidence intervals, tests | `python scripts/summarize.py --runs experiments/v2 --out experiments/v2/summary` |
 | 4. Cost on this device | `python scripts/profile_edge.py --data data/ieee39_s42.pkl --weights experiments/v2 --out experiments/v2/profile_ieee39` |
 | 5. Audit of the published run | `python scripts/audit_published_run.py --out experiments/audit_v1/audit.json` |
-| 6. Colab notebook from its cells | `python scripts/build_notebook.py` |
-| 7. Published RCA statistics | `python scripts/compute_rca_stats.py --log results/full_paper/logs/rca_detailed_generations.json` |
+| 6. Colab notebooks from their cells | `python scripts/build_notebook.py` |
+| 7. RCA rerun on v2 (GPU) | [`notebooks/RCA_Rerun_v2_Colab_L4.ipynb`](notebooks/RCA_Rerun_v2_Colab_L4.ipynb), see [`experiments/rca_v2/`](experiments/rca_v2/README.md) |
+| 8. Published RCA statistics | `python scripts/compute_rca_stats.py --log results/full_paper/logs/rca_detailed_generations.json` |
 
 Repeat steps 1, 2 and 4 with `--case ieee118` data. The reported 118-bus runs used `--epochs 10` and the models in the table below. On one CPU thread a 39-bus model trains in 4 to 6 minutes and AMI on 118 buses in about 14.
 
@@ -205,10 +206,10 @@ Per seed and grid: 605 episodes (330 train, 55 validation, 110 test, 110 zero-da
 ## Layout
 
 ```text
-notebooks/cells/     source of the pipeline (edit here, then run scripts/build_notebook.py)
+notebooks/cells*/    sources of the two notebooks (edit here, then run scripts/build_notebook.py)
 scripts/             command-line tools listed above
 tests/               physics, leakage, model, audit and tooling tests, each with a failing control
-experiments/         new results (v2 benchmark, audit of v1)
+experiments/         new results (v2 benchmark, audit of v1) and the plan and inputs of the RCA rerun
 results/             published v1 outputs, never modified
 checkpoints/         published v1 weights (Git LFS)
 docs/                benchmark v2 and AMI, methodology, earlier audit

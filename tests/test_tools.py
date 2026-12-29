@@ -11,15 +11,16 @@ import summarize
 import train_eval
 
 
-def test_notebook_is_up_to_date(tmp_path, monkeypatch):
-    with open(build_notebook.OUT, encoding="utf-8") as f:
-        assert json.load(f) == json.loads(build_notebook.build())
-    cells = tmp_path / "cells"                                # control: an edited cell must be noticed
-    shutil.copytree(build_notebook.CELLS, cells)
-    (cells / "01_intro.md").write_text("changed")
-    monkeypatch.setattr(build_notebook, "CELLS", str(cells))
-    with open(build_notebook.OUT, encoding="utf-8") as f:
-        assert json.load(f) != json.loads(build_notebook.build())
+@pytest.mark.parametrize("cells, name", build_notebook.NOTEBOOKS.items())
+def test_notebooks_are_up_to_date(tmp_path, cells, name):
+    src = os.path.join(build_notebook.ROOT, "notebooks", cells)
+    with open(os.path.join(build_notebook.ROOT, "notebooks", name), encoding="utf-8") as f:
+        nb = json.load(f)
+    assert nb == json.loads(build_notebook.build(src))
+    edited = tmp_path / "cells"                               # control: an edited cell must be noticed
+    shutil.copytree(src, edited)
+    (edited / "01_intro.md").write_text("changed")
+    assert nb != json.loads(build_notebook.build(str(edited)))
 
 
 def test_threshold_is_f1_optimal():

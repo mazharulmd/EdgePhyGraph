@@ -1,0 +1,8 @@
+# Language-model stack of the RCA rerun on benchmark v2 (scripts/rca_v2_run.py).
+# On Colab install this file on top of the preinstalled torch; the pipeline tests use the same versions.
+# The simulator is not needed for this stage. Scoring (scripts/rca_v2_report.py) uses requirements-cpu.txt.
+transformers==5.27.1
+peft==0.22.0
+bitsandbytes==0.51.0
+accelerate==1.16.0
+nvidia-ml-py==13.620.70

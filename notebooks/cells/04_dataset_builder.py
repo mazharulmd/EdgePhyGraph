@@ -62,7 +62,7 @@ def format_rca_report(sim: CyberPhysicalGridSimulator, is_atk: int, ref: dict,
         inc_lines = _incident_lines_for_buses(sim, t_buses, max_lines=3)
         lines_str = ", ".join(inc_lines) if inc_lines else "incident tie-lines"
         lead_line = inc_lines[0] if inc_lines else "incident tie-line"
-        aff_preview = aff[:8]
+        aff_preview = aff if sim.v2 else aff[:8]     # v1 text is kept as published; v2 cut-sets reach 15 buses
 
         if mode == "timing_mimicry":
             cyber_note = "sub-ms C37.118 jitter"
