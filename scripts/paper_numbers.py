@@ -147,6 +147,10 @@ class Results:
         o = self.adaptive[case]
         return f"{(o['caught'][model][size][f'K{k}'] if k else o['false_alarms'][model])[event][0]:.1f}"
 
+    def ad_rest(self, case, k, size="0.25", but=("AMI",)):
+        """Highest share of caught attacks among the other detectors."""
+        return max((self.ad(case, m, k, "all", size) for m in self.adaptive[case]["caught"] if m not in but), key=float)
+
     def outage(self, case, model):
         """Loss of Loc-F1 (points) in outage windows when the topology is stale."""
         o = self.stress[case]["altered"]
@@ -239,11 +243,12 @@ class Results:
         return "\n".join(rows)
 
     def table_adaptive(self):
-        rows, cols = [], [(0, "all"), (1, "nominal"), (1, "steep_load_ramp"), (1, "gen_outage"), (10, "all"), (100, "all")]
+        rows, cols = [], [(0, "all"), (1, "nominal"), (1, "steep_load_ramp"), (1, "gen_outage"), (10, "all"), (100, "all"),
+                          (10, "all", "0.5"), (100, "all", "0.5")]
         for c, title in zip(CASES, ("39-bus", "118-bus")):
             for i, (m, label) in enumerate((("AMI", "EdgePhyGraph"), ("AMI w/o inversion", "\\quad w/o inversion"),
                                             ("PH-STGNN", "PH-STGNN"), ("ARMA-GNN", "ARMA-GNN"))):
-                rows.append(f"{title if i == 0 else ''} & {label} & " + " & ".join(self.ad(c, m, k, e) for k, e in cols) + " \\\\")
+                rows.append(f"{title if i == 0 else ''} & {label} & " + " & ".join(self.ad(c, m, *k) for k in cols) + " \\\\")
             rows.append("\\midrule")
         return "\n".join(rows[:-1])
 
