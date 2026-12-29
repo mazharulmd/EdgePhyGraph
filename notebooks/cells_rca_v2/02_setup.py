@@ -4,7 +4,7 @@
 USE_DRIVE = True
 MODEL = "7B"                       # "3B" runs the edge-sized model (Qwen research license)
 REPO = "https://github.com/mazharulmd/EdgePhyGraph.git"
-BRANCH = "claude/zealous-hawking-s0uzbf"
+BRANCH = "main"
 
 import os
 import subprocess
