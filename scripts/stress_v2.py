@@ -1,7 +1,7 @@
 """
 Stress tests and operating metrics of trained detectors on benchmark v2, without retraining.
 
-    python scripts/stress_v2.py --data data/ieee39_s42.pkl --weights experiments/v2 --out experiments/v2/stress
+    python scripts/stress_v2.py --data data/ieee39_s42.pkl --weights experiments/v2 experiments/v2/baselines --out experiments/v2/stress
     python scripts/stress_v2.py --summarize experiments/v2/stress
 
 Part 1 (stored test and held-out episodes): recovery against two "hold" controls, windows with the attack
@@ -37,9 +37,11 @@ def load_models(ws, weights, names):
     import torch
     out = {}
     for m in names:
-        slug = os.path.join(weights, f"{ws.case}_s{ws.seed}_{m.replace(' ', '_').replace('/', '')}")
-        if not os.path.exists(slug + ".pt"):
+        slugs = [os.path.join(d, f"{ws.case}_s{ws.seed}_{m.replace(' ', '_').replace('/', '')}") for d in weights]
+        slugs = [s for s in slugs if os.path.exists(s + ".pt")]
+        if not slugs:
             continue
+        slug = slugs[-1]                                              # tuned baselines come last
         with open(slug + ".json") as f:
             rec = json.load(f)
         net = ws.build(m, hidden=rec.get("hidden", 64))
@@ -301,7 +303,7 @@ def summarize(folder):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data")
-    ap.add_argument("--weights", default="experiments/v2")
+    ap.add_argument("--weights", nargs="+", default=["experiments/v2", "experiments/v2/baselines"])
     ap.add_argument("--models", nargs="+", default=list(MODELS))
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--out", default="experiments/v2/stress")

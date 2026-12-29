@@ -1,7 +1,9 @@
 """
 Aggregate train_eval.py records into mean ± sample std tables and episode-level tests.
 
-    python scripts/summarize.py --runs experiments/v2 --out experiments/v2/summary --ref AMI
+    python scripts/summarize.py --runs experiments/v2 experiments/v2/baselines --out experiments/v2/summary --ref AMI
+
+If several directories hold the same case, model and seed, the last one counts.
 
 Windows of one episode overlap and are not independent, so uncertainty is computed over
 episodes. Loc-F1: difference of the seed means with a paired cluster bootstrap that resamples
@@ -59,13 +61,13 @@ def bootstrap_f1_diff(a, b, n=5000, seed=0, groups=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--runs", required=True)
+    ap.add_argument("--runs", required=True, nargs="+")
     ap.add_argument("--out", required=True)
     ap.add_argument("--ref", default="AMI")
     ap.add_argument("--seeds", type=int, nargs="+", default=None)
     a = ap.parse_args()
     runs = defaultdict(dict)
-    for p in sorted(glob.glob(os.path.join(a.runs, "*_s*_*.json"))):
+    for p in (p for d in a.runs for p in sorted(glob.glob(os.path.join(d, "*_s*_*.json")))):
         with open(p) as f:
             r = json.load(f)
         if "model" in r and (a.seeds is None or r["seed"] in a.seeds):

@@ -35,6 +35,11 @@ LEARNED = {
     "Transformer": None,
     "CNN-BiLSTM": None,
 }
+# Width and learning rate per model. Baselines: best of (64, 1.5e-3), (64, 5e-4), (64, 3e-3), (128, 1.5e-3) by
+# AUC-PR + Loc-F1 on the validation split of ieee39 seed 42 (experiments/v2/tuning.json). AMI was not tuned.
+DEFAULT_HP = (64, 1.5e-3)
+TUNED = {"CNN-BiLSTM": (64, 0.003), "Transformer": (64, 0.003), "ChebNet": (128, 0.0015),
+         "ARMA-GNN": (128, 0.0015), "TCN-GCN": (64, 0.003), "PH-STGNN": (128, 0.0015)}
 ANALYTIC = ("WLS-LNR", "1-NN", "Change rule", "Delay rule")
 
 
@@ -207,8 +212,8 @@ def main():
     ap.add_argument("--data", required=True)
     ap.add_argument("--models", nargs="+", default=list(ANALYTIC) + list(LEARNED))
     ap.add_argument("--epochs", type=int, default=25)
-    ap.add_argument("--hidden", type=int, default=64)
-    ap.add_argument("--lr", type=float, default=1.5e-3)
+    ap.add_argument("--hidden", type=int, default=None, help="default: tuned value of the model")
+    ap.add_argument("--lr", type=float, default=None, help="default: tuned value of the model")
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--out", required=True, help="output directory (never results/full_paper)")
     ap.add_argument("--save-weights", action="store_true")
@@ -221,11 +226,13 @@ def main():
     ws = Workspace(a.data)
     os.makedirs(a.out, exist_ok=True)
     for name in a.models:
+        hidden, lr = TUNED.get(name, DEFAULT_HP)
+        hidden, lr = a.hidden or hidden, a.lr or lr
         if name in ANALYTIC:
             rec, model = run_analytic(ws, name), None
         else:
-            rec, model = run_learned(ws, name, a.epochs, ws.seed, a.hidden, a.lr)
-        rec.update(model=name, case=ws.case, seed=ws.seed, hidden=a.hidden)
+            rec, model = run_learned(ws, name, a.epochs, ws.seed, hidden, lr)
+        rec.update(model=name, case=ws.case, seed=ws.seed, hidden=hidden)
         slug = f"{ws.case}_s{ws.seed}_{name.replace(' ', '_').replace('/', '')}"
         with open(os.path.join(a.out, slug + ".json"), "w") as f:
             json.dump(rec, f, indent=1)

@@ -182,7 +182,7 @@ def main():
     ap.add_argument("--threads", type=int, default=1)
     ap.add_argument("--runs", type=int, default=300)
     ap.add_argument("--warmup", type=int, default=30)
-    ap.add_argument("--hidden", type=int, default=64)
+    ap.add_argument("--hidden", type=int, default=None, help="default: width in the training record, else the tuned value")
     ap.add_argument("--out", required=True, help="output path without extension")
     a = ap.parse_args()
     import torch
@@ -215,7 +215,12 @@ def main():
             fn = lambda i: ws.sim.wls_lnr(*fr[i % len(fr)][:, :4].T, Ybus=Y[i % len(fr)])
             row.update(params=0, flops=None, size_mb=0.0, **latency(fn, lambda: None, a.runs, a.warmup, pfn))
         else:
-            model = ws.build(name, hidden=a.hidden).to(dev).eval()
+            hidden = a.hidden or T.TUNED.get(name, T.DEFAULT_HP)[0]
+            if a.weights and not a.hidden:
+                with open(record_path(a.weights, ws.case, ws.seed, name, ".json")) as f:
+                    hidden = json.load(f)["hidden"]
+            model = ws.build(name, hidden=hidden).to(dev).eval()
+            row["hidden"] = hidden
             if a.weights:
                 pt = record_path(a.weights, ws.case, ws.seed, name, ".pt")
                 model.load_state_dict(torch.load(pt, map_location=dev, weights_only=True))
