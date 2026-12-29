@@ -10,6 +10,7 @@ a stale number, a changed result and an edited sentence all fail.
 """
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -88,6 +89,11 @@ class Results:
     def p(self, case, split, model):
         p = self.row(case, split, model)["p_det_holm"]
         return "<0.001" if p < 0.001 else f"={p:.3f}" if p < 0.1 else f"={p:.2f}"
+
+    def p_max(self, case):
+        """Largest corrected p of detection against a baseline on both splits, rounded up."""
+        p = max(r["p_det_holm"] for s in SPLITS for r in self.baselines(case, s))
+        return f"{math.ceil(p * 1000 - 1e-9) / 1000:.3f}"
 
     def nseeds(self):
         n = {len(r["seeds"]) for t in self.det.values() for r in t}
